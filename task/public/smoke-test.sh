@@ -67,6 +67,14 @@ OUT="$(printf '%s\n' \
   | bash "$START" 2>/dev/null)"
 STATUS=$?
 
+# app-setup/start.sh ships as a skeleton that exits 2 until you implement it.
+# Say so once, rather than reporting eleven failures that all mean the same.
+if [ -z "$OUT" ]; then
+  printf '\nsmoke-test: app-setup/start.sh produced no output on stdout.\n' >&2
+  printf 'Implement it so it launches your engine in the foreground, then run this again.\n' >&2
+  exit 1
+fi
+
 line () { printf '%s\n' "$OUT" | sed -n "$1p"; }
 field () { printf '%s\n' "$2" | sed -n "s/.*\"$1\":\"\\([^\"]*\\)\".*/\\1/p"; }
 

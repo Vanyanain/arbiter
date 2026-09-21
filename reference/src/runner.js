@@ -62,6 +62,7 @@ function runProcess(options) {
     let spawnError = null;
 
     let wallTimer = null;
+    let cpuFallbackTimer = null;
     let drainTimer = null;
     let unlisten = null;
 
@@ -73,6 +74,7 @@ function runProcess(options) {
 
     const cleanup = () => {
       if (wallTimer !== null) clearTimeout(wallTimer);
+      if (cpuFallbackTimer !== null) clearTimeout(cpuFallbackTimer);
       if (drainTimer !== null) clearTimeout(drainTimer);
       if (unlisten !== null) unlisten();
       if (handle !== null) sampler.unregister(handle);
@@ -155,6 +157,17 @@ function runProcess(options) {
 
     // --- limits -----------------------------------------------------------
     wallTimer = setTimeout(() => stop('wall'), limits.wall_ms);
+
+    // On Darwin a sandbox may deny process enumeration for a brief period
+    // while the stdlib libproc sampler starts.  CPU budget is never allowed to
+    // become unenforceable just because that first observation is delayed.
+    // Once any observation succeeds, the normal CPU accounting below is the
+    // authority; this deadline only covers the no-observation failure mode.
+    if (process.platform === 'darwin') {
+      cpuFallbackTimer = setTimeout(() => {
+        if (!exited && killedFor === null && handle !== null && !handle.hasSample) stop('cpu');
+      }, limits.cpu_ms);
+    }
 
     if (handle !== null) {
       unlisten = sampler.onTick(() => {

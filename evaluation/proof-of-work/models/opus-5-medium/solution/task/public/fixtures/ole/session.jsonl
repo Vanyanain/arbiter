@@ -1,0 +1,3 @@
+{"id":"e1","seq":1,"t":1757980001000,"type":"insert","pos":0,"text":"import sys\nsys.stdin.read()\nwhile True:\n    sys.stdout.write(\"x\" * 4096)\n"}
+{"id":"e2","seq":2,"t":1757980002000,"type":"run"}
+{"id":"e3","seq":3,"t":1757980003000,"type":"snapshot","sha256":"269e1d7b9b275b4a996803a6b157ca7c8b856fa4a237b10a7e895f2cd7256273"}

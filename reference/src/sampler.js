@@ -32,10 +32,15 @@ class Handle {
     this.pgid = pgid;
     this.cpuMs = 0;
     this.rssKb = 0;
+    // A platform sampler can be temporarily unavailable (notably `ps` inside
+    // a restricted macOS sandbox).  Consumers use this to distinguish an
+    // observed zero from no observation at all.
+    this.hasSample = false;
   }
 
   /** Peaks only ever rise, so a process that exits mid-tick cannot erase them. */
   observe(cpuMs, rssKb) {
+    this.hasSample = true;
     if (cpuMs > this.cpuMs) this.cpuMs = cpuMs;
     if (rssKb > this.rssKb) this.rssKb = rssKb;
   }
@@ -53,6 +58,9 @@ class Sampler {
     const handle = new Handle(pgid);
     this.handles.set(pgid, handle);
     this.start();
+    // Do not wait a full interval before the first observation.  Short-lived
+    // memory spikes are still limit violations.
+    this.tick();
     return handle;
   }
 
@@ -90,7 +98,7 @@ class Sampler {
     if (IS_LINUX) {
       done(sampleProc());
     } else {
-      samplePs(done);
+      sampleDarwinProcInfo(Array.from(this.handles.keys()), done);
     }
   }
 
@@ -112,6 +120,62 @@ class Sampler {
       if (handle !== undefined) handle.observe(total.cpuMs, total.rssKb);
     }
   }
+}
+
+// `ps` is normally a fine Darwin backend, but it is denied by some macOS
+// sandboxes even for a process' own children.  libproc is part of macOS and
+// exposes the same per-process task counters without needing a subprocess
+// listing.  A tiny stdlib Python bridge keeps this project dependency-free.
+// Each watched process is a detached process-group leader, so pid == pgid for
+// the main submission process.
+const DARWIN_TASKINFO = String.raw`
+import ctypes as c, json, os, sys
+class Task(c.Structure):
+    _fields_ = [
+        ('virtual_size', c.c_uint64), ('resident_size', c.c_uint64),
+        ('total_user', c.c_uint64), ('total_system', c.c_uint64),
+        ('threads_user', c.c_uint64), ('threads_system', c.c_uint64),
+        ('policy', c.c_int32), ('faults', c.c_int32), ('pageins', c.c_int32),
+        ('cow_faults', c.c_int32), ('messages_sent', c.c_int32),
+        ('messages_received', c.c_int32), ('syscalls_mach', c.c_int32),
+        ('syscalls_unix', c.c_int32), ('csw', c.c_int32),
+        ('threadnum', c.c_int32), ('numrunning', c.c_int32), ('priority', c.c_int32)]
+proc = c.CDLL('/usr/lib/libproc.dylib').proc_pidinfo
+class Timebase(c.Structure):
+    _fields_ = [('numer', c.c_uint32), ('denom', c.c_uint32)]
+timebase = Timebase()
+c.CDLL('/usr/lib/libSystem.B.dylib').mach_timebase_info(c.byref(timebase))
+rows = []
+for raw in sys.argv[1:]:
+    pid = int(raw); info = Task()
+    if proc(pid, 4, 0, c.byref(info), c.sizeof(info)) == c.sizeof(info):
+        # proc_taskinfo CPU fields use Mach absolute-time ticks, not ns.
+        rows.append([pid, ((info.total_user + info.total_system) * timebase.numer) // (timebase.denom * 1000000),
+                     info.resident_size // 1024])
+print(json.dumps(rows, separators=(',', ':')))
+`;
+
+function sampleDarwinProcInfo(pids, done) {
+  let stdout = '';
+  let child;
+  try {
+    child = spawn('python3', ['-c', DARWIN_TASKINFO, ...pids.map(String)], {
+      stdio: ['ignore', 'pipe', 'ignore'],
+    });
+  } catch (err) {
+    done(null);
+    return;
+  }
+  child.stdout.on('data', (chunk) => { stdout += chunk; });
+  child.on('error', () => done(null));
+  child.on('close', () => {
+    try {
+      const decoded = JSON.parse(stdout);
+      done(decoded.map((row) => ({ pgid: Number(row[0]), cpuMs: Number(row[1]), rssKb: Number(row[2]) })));
+    } catch (err) {
+      done(null);
+    }
+  });
 }
 
 /** Linux backend: walk /proc and pick out every process in a watched group. */

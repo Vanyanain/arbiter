@@ -1,6 +1,22 @@
 {
-  "schema": "arbiter/workspace/1",
-  "path": "/var/folders/z8/7xfy9drs3zngry3mt0028cd80000gn/T/arbiter-agent-workspace-z0cd6W",
-  "digest": "cd57c4f9da9f35d709b66ad63d0670497a2a78ef85aa3a62e850db47e53a7588",
-  "files": 103
+  "schema": "arbiter/workspace/2",
+  "digest": "fb4fffebdf2e396a45655292c7887d7bb145498f1d7c25f77303338184f34be5",
+  "builds": [
+    {
+      "path": "/private/tmp/claude-501/-Users-vanyanain/f46d0076-3932-4d76-b551-b8235767066b/scratchpad/ws/pristine",
+      "digest": "fb4fffebdf2e396a45655292c7887d7bb145498f1d7c25f77303338184f34be5",
+      "files": 105
+    },
+    {
+      "path": "/private/tmp/claude-501/-Users-vanyanain/f46d0076-3932-4d76-b551-b8235767066b/scratchpad/ws/ws-gpt-5.6-sol-medium",
+      "digest": "82907212d0f4b448ef78f05ffbb490bb08fcf2c0193e6d9faa277388d40a6d56",
+      "files": 105
+    },
+    {
+      "path": "/private/tmp/claude-501/-Users-vanyanain/f46d0076-3932-4d76-b551-b8235767066b/scratchpad/ws/ws-opus-5-medium",
+      "digest": "82907212d0f4b448ef78f05ffbb490bb08fcf2c0193e6d9faa277388d40a6d56",
+      "files": 105
+    }
+  ],
+  "identical": false
 }

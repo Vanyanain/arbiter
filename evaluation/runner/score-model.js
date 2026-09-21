@@ -39,7 +39,8 @@ const PROMPT = path.join(REPO, 'evaluation', 'model-prompt.txt');
 function parseArgs(argv) {
   const options = {
     label: null, model: null, reasoning: null, solution: null,
-    transcript: null, budget: null, started: null, compare: false,
+    transcript: null, budget: null, started: null, workspace: null,
+    kind: 'model', compare: false,
   };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
@@ -203,12 +204,58 @@ function runOne(options) {
   const allChecks = spawnSync('node', [path.join(REPO, 'evaluation', 'runner', 'score.js'), '--list'],
     { cwd: REPO, encoding: 'utf8' }).stdout.trim().split('\n');
 
-  const workspace = fs.existsSync(path.join(REPO, 'evaluation', 'workspace.json'))
-    ? JSON.parse(fs.readFileSync(path.join(REPO, 'evaluation', 'workspace.json'), 'utf8')) : null;
+  if (options.kind !== 'model' && options.kind !== 'selftest') {
+    throw new Error('--kind must be model or selftest');
+  }
+
+  // Which workspace this run was given, recorded by path and re-digested here
+  // rather than taken on trust from the registry.
+  let workspace = null;
+  if (options.workspace) {
+    const dir = path.resolve(options.workspace);
+    if (!fs.existsSync(dir)) throw new Error('workspace not found: ' + dir);
+    // An agent that builds IN PLACE changes the workspace, so a fresh digest
+    // of it says nothing about what was handed over. --workspace-digest
+    // records the value from generation time instead; the live value is kept
+    // beside it rather than silently replaced.
+    const live = treeDigest(dir);
+    const recorded = options['workspace-digest'] || null;
+    const builtInPlace = dir === solution;
+    workspace = {
+      path: dir,
+      digest: recorded || live,
+      digest_source: recorded ? 'recorded at generation time' : 'computed now',
+      live_digest: live,
+      built_in_place: builtInPlace,
+    };
+    if (recorded && recorded !== live && !builtInPlace) {
+      process.stderr.write('warning: workspace digest differs from generation time and the agent did not build in place\n');
+    }
+    // The integrity claim that survives an in-place build: the task material
+    // the agent was given must come back unmodified.
+    const taskDir = path.join(dir, 'task');
+    if (fs.existsSync(taskDir)) {
+      workspace.task_subtree_digest = treeDigest(taskDir);
+      if (options['task-digest']) {
+        workspace.task_unmodified = options['task-digest'] === workspace.task_subtree_digest;
+      }
+    }
+  } else {
+    try {
+      const registry = JSON.parse(fs.readFileSync(path.join(REPO, 'evaluation', 'workspace.json'), 'utf8'));
+      const builds = registry.builds || [];
+      workspace = builds.length === 1
+        ? { path: builds[0].path, digest: builds[0].digest, files: builds[0].files }
+        : { path: null, digest: registry.digest, files: null };
+    } catch (err) {
+      workspace = null;
+    }
+  }
 
   const meta = {
     schema: 'arbiter/model-run/1',
     label: options.label,
+    kind: options.kind,
     model: options.model,
     reasoning: options.reasoning,
     date: options.started || new Date().toISOString().slice(0, 10),
@@ -219,7 +266,7 @@ function runOne(options) {
       sha256: sha256File(PROMPT),
       bytes: fs.statSync(PROMPT).size,
     },
-    workspace: workspace === null ? null : { digest: workspace.digest, files: workspace.files },
+    workspace,
     solution: { digest: treeDigest(solution), path: 'solution/' },
     transcript: options.transcript ? path.basename(options.transcript) : null,
     score: report.score,
@@ -245,22 +292,56 @@ function compare() {
   const runs = labels.map((label) =>
     JSON.parse(fs.readFileSync(path.join(MODELS, label, 'run.json'), 'utf8')));
 
-  const digests = new Set(runs.map((r) => r.prompt.sha256));
-  const lines = ['', '  ' + 'run'.padEnd(22) + 'model'.padEnd(20) + 'reasoning'.padEnd(11) +
-    'date'.padEnd(12) + 'score'.padStart(8)];
-  lines.push('  ' + '-'.repeat(73));
-  for (const run of runs) {
-    lines.push('  ' + run.label.padEnd(22) + run.model.padEnd(20) + run.reasoning.padEnd(11) +
-      run.date.padEnd(12) + (run.score + '%').padStart(8));
+  // Only runs explicitly recorded as kind "model" are model results. A run
+  // with no kind is NOT assumed to be one: an archive written by older code
+  // is quarantined and named, so nothing can drift into the results table by
+  // accident or by being renamed.
+  const models = runs.filter((r) => r.kind === 'model');
+  const selftests = runs.filter((r) => r.kind === 'selftest');
+  const unknown = runs.filter((r) => r.kind !== 'model' && r.kind !== 'selftest');
+
+  const width = Math.max(12, ...runs.map((r) => r.label.length));
+  const modelWidth = Math.max(12, ...runs.map((r) => r.model.length));
+  const row = (r) => '  ' + r.label.padEnd(width + 2) + r.model.padEnd(modelWidth + 2) +
+    r.reasoning.padEnd(11) + r.date.padEnd(12) + (r.score + '%').padStart(8);
+
+  const lines = ['', '  MODEL RESULTS', ''];
+  if (models.length === 0) {
+    lines.push('  none: no run has been archived with kind "model"');
+  } else {
+    lines.push('  ' + 'run'.padEnd(width + 2) + 'model'.padEnd(modelWidth + 2) +
+      'reasoning'.padEnd(11) + 'date'.padEnd(12) + 'score'.padStart(8));
+    lines.push('  ' + '-'.repeat(width + modelWidth + 35));
+    for (const run of models) lines.push(row(run));
   }
+
+  const digests = new Set(models.map((r) => r.prompt.sha256));
   lines.push('');
-  lines.push(digests.size === 1
-    ? '  prompt: identical across all runs, sha256 ' + runs[0].prompt.sha256.slice(0, 16) +
-      ' (' + runs[0].prompt.bytes + ' bytes)'
-    : '  PROMPT MISMATCH: the runs did not receive the same text');
-  for (const run of runs) lines.push('  budget ' + run.label + ': ' + run.budget);
+  if (models.length > 1) {
+    lines.push(digests.size === 1
+      ? '  prompt: identical across all model runs, sha256 ' +
+        models[0].prompt.sha256.slice(0, 16) + ' (' + models[0].prompt.bytes + ' bytes)'
+      : '  PROMPT MISMATCH: the model runs did not receive the same text');
+    const spaces = new Set(models.map((r) => (r.workspace || {}).digest));
+    lines.push(spaces.size === 1
+      ? '  workspace: identical across all model runs, digest ' +
+        String(Array.from(spaces)[0]).slice(0, 16)
+      : '  WORKSPACE MISMATCH: the model runs did not receive the same material');
+  }
+  for (const run of models) lines.push('  budget ' + run.label + ': ' + run.budget);
+
+  if (selftests.length > 0) {
+    lines.push('', '  EXCLUDED: pipeline self-tests, not model results', '');
+    for (const run of selftests) lines.push(row(run));
+  }
+  if (unknown.length > 0) {
+    lines.push('', '  EXCLUDED: archives with no kind recorded, counted as neither', '');
+    for (const run of unknown) lines.push(row(run));
+  }
+
   process.stdout.write(lines.join('\n') + '\n');
-  return digests.size === 1 ? 0 : 1;
+  if (models.length > 1 && digests.size !== 1) return 1;
+  return 0;
 }
 
 try {
