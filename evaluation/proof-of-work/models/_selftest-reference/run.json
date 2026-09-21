@@ -1,0 +1,24 @@
+{
+  "schema": "arbiter/model-run/1",
+  "label": "_selftest-reference",
+  "model": "reference-solution (NOT a model)",
+  "reasoning": "n/a",
+  "date": "2026-09-21",
+  "budget": "n/a - pipeline self-test, not an evaluation run",
+  "attempts": 1,
+  "prompt": {
+    "file": "prompt.txt",
+    "sha256": "e1623c44484fe55354f3b22df6e99da3e943941e71b35496d3be91470d964f41",
+    "bytes": 769
+  },
+  "workspace": {
+    "digest": "cd57c4f9da9f35d709b66ad63d0670497a2a78ef85aa3a62e850db47e53a7588",
+    "files": 103
+  },
+  "solution": {
+    "digest": "d303f1e71412df109369edc82275624e9469d96c22e3a18ed88ad3161c3ecea2",
+    "path": "solution/"
+  },
+  "transcript": null,
+  "score": "100.00"
+}

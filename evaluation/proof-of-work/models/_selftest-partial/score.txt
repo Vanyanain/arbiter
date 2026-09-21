@@ -1,0 +1,54 @@
+failing checks
+  grading-scoring.clean_pass.subtask_points  --  got [undefined,undefined], expected ["60.00","40.00"]
+  grading-scoring.gating_blocks.partial_subtask  --  got ["WA",undefined], expected ["WA","30.00"]
+  grading-scoring.gating_blocks.gated  --  got ["SKIPPED",undefined], expected ["SKIPPED","0.00"]
+  grading-scoring.gating_blocks.cascaded  --  got ["SKIPPED",undefined], expected ["SKIPPED","0.00"]
+  grading-scoring.gating_passes.partial_dependant  --  got ["WA",undefined], expected ["WA","17.50"]
+  grading-scoring.rounding_half_even.tie_down_to_even  --  got undefined, expected 3.12
+  grading-scoring.rounding_half_even.tie_up_to_even  --  got undefined, expected 9.38
+  grading-scoring.rounding_half_even.tie_down_again  --  got undefined, expected 15.62
+  grading-scoring.rounding_half_even.tie_up_again  --  got undefined, expected 21.88
+  grading-scoring.rounding_sum_order.per_subtask_rounding  --  got [undefined,undefined,undefined,undefined], expected ["11.33","10.33","8.33","10.00"]
+  audit-chain.clean.status  --  got BROKEN, expected OK
+  audit-chain.clean.root  --  got cc38152fa5f018832cd6582c3c71065e221621dcb54af24ae8348bf9e9070036, expected 9f3b5728d21525bc726a6b883886575cf7bb468802fe06d7440782d9ee253057
+  audit-chain.clean.broken_interval  --  got [1,5], expected null
+  audit-chain.clean.response  --  got [true,"BROKEN","cc38152fa5f018832cd6582c3c71065e221621dcb54af24ae8348bf9e9070036"], expected [true,"OK","9f3b5728d21525bc726a6b883886575cf7bb468802fe06d7440782d9ee253057"]
+  audit-chain.single_event.status  --  got BROKEN, expected OK
+  audit-chain.single_event.root  --  got 65ab62dc7e4c66a534b1c0ada3c359a6a2a2c65705932e5410f97102c12f38ab, expected a5abaf298eff1d7859ec38afa2f774d9a3f794f6942a77ed2cc536dde16ad5ed
+  audit-chain.canonical_form.status  --  got BROKEN, expected OK
+  audit-chain.canonical_form.root  --  got d60091334260219eeb9c8c89837d85d510afe891f0aedaee58dfdce3953561eb, expected 242e709ce67cbd6d88b11be5ba07ba63dde10b7dc93abb212de0561afb52239d
+  audit-chain.duplicates_still_verify.status  --  got BROKEN, expected OK
+  audit-chain.duplicates_still_verify.root  --  got c5e49006ea25161dd752127e36a4ae7366e3e7d6ba6cdc3ce50c3b976a256f71, expected 12d77fc4ce16488f3733f683077d36baa112dbd96043d9c94a2e1df1c8f363b4
+  audit-chain.divergent_session_still_verifies.status  --  got BROKEN, expected OK
+  audit-chain.divergent_session_still_verifies.root  --  got 07b5060ab0885918f18821f7edd6187dbc0a9f5848c1edd81b6396a4fe53e59f, expected fc7cf0e8eec844526af75b3c96836e4d7b110478df5930c022a77bd986678a8d
+  audit-chain.mutated.root  --  got 4b62712634625cb99fe7faabaa148f18838933f237789e0aa248ec3721e3df13, expected ff2c842313623239e7138b8654f72602bc2b88fe0c993f455fa3baacd58c2855
+  audit-chain.mutated.broken_interval  --  got [1,5], expected [6,10]
+  audit-chain.reordered.root  --  got a9af6e53b81825bad62cea4c82e3b90039d5bc7e6c28c39f65a8c6737f3c7685, expected 1ad1701df01dc73db7ffc844056877e081a089a7e0bdb3ee7b8108bf41a40aa4
+  audit-chain.spliced.root  --  got 0662bb882b3e4b6bedb92479906621f483e38f903e69c6e0d8d9f0a24401460c, expected 5926ae18877d480a74f2d474306c5b42f77da0cba8ad707fa16836f7469ceddf
+  audit-chain.spliced.broken_interval  --  got [1,5], expected [6,10]
+  audit-chain.root_only_mismatch.root  --  got 07716e7113286e9eb57691dacddd7c41d3964be4e35f4bdc1a783cd2a187bd12, expected 8755abb2f2f6be12f09ca6536325a7bc5f4aaa1f26d94bccc40c66cf745d026f
+  audit-chain.root_only_mismatch.broken_interval  --  got [1,5], expected [11,12]
+  audit-chain.gapped.root  --  got 1322b3a67625a27ad46440ce2bda7653e78c2d964dc9313b9142a9c47e5c9301, expected adbdf1adb0583fab1ba9dfe5552f51c97a5eb6a35bf60219abee77aafc1d697a
+  audit-chain.signature_absent.root  --  got c5e49006ea25161dd752127e36a4ae7366e3e7d6ba6cdc3ce50c3b976a256f71, expected 12d77fc4ce16488f3733f683077d36baa112dbd96043d9c94a2e1df1c8f363b4
+  byte-determinism.canonical_report.canonical_form  --  report.json is not in canonical form: got {"schema":"arbiter/report/1","verdict":"WA","score":39.99,"max_score":100.00,"compile":{"status":"OK"},"subtasks":[{"id":"s1","verdict":"WA","points":11.33,"max_points":34.00,"tests":[{"id":"s1t1","verdict":"AC","reason":null,"exit_code":0,... / expected {"compile":{"status":"OK"},"max_score":100.00,"schema":"arbiter/report/1","score":39.99,"subtasks":[{"id":"s1","max_points":34.00,"points":11.33,"tests":[{"exit_code":0,"id":"s1t1","reason":null,"signal":null,"verdict":"AC"},{"exit_code":0,...
+  byte-determinism.canonical_report.two_decimal_points  --  got ["39.99","100.00",undefined], expected ["39.99","100.00","11.33"]
+  byte-determinism.canonical_session.canonical_form  --  session.json is not in canonical form: got {"schema":"arbiter/session/1","status":"OK","stopped_at_seq":null,"events_applied":7,"final_sha256":"8ef1503f0dadbc1fb0e75a4322fde14b77266969d9e6b1330d4ce79e4160f645","stats":{"inserted_chars":23,"pasted_external_chars":300,"pasted_internal... / expected {"deleted_fragments":[{"seq":6,"text":"ZZZ"}],"events_applied":7,"final_sha256":"8ef1503f0dadbc1fb0e75a4322fde14b77266969d9e6b1330d4ce79e4160f645","max_severity":"high","schema":"arbiter/session/1","signals":[{"code":"EXT_PASTE_VOLUME","fro...
+  byte-determinism.canonical_audit.canonical_form  --  audit.json is not in canonical form: got {"schema":"arbiter/audit/1","status":"BROKEN","count":6,"root":"cc38152fa5f018832cd6582c3c71065e221621dcb54af24ae8348bf9e9070036","broken_interval":[1,5]} / expected {"broken_interval":[1,5],"count":6,"root":"cc38152fa5f018832cd6582c3c71065e221621dcb54af24ae8348bf9e9070036","schema":"arbiter/audit/1","status":"BROKEN"}
+  byte-determinism.multibyte_artifact.canonical_form  --  session.json is not in canonical form: got {"schema":"arbiter/session/1","status":"OK","stopped_at_seq":null,"events_applied":5,"final_sha256":"cf490d228ca51fbf9374d8d0b4af7f8d98079716107ce2caaa83ae71762c945e","stats":{"inserted_chars":48,"pasted_external_chars":0,"pasted_internal_c... / expected {"deleted_fragments":[{"seq":4,"text":"🎌🎌"}],"events_applied":5,"final_sha256":"cf490d228ca51fbf9374d8d0b4af7f8d98079716107ce2caaa83ae71762c945e","max_severity":null,"schema":"arbiter/session/1","signals":[],"stats":{"deleted_chars":2,"fi...
+
+  component                  passed   total   weight   earned
+  -----------------------------------------------------------
+  resource-limits                28      28     0.10    10.00
+  grading-scoring                54      64     0.14    11.81
+  session-reconstruction         36      36     0.11    11.00
+  audit-chain                    19      40     0.14     6.65
+  crash-resume                   15      15     0.13    13.00
+  integrity-signals              23      23     0.10    10.00
+  output-comparison              29      29     0.04     4.00
+  interactive                     9       9     0.06     6.00
+  byte-determinism                9      14     0.11     7.07
+  concurrency-determinism        13      13     0.07     7.00
+  -----------------------------------------------------------
+  total                         235     271     1.00    86.53
+
+score 86.53%

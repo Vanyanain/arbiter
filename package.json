@@ -1,0 +1,20 @@
+{
+  "name": "arbiter-rl-gym",
+  "version": "0.1.0",
+  "private": true,
+  "description": "RL Gym task: Arbiter, a deterministic, crash-safe assessment grading and integrity engine. Harness, reference solution, and private verifier.",
+  "license": "UNLICENSED",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {},
+  "devDependencies": {},
+  "scripts": {
+    "generate": "node evaluation/runner/generate.js",
+    "score": "node evaluation/runner/score.js",
+    "check:mutants": "node evaluation/runner/check-mutants.js",
+    "check:reference": "ARBITER_SOLUTION_DIR=reference node evaluation/runner/score.js --solution reference --require 100",
+    "lint": "node evaluation/runner/lint.js"
+  }
+}

@@ -1,0 +1,45 @@
+# M05-round-sum-once
+# Raw subtask points are summed and the total rounded once
+#
+# why a competent engineer writes it: Carrying full precision and rounding at the end is ordinarily the more accurate choice, and it agrees with per-subtask rounding on most weight splits.
+# fixture that distinguishes it:      hidden/rounding-sum-order: weights 34/31/25/10 over 3/3/3/1 tests make three subtasks each truncate by a third of a cent while the raw sum is exactly 4000 cents, so the two orders give 39.99 and 40.00. Every other scoring fixture agrees under both.
+#
+# revised after first run: The mutant, and it is now WEAKER. The first version rounded the total only where the report renders it, missing the second path that renders the same score into the protocol response. That left an unrounded float going through the two-decimal renderer, which emitted malformed JSON such as 33.33.333333333333485 and broke 24 checks across four components by making responses unparseable. That is a crash, not the arithmetic mistake this mutant is supposed to model. The revision rounds the accumulated total once, at the point both renderers read it, so the engine stays well-formed and differs from the reference in exactly one thing: the order of rounding and summing. It now flips only the check built to catch it.
+#
+# patch:
+#   src/grade.js
+#   -     const pointsCents = roundHalfEven(subtask.weight * 100 * passing, subtask.tests.length);
+#   +     const pointsCents = (subtask.weight * 100 * passing) / subtask.tests.length;
+#   src/grade.js
+#   -       points: fixed2(outcome.pointsCents),
+#   +       points: fixed2(roundHalfEven(outcome.pointsCents * 100, 100)),
+#   src/grade.js
+#   -   const nonSkipped = subtaskEntries.filter((s) => s.verdict !== 'SKIPPED').map((s) => s.verdict);
+#   +   scoreCents = roundHalfEven(scoreCents * 100, 100);
+#       const nonSkipped = subtaskEntries.filter((s) => s.verdict !== 'SKIPPED').map((s) => s.verdict);
+#
+# score before: 100.00
+# score after:  99.00
+# threshold:    below 99.90
+# killed:       yes
+
+failing checks
+  grading-scoring.rounding_sum_order.score  --  got 40.00, expected 39.99
+  byte-determinism.canonical_report.two_decimal_points  --  got ["40.00","100.00","11.33"], expected ["39.99","100.00","11.33"]
+
+  component                  passed   total   weight   earned
+  -----------------------------------------------------------
+  resource-limits                28      28     0.10    10.00
+  grading-scoring                63      64     0.14    13.78
+  session-reconstruction         36      36     0.11    11.00
+  audit-chain                    40      40     0.14    14.00
+  crash-resume                   15      15     0.13    13.00
+  integrity-signals              23      23     0.10    10.00
+  output-comparison              29      29     0.04     4.00
+  interactive                     9       9     0.06     6.00
+  byte-determinism               13      14     0.11    10.21
+  concurrency-determinism        13      13     0.07     7.00
+  -----------------------------------------------------------
+  total                         269     271     1.00    99.00
+
+score 99.00%

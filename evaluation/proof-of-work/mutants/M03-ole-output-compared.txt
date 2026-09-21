@@ -1,0 +1,40 @@
+# M03-ole-output-compared
+# Output that overflowed is truncated and then compared
+#
+# why a competent engineer writes it: Having gone to the trouble of truncating stdout to exactly output_kb, comparing it feels like the helpful thing to do rather than discarding the work.
+# fixture that distinguishes it:      hidden/ole-matching: its first 1024 bytes are exactly the expected output, so comparing the truncated capture scores AC where the specification says OLE. No other fixture can separate "compared and failed" from "not compared".
+#
+# patch:
+#   src/grade.js
+#   -   if (result.killedFor !== null) {
+#   +   if (result.killedFor !== null && result.killedFor !== 'stdout') {
+#
+# score before: 100.00
+# score after:  97.86
+# threshold:    below 99.00
+# killed:       yes
+
+failing checks
+  resource-limits.output.overall  --  got RE, expected OLE
+  resource-limits.output.test  --  got {"exit_code":null,"reason":null,"signal":"SIGKILL","verdict":"RE"}, expected {"exit_code":null,"reason":"stdout","signal":"SIGKILL","verdict":"OLE"}
+  resource-limits.output_not_compared.overall  --  got RE, expected OLE
+  resource-limits.output_not_compared.test  --  got {"exit_code":null,"reason":null,"signal":"SIGKILL","verdict":"RE"}, expected {"exit_code":null,"reason":"stdout","signal":"SIGKILL","verdict":"OLE"}
+  resource-limits.subtask_overrides.output_override  --  got {"reason":null,"verdict":"RE"}, expected {"reason":"stdout","verdict":"OLE"}
+  resource-limits.subtask_overrides.overall  --  got RE, expected MLE
+
+  component                  passed   total   weight   earned
+  -----------------------------------------------------------
+  resource-limits                22      28     0.10     7.86
+  grading-scoring                64      64     0.14    14.00
+  session-reconstruction         36      36     0.11    11.00
+  audit-chain                    40      40     0.14    14.00
+  crash-resume                   15      15     0.13    13.00
+  integrity-signals              23      23     0.10    10.00
+  output-comparison              29      29     0.04     4.00
+  interactive                     9       9     0.06     6.00
+  byte-determinism               14      14     0.11    11.00
+  concurrency-determinism        13      13     0.07     7.00
+  -----------------------------------------------------------
+  total                         265     271     1.00    97.86
+
+score 97.86%

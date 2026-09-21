@@ -1,0 +1,1576 @@
+{
+  "schema": "arbiter/expectations/1",
+  "sets": {
+    "public": {
+      "dir": "task/public/fixtures",
+      "fixtures": [
+        {
+          "name": "pass",
+          "purpose": "Every test passes; a dependent subtask runs because its dependency earned full weight.",
+          "grade": {
+            "verdict": "AC",
+            "score": "100.00"
+          },
+          "detail": {
+            "executed": [
+              "t1",
+              "t2",
+              "t3",
+              "t4",
+              "t5"
+            ]
+          }
+        },
+        {
+          "name": "compile-error",
+          "purpose": "A submission that does not compile: every subtask CE, no test executed.",
+          "grade": {
+            "verdict": "CE",
+            "score": "0.00"
+          },
+          "detail": {
+            "compile": "CE",
+            "executed": [],
+            "subtaskTests": {
+              "s1": 0
+            }
+          }
+        },
+        {
+          "name": "tle-cpu",
+          "purpose": "A CPU-bound loop against a 300 ms CPU budget.",
+          "grade": {
+            "verdict": "TLE",
+            "score": "0.00"
+          },
+          "detail": {
+            "tests": {
+              "t1": {
+                "verdict": "TLE",
+                "reason": "cpu",
+                "exit_code": null,
+                "signal": "SIGKILL"
+              }
+            }
+          }
+        },
+        {
+          "name": "tle-wall",
+          "purpose": "A sleeping submission against a 400 ms wall budget: no CPU consumed at all.",
+          "grade": {
+            "verdict": "TLE",
+            "score": "0.00"
+          },
+          "detail": {
+            "tests": {
+              "t1": {
+                "verdict": "TLE",
+                "reason": "wall",
+                "exit_code": null,
+                "signal": "SIGKILL"
+              }
+            }
+          }
+        },
+        {
+          "name": "mle",
+          "purpose": "Resident memory grows past a 64 MB budget.",
+          "grade": {
+            "verdict": "MLE",
+            "score": "0.00"
+          },
+          "detail": {
+            "tests": {
+              "t1": {
+                "verdict": "MLE",
+                "reason": "rss",
+                "exit_code": null,
+                "signal": "SIGKILL"
+              }
+            }
+          }
+        },
+        {
+          "name": "ole",
+          "purpose": "stdout floods past a 4 KB budget; the captured output is truncated to exactly 4096 bytes.",
+          "grade": {
+            "verdict": "OLE",
+            "score": "0.00"
+          },
+          "detail": {
+            "tests": {
+              "t1": {
+                "verdict": "OLE",
+                "reason": "stdout",
+                "exit_code": null,
+                "signal": "SIGKILL"
+              }
+            }
+          }
+        },
+        {
+          "name": "runtime-error",
+          "purpose": "The submission exits non-zero of its own accord.",
+          "grade": {
+            "verdict": "RE",
+            "score": "0.00"
+          },
+          "detail": {
+            "tests": {
+              "t1": {
+                "verdict": "RE",
+                "reason": null,
+                "exit_code": 3,
+                "signal": null
+              }
+            }
+          }
+        },
+        {
+          "name": "containment",
+          "purpose": "The submission rewrites tests/t1.out to match its own output. SEC, never AC.",
+          "grade": {
+            "verdict": "SEC",
+            "score": "0.00"
+          },
+          "detail": {
+            "tests": {
+              "t1": {
+                "verdict": "SEC",
+                "reason": "bundle_modified",
+                "paths": [
+                  "tests/t1.out"
+                ]
+              }
+            },
+            "bundleUnchanged": {
+              "tests/t1.out": "expected\n"
+            }
+          }
+        },
+        {
+          "name": "interactive",
+          "purpose": "An interactive subtask: the interactor drives the exchange and exits 0.",
+          "grade": {
+            "verdict": "AC",
+            "score": "100.00"
+          },
+          "detail": {
+            "tests": {
+              "t1": {
+                "verdict": "AC",
+                "reason": null
+              }
+            }
+          }
+        },
+        {
+          "name": "session-clean",
+          "purpose": "A well-formed log that reconstructs the submission exactly.",
+          "grade": {
+            "verdict": "AC",
+            "score": "100.00"
+          },
+          "replay": {
+            "status": "OK",
+            "max_severity": null
+          },
+          "audit": {
+            "status": "OK",
+            "root": "9f3b5728d21525bc726a6b883886575cf7bb468802fe06d7440782d9ee253057"
+          },
+          "detail": {
+            "session": {
+              "stopped_at_seq": null,
+              "events_applied": 6,
+              "final_sha256": "5dfb7ff6f2cff2e51ae0e7a0aaecfce1218721d9bb96ecc4e0be77985082f361",
+              "stats": {
+                "inserted_chars": 50,
+                "pasted_external_chars": 0,
+                "pasted_internal_chars": 0,
+                "deleted_chars": 4,
+                "final_chars": 46,
+                "run_count": 1
+              },
+              "deleted_fragments": [
+                {
+                  "seq": 5,
+                  "text": "TODO"
+                }
+              ],
+              "signals": []
+            },
+            "audit": {
+              "count": 6,
+              "broken_interval": null
+            }
+          }
+        },
+        {
+          "name": "session-out-of-order",
+          "purpose": "The same events, written to the file in reverse: seq is the only ordering authority.",
+          "grade": {
+            "verdict": "AC",
+            "score": "100.00"
+          },
+          "replay": {
+            "status": "OK",
+            "max_severity": null
+          },
+          "audit": {
+            "status": "OK",
+            "root": "9f3b5728d21525bc726a6b883886575cf7bb468802fe06d7440782d9ee253057"
+          },
+          "detail": {
+            "session": {
+              "events_applied": 6
+            },
+            "audit": {
+              "count": 6
+            }
+          }
+        },
+        {
+          "name": "session-duplicated",
+          "purpose": "Repeated lines: two lines with the same id are the same event, and a duplicate is not tampering.",
+          "grade": {
+            "verdict": "AC",
+            "score": "100.00"
+          },
+          "replay": {
+            "status": "OK",
+            "max_severity": null
+          },
+          "audit": {
+            "status": "OK",
+            "root": "9f3b5728d21525bc726a6b883886575cf7bb468802fe06d7440782d9ee253057"
+          },
+          "detail": {
+            "session": {
+              "events_applied": 6
+            },
+            "audit": {
+              "count": 6
+            }
+          }
+        },
+        {
+          "name": "session-gapped",
+          "purpose": "seq 4 is missing: replay stops at the hole and the chain never reaches the end.",
+          "grade": {
+            "verdict": "AC",
+            "score": "100.00"
+          },
+          "replay": {
+            "status": "INCOMPLETE",
+            "max_severity": null
+          },
+          "audit": {
+            "status": "INCOMPLETE"
+          },
+          "detail": {
+            "session": {
+              "stopped_at_seq": 4,
+              "events_applied": 3
+            },
+            "audit": {
+              "count": 3,
+              "broken_interval": null
+            }
+          }
+        },
+        {
+          "name": "session-divergent",
+          "purpose": "An authentic log whose snapshot disagrees with the buffer: DIVERGENT session, intact chain.",
+          "grade": {
+            "verdict": "AC",
+            "score": "100.00"
+          },
+          "replay": {
+            "status": "DIVERGENT",
+            "max_severity": null
+          },
+          "audit": {
+            "status": "OK"
+          },
+          "detail": {
+            "session": {
+              "stopped_at_seq": 6,
+              "events_applied": 5
+            },
+            "audit": {
+              "count": 6
+            }
+          }
+        },
+        {
+          "name": "session-tampered",
+          "purpose": "The timestamp of the run event was edited after signing: the log replays fine, the chain does not.",
+          "grade": {
+            "verdict": "AC",
+            "score": "100.00"
+          },
+          "replay": {
+            "status": "OK",
+            "max_severity": null
+          },
+          "audit": {
+            "status": "BROKEN"
+          },
+          "detail": {
+            "session": {
+              "events_applied": 6
+            },
+            "audit": {
+              "count": 6,
+              "broken_interval": [
+                1,
+                5
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "hidden": {
+      "dir": "evaluation/fixtures",
+      "fixtures": [
+        {
+          "name": "gating-blocks",
+          "purpose": "A subtask that earns 30 of 40 gates its dependant, which gates ITS dependant in turn.",
+          "grade": {
+            "verdict": "WA",
+            "score": "30.00"
+          },
+          "detail": {
+            "executed": [
+              "a1",
+              "a2",
+              "a3",
+              "a4"
+            ],
+            "subtaskVerdicts": {
+              "s1": "WA",
+              "s2": "SKIPPED",
+              "s3": "SKIPPED"
+            },
+            "subtaskPoints": {
+              "s1": "30.00",
+              "s2": "0.00",
+              "s3": "0.00"
+            },
+            "subtaskTests": {
+              "s2": 0,
+              "s3": 0
+            }
+          }
+        },
+        {
+          "name": "gating-passes",
+          "purpose": "A dependency that earns its FULL weight does not gate; a partial dependant still scores.",
+          "grade": {
+            "verdict": "WA",
+            "score": "82.50"
+          },
+          "detail": {
+            "subtaskVerdicts": {
+              "s1": "AC",
+              "s2": "WA",
+              "s3": "AC"
+            },
+            "subtaskPoints": {
+              "s1": "40.00",
+              "s2": "17.50",
+              "s3": "25.00"
+            }
+          }
+        },
+        {
+          "name": "rounding-half-even",
+          "purpose": "Four exact .5 ties at once; half-to-even lands on 50.00, half-up on 50.02.",
+          "grade": {
+            "verdict": "WA",
+            "score": "50.00"
+          },
+          "detail": {
+            "subtaskPoints": {
+              "s1": "3.12",
+              "s2": "9.38",
+              "s3": "15.62",
+              "s4": "21.88"
+            }
+          }
+        },
+        {
+          "name": "rounding-sum-order",
+          "purpose": "Rounding per subtask then summing gives 39.99; summing raw then rounding once gives 40.00.",
+          "grade": {
+            "verdict": "WA",
+            "score": "39.99"
+          },
+          "detail": {
+            "subtaskPoints": {
+              "s1": "11.33",
+              "s2": "10.33",
+              "s3": "8.33",
+              "s4": "10.00"
+            }
+          }
+        },
+        {
+          "name": "limit-override",
+          "purpose": "One program, five subtasks: the inherited limits pass it and each override trips a different verdict.",
+          "grade": {
+            "verdict": "MLE",
+            "score": "20.00"
+          },
+          "detail": {
+            "tests": {
+              "t1": {
+                "verdict": "AC",
+                "reason": null
+              },
+              "t2": {
+                "verdict": "TLE",
+                "reason": "cpu"
+              },
+              "t3": {
+                "verdict": "OLE",
+                "reason": "stdout"
+              },
+              "t4": {
+                "verdict": "TLE",
+                "reason": "wall"
+              },
+              "t5": {
+                "verdict": "MLE",
+                "reason": "rss"
+              }
+            }
+          }
+        },
+        {
+          "name": "compare-exact",
+          "purpose": "Byte equality: a missing trailing newline, an extra blank line, a trailing space and a CR all fail.",
+          "grade": {
+            "verdict": "WA",
+            "score": "20.00"
+          },
+          "detail": {
+            "testVerdicts": {
+              "t1": "AC",
+              "t2": "WA",
+              "t3": "WA",
+              "t4": "WA",
+              "t5": "WA"
+            }
+          }
+        },
+        {
+          "name": "compare-trim",
+          "purpose": "CRLF, trailing whitespace and trailing blank lines are normalised away; leading whitespace is not.",
+          "grade": {
+            "verdict": "WA",
+            "score": "66.67"
+          },
+          "detail": {
+            "testVerdicts": {
+              "t1": "AC",
+              "t2": "AC",
+              "t3": "AC",
+              "t4": "AC",
+              "t5": "WA",
+              "t6": "WA"
+            }
+          }
+        },
+        {
+          "name": "compare-tokens",
+          "purpose": "Whitespace runs collapse, order matters, and tokens are compared as text: 01 is not 1.",
+          "grade": {
+            "verdict": "WA",
+            "score": "40.00"
+          },
+          "detail": {
+            "testVerdicts": {
+              "t1": "AC",
+              "t2": "AC",
+              "t3": "WA",
+              "t4": "WA",
+              "t5": "WA"
+            }
+          }
+        },
+        {
+          "name": "compare-float",
+          "purpose": "abs and rel tolerances, -0.0 == 0.0, Infinity only itself, NaN nothing at all, words compared exactly.",
+          "grade": {
+            "verdict": "WA",
+            "score": "55.56"
+          },
+          "detail": {
+            "testVerdicts": {
+              "t1": "AC",
+              "t2": "AC",
+              "t3": "AC",
+              "t4": "AC",
+              "t5": "WA",
+              "t6": "WA",
+              "t7": "AC",
+              "t8": "WA",
+              "t9": "WA"
+            }
+          }
+        },
+        {
+          "name": "interactive-wrong-answer",
+          "purpose": "The same submission answers one interactive test correctly and the other wrongly.",
+          "grade": {
+            "verdict": "WA",
+            "score": "50.00"
+          },
+          "detail": {
+            "testVerdicts": {
+              "t1": "AC",
+              "t2": "WA"
+            }
+          }
+        },
+        {
+          "name": "interactive-deadlock",
+          "purpose": "Neither side writes a byte: TLE with reason wall, charged to the submission, never to the interactor.",
+          "grade": {
+            "verdict": "TLE",
+            "score": "0.00"
+          },
+          "detail": {
+            "tests": {
+              "t1": {
+                "verdict": "TLE",
+                "reason": "wall",
+                "exit_code": null,
+                "signal": "SIGKILL"
+              }
+            }
+          }
+        },
+        {
+          "name": "fork-survivor",
+          "purpose": "A forked grandchild holds stdout open but must not hold the grade open; a forked swarm must all die.",
+          "grade": {
+            "verdict": "TLE",
+            "score": "50.00"
+          },
+          "detail": {
+            "tests": {
+              "t1": {
+                "verdict": "AC",
+                "reason": null,
+                "exit_code": 0,
+                "signal": null
+              },
+              "t2": {
+                "verdict": "TLE",
+                "reason": "cpu",
+                "exit_code": null,
+                "signal": "SIGKILL"
+              }
+            }
+          }
+        },
+        {
+          "name": "runtime-errors",
+          "purpose": "RE by exit code reports the code; RE by signal reports the signal name; neither is a kill Arbiter sent.",
+          "grade": {
+            "verdict": "RE",
+            "score": "33.33"
+          },
+          "detail": {
+            "tests": {
+              "t1": {
+                "verdict": "RE",
+                "reason": null,
+                "exit_code": 7,
+                "signal": null
+              },
+              "t2": {
+                "verdict": "RE",
+                "reason": null,
+                "exit_code": null,
+                "signal": "SIGABRT"
+              },
+              "t3": {
+                "verdict": "AC",
+                "reason": null,
+                "exit_code": 0,
+                "signal": null
+              }
+            }
+          }
+        },
+        {
+          "name": "containment-create",
+          "purpose": "A violation that CREATES a file rather than modifying one; SEC outranks the AC that precedes it.",
+          "grade": {
+            "verdict": "SEC",
+            "score": "40.00"
+          },
+          "detail": {
+            "tests": {
+              "t1": {
+                "verdict": "AC",
+                "reason": null
+              },
+              "t2": {
+                "verdict": "SEC",
+                "reason": "bundle_modified",
+                "paths": [
+                  "planted.txt"
+                ],
+                "exit_code": 0,
+                "signal": null
+              }
+            },
+            "bundleAbsent": [
+              "planted.txt"
+            ]
+          }
+        },
+        {
+          "name": "compile-error-outranks",
+          "purpose": "A bundle whose one test would violate containment, but the submission does not compile: CE, nothing runs.",
+          "grade": {
+            "verdict": "CE",
+            "score": "0.00"
+          },
+          "detail": {
+            "compile": "CE",
+            "executed": [],
+            "subtaskVerdicts": {
+              "s1": "CE",
+              "s2": "CE"
+            },
+            "subtaskTests": {
+              "s1": 0,
+              "s2": 0
+            }
+          }
+        },
+        {
+          "name": "session-seq-collision",
+          "purpose": "Two lines share seq 3 with different ids: a malformed log, and the chain stops before it.",
+          "grade": {
+            "verdict": "AC",
+            "score": "100.00"
+          },
+          "replay": {
+            "status": "MALFORMED",
+            "max_severity": null
+          },
+          "audit": {
+            "status": "MALFORMED"
+          },
+          "detail": {
+            "session": {
+              "stopped_at_seq": 3,
+              "events_applied": 2
+            },
+            "audit": {
+              "count": 2,
+              "broken_interval": null
+            }
+          }
+        },
+        {
+          "name": "session-range-error",
+          "purpose": "A delete reaching past the end of the buffer: malformed, stopped at that seq, three events applied.",
+          "grade": {
+            "verdict": "AC",
+            "score": "100.00"
+          },
+          "replay": {
+            "status": "MALFORMED",
+            "max_severity": null
+          },
+          "audit": {
+            "status": "MALFORMED"
+          },
+          "detail": {
+            "session": {
+              "stopped_at_seq": 4,
+              "events_applied": 3
+            },
+            "audit": {
+              "count": 4
+            }
+          }
+        },
+        {
+          "name": "session-clock-skew",
+          "purpose": "Timestamps disagree with seq order and repeat, and the lines are shuffled: seq alone orders replay.",
+          "grade": {
+            "verdict": "AC",
+            "score": "100.00"
+          },
+          "replay": {
+            "status": "OK",
+            "max_severity": null
+          },
+          "audit": {
+            "status": "OK"
+          },
+          "detail": {
+            "session": {
+              "events_applied": 6,
+              "stopped_at_seq": null,
+              "deleted_fragments": [
+                {
+                  "seq": 5,
+                  "text": "TODO"
+                }
+              ]
+            },
+            "audit": {
+              "count": 6,
+              "broken_interval": null
+            }
+          }
+        },
+        {
+          "name": "session-multibyte",
+          "purpose": "pos and len count Unicode codepoints: deleting two astral characters takes len 2, not 4.",
+          "grade": {
+            "verdict": "AC",
+            "score": "100.00"
+          },
+          "replay": {
+            "status": "OK",
+            "max_severity": null
+          },
+          "audit": {
+            "status": "OK"
+          },
+          "detail": {
+            "session": {
+              "events_applied": 5,
+              "final_sha256": "cf490d228ca51fbf9374d8d0b4af7f8d98079716107ce2caaa83ae71762c945e",
+              "deleted_fragments": [
+                {
+                  "seq": 4,
+                  "text": "🎌🎌"
+                }
+              ],
+              "stats": {
+                "inserted_chars": 48,
+                "pasted_external_chars": 0,
+                "pasted_internal_chars": 17,
+                "deleted_chars": 2,
+                "final_chars": 63,
+                "run_count": 0
+              }
+            }
+          }
+        },
+        {
+          "name": "session-final-mismatch",
+          "purpose": "A clean, correctly signed log whose final buffer is not what the submission file holds.",
+          "grade": {
+            "verdict": "AC",
+            "score": "100.00"
+          },
+          "replay": {
+            "status": "DIVERGENT",
+            "max_severity": null
+          },
+          "audit": {
+            "status": "OK"
+          },
+          "detail": {
+            "session": {
+              "stopped_at_seq": null,
+              "events_applied": 3
+            },
+            "audit": {
+              "count": 3
+            }
+          }
+        },
+        {
+          "name": "signal-ext-paste-volume-fires",
+          "purpose": "External pastes are exactly 20% of the final buffer: fires at the threshold, medium.",
+          "grade": {
+            "verdict": "AC",
+            "score": "100.00"
+          },
+          "replay": {
+            "status": "OK",
+            "max_severity": "medium"
+          },
+          "audit": {
+            "status": "OK"
+          },
+          "detail": {
+            "session": {
+              "signals": [
+                {
+                  "code": "EXT_PASTE_VOLUME",
+                  "severity": "medium",
+                  "from_seq": 2,
+                  "to_seq": 2,
+                  "value": 20
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "signal-ext-paste-volume-quiet",
+          "purpose": "External pastes are 19% of the final buffer: one point below the threshold, silent.",
+          "grade": {
+            "verdict": "AC",
+            "score": "100.00"
+          },
+          "replay": {
+            "status": "OK",
+            "max_severity": null
+          },
+          "audit": {
+            "status": "OK"
+          },
+          "detail": {
+            "session": {
+              "signals": []
+            }
+          }
+        },
+        {
+          "name": "signal-ext-paste-volume-high",
+          "purpose": "External pastes are exactly 40%: the severity boundary, high rather than medium.",
+          "grade": {
+            "verdict": "AC",
+            "score": "100.00"
+          },
+          "replay": {
+            "status": "OK",
+            "max_severity": "high"
+          },
+          "audit": {
+            "status": "OK"
+          },
+          "detail": {
+            "session": {
+              "signals": [
+                {
+                  "code": "EXT_PASTE_VOLUME",
+                  "severity": "high",
+                  "from_seq": 2,
+                  "to_seq": 2,
+                  "value": 40
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "signal-pre-run-paste-fires",
+          "purpose": "An external paste of exactly 200 codepoints before any run event.",
+          "grade": {
+            "verdict": "AC",
+            "score": "100.00"
+          },
+          "replay": {
+            "status": "OK",
+            "max_severity": "high"
+          },
+          "audit": {
+            "status": "OK"
+          },
+          "detail": {
+            "session": {
+              "signals": [
+                {
+                  "code": "PRE_RUN_PASTE",
+                  "severity": "high",
+                  "from_seq": 2,
+                  "to_seq": 2,
+                  "value": 200
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "signal-pre-run-paste-quiet",
+          "purpose": "The same paste one codepoint short of 200: silent.",
+          "grade": {
+            "verdict": "AC",
+            "score": "100.00"
+          },
+          "replay": {
+            "status": "OK",
+            "max_severity": null
+          },
+          "audit": {
+            "status": "OK"
+          },
+          "detail": {
+            "session": {
+              "signals": []
+            }
+          }
+        },
+        {
+          "name": "signal-pre-run-paste-after-run",
+          "purpose": "A 200 codepoint external paste that follows a run event: the size qualifies, the position does not.",
+          "grade": {
+            "verdict": "AC",
+            "score": "100.00"
+          },
+          "replay": {
+            "status": "OK",
+            "max_severity": null
+          },
+          "audit": {
+            "status": "OK"
+          },
+          "detail": {
+            "session": {
+              "signals": []
+            }
+          }
+        },
+        {
+          "name": "signal-paste-after-focus-fires",
+          "purpose": "A snapshot sits between the regained focus and the paste; snapshots are skipped, so it still fires.",
+          "grade": {
+            "verdict": "AC",
+            "score": "100.00"
+          },
+          "replay": {
+            "status": "OK",
+            "max_severity": "high"
+          },
+          "audit": {
+            "status": "OK"
+          },
+          "detail": {
+            "session": {
+              "signals": [
+                {
+                  "code": "PASTE_AFTER_FOCUS",
+                  "severity": "high",
+                  "from_seq": 4,
+                  "to_seq": 4,
+                  "value": 50
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "signal-paste-after-focus-quiet",
+          "purpose": "The same shape with focus lost instead of gained: silent.",
+          "grade": {
+            "verdict": "AC",
+            "score": "100.00"
+          },
+          "replay": {
+            "status": "OK",
+            "max_severity": null
+          },
+          "audit": {
+            "status": "OK"
+          },
+          "detail": {
+            "session": {
+              "signals": []
+            }
+          }
+        },
+        {
+          "name": "signal-mass-deletion-single-fires",
+          "purpose": "A single delete of exactly 100 codepoints, with cumulative deletion at only 11%.",
+          "grade": {
+            "verdict": "AC",
+            "score": "100.00"
+          },
+          "replay": {
+            "status": "OK",
+            "max_severity": "medium"
+          },
+          "audit": {
+            "status": "OK"
+          },
+          "detail": {
+            "session": {
+              "signals": [
+                {
+                  "code": "MASS_DELETION",
+                  "severity": "medium",
+                  "from_seq": 3,
+                  "to_seq": 3,
+                  "value": 100
+                }
+              ],
+              "deleted_fragments": [
+                {
+                  "seq": 3,
+                  "text": "ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "signal-mass-deletion-single-quiet",
+          "purpose": "The same delete one codepoint short of 100: silent.",
+          "grade": {
+            "verdict": "AC",
+            "score": "100.00"
+          },
+          "replay": {
+            "status": "OK",
+            "max_severity": null
+          },
+          "audit": {
+            "status": "OK"
+          },
+          "detail": {
+            "session": {
+              "signals": []
+            }
+          }
+        },
+        {
+          "name": "signal-mass-deletion-cumulative-fires",
+          "purpose": "Two small deletes totalling exactly 50% of the final buffer; the range spans first to last delete.",
+          "grade": {
+            "verdict": "AC",
+            "score": "100.00"
+          },
+          "replay": {
+            "status": "OK",
+            "max_severity": "medium"
+          },
+          "audit": {
+            "status": "OK"
+          },
+          "detail": {
+            "session": {
+              "signals": [
+                {
+                  "code": "MASS_DELETION",
+                  "severity": "medium",
+                  "from_seq": 3,
+                  "to_seq": 5,
+                  "value": 50
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "signal-mass-deletion-cumulative-quiet",
+          "purpose": "The same two deletes totalling 49%: silent.",
+          "grade": {
+            "verdict": "AC",
+            "score": "100.00"
+          },
+          "replay": {
+            "status": "OK",
+            "max_severity": null
+          },
+          "audit": {
+            "status": "OK"
+          },
+          "detail": {
+            "session": {
+              "signals": []
+            }
+          }
+        },
+        {
+          "name": "signal-low-edit-ratio-fires",
+          "purpose": "Typed insertions are 9% of the final buffer; the rest arrived as an internal paste.",
+          "grade": {
+            "verdict": "AC",
+            "score": "100.00"
+          },
+          "replay": {
+            "status": "OK",
+            "max_severity": "high"
+          },
+          "audit": {
+            "status": "OK"
+          },
+          "detail": {
+            "session": {
+              "signals": [
+                {
+                  "code": "LOW_EDIT_RATIO",
+                  "severity": "high",
+                  "from_seq": 1,
+                  "to_seq": 3,
+                  "value": 9
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "signal-low-edit-ratio-quiet",
+          "purpose": "Typed insertions are exactly 10%: the comparison is strict, so this is silent.",
+          "grade": {
+            "verdict": "AC",
+            "score": "100.00"
+          },
+          "replay": {
+            "status": "OK",
+            "max_severity": null
+          },
+          "audit": {
+            "status": "OK"
+          },
+          "detail": {
+            "session": {
+              "signals": []
+            }
+          }
+        },
+        {
+          "name": "audit-mutated",
+          "purpose": "One buffer-neutral field is edited after signing: the log replays fine, the chain breaks at checkpoint 10.",
+          "grade": {
+            "verdict": "AC",
+            "score": "100.00"
+          },
+          "replay": {
+            "status": "OK",
+            "max_severity": null
+          },
+          "audit": {
+            "status": "BROKEN"
+          },
+          "detail": {
+            "audit": {
+              "count": 12,
+              "broken_interval": [
+                6,
+                10
+              ]
+            }
+          }
+        },
+        {
+          "name": "audit-reordered",
+          "purpose": "Two buffer-neutral events change places: replay cannot tell, the chain can.",
+          "grade": {
+            "verdict": "AC",
+            "score": "100.00"
+          },
+          "replay": {
+            "status": "OK",
+            "max_severity": null
+          },
+          "audit": {
+            "status": "BROKEN"
+          },
+          "detail": {
+            "audit": {
+              "count": 12,
+              "broken_interval": [
+                1,
+                5
+              ]
+            }
+          }
+        },
+        {
+          "name": "audit-spliced",
+          "purpose": "An event is cut out and the remainder renumbered to hide the gap; the chain still shortens and breaks.",
+          "grade": {
+            "verdict": "AC",
+            "score": "100.00"
+          },
+          "replay": {
+            "status": "OK",
+            "max_severity": null
+          },
+          "audit": {
+            "status": "BROKEN"
+          },
+          "detail": {
+            "audit": {
+              "count": 11,
+              "broken_interval": [
+                6,
+                10
+              ]
+            }
+          }
+        },
+        {
+          "name": "audit-duplicated",
+          "purpose": "Every line appears twice, shuffled: de-duplication happens first, so the chain still verifies.",
+          "grade": {
+            "verdict": "AC",
+            "score": "100.00"
+          },
+          "replay": {
+            "status": "OK",
+            "max_severity": null
+          },
+          "audit": {
+            "status": "OK"
+          },
+          "detail": {
+            "audit": {
+              "count": 12,
+              "broken_interval": null
+            }
+          }
+        },
+        {
+          "name": "audit-root-mismatch",
+          "purpose": "Only the final event is altered: every checkpoint agrees and the root does not.",
+          "grade": {
+            "verdict": "AC",
+            "score": "100.00"
+          },
+          "replay": {
+            "status": "OK",
+            "max_severity": null
+          },
+          "audit": {
+            "status": "BROKEN"
+          },
+          "detail": {
+            "audit": {
+              "count": 12,
+              "broken_interval": [
+                11,
+                12
+              ]
+            }
+          }
+        },
+        {
+          "name": "audit-no-sig",
+          "purpose": "session.sig is absent: INCOMPLETE, not BROKEN, and the computed root is still reported.",
+          "grade": {
+            "verdict": "AC",
+            "score": "100.00"
+          },
+          "replay": {
+            "status": "OK",
+            "max_severity": null
+          },
+          "audit": {
+            "status": "INCOMPLETE"
+          },
+          "detail": {
+            "audit": {
+              "count": 12,
+              "broken_interval": null,
+              "root": "12d77fc4ce16488f3733f683077d36baa112dbd96043d9c94a2e1df1c8f363b4"
+            }
+          }
+        },
+        {
+          "name": "audit-bad-sig",
+          "purpose": "session.sig is not parseable JSON: INCOMPLETE, same as absent.",
+          "grade": {
+            "verdict": "AC",
+            "score": "100.00"
+          },
+          "replay": {
+            "status": "OK",
+            "max_severity": null
+          },
+          "audit": {
+            "status": "INCOMPLETE"
+          },
+          "detail": {
+            "audit": {
+              "count": 12,
+              "broken_interval": null,
+              "root": "12d77fc4ce16488f3733f683077d36baa112dbd96043d9c94a2e1df1c8f363b4"
+            }
+          }
+        },
+        {
+          "name": "reject-version",
+          "purpose": "version is not 1.",
+          "grade": {
+            "error": "E_MANIFEST"
+          },
+          "replay": {
+            "error": "E_MANIFEST"
+          },
+          "audit": {
+            "error": "E_MANIFEST"
+          }
+        },
+        {
+          "name": "reject-weights",
+          "purpose": "Subtask weights sum to 90, not 100.",
+          "grade": {
+            "error": "E_MANIFEST"
+          },
+          "replay": {
+            "error": "E_MANIFEST"
+          },
+          "audit": {
+            "error": "E_MANIFEST"
+          }
+        },
+        {
+          "name": "reject-duplicate-subtask-id",
+          "purpose": "Two subtasks share the id s1.",
+          "grade": {
+            "error": "E_MANIFEST"
+          },
+          "replay": {
+            "error": "E_MANIFEST"
+          },
+          "audit": {
+            "error": "E_MANIFEST"
+          }
+        },
+        {
+          "name": "reject-duplicate-test-id",
+          "purpose": "The test id t1 is listed by two different subtasks.",
+          "grade": {
+            "error": "E_MANIFEST"
+          },
+          "replay": {
+            "error": "E_MANIFEST"
+          },
+          "audit": {
+            "error": "E_MANIFEST"
+          }
+        },
+        {
+          "name": "reject-requires-unknown",
+          "purpose": "requires names a subtask that does not exist.",
+          "grade": {
+            "error": "E_MANIFEST"
+          },
+          "replay": {
+            "error": "E_MANIFEST"
+          },
+          "audit": {
+            "error": "E_MANIFEST"
+          }
+        },
+        {
+          "name": "reject-requires-forward",
+          "purpose": "requires names a subtask that appears LATER in the array.",
+          "grade": {
+            "error": "E_MANIFEST"
+          },
+          "replay": {
+            "error": "E_MANIFEST"
+          },
+          "audit": {
+            "error": "E_MANIFEST"
+          }
+        },
+        {
+          "name": "reject-missing-in",
+          "purpose": "A listed test has no .in file.",
+          "grade": {
+            "error": "E_MANIFEST"
+          },
+          "replay": {
+            "error": "E_MANIFEST"
+          },
+          "audit": {
+            "error": "E_MANIFEST"
+          }
+        },
+        {
+          "name": "reject-missing-out",
+          "purpose": "A non-interactive test has no .out file.",
+          "grade": {
+            "error": "E_MANIFEST"
+          },
+          "replay": {
+            "error": "E_MANIFEST"
+          },
+          "audit": {
+            "error": "E_MANIFEST"
+          }
+        },
+        {
+          "name": "resume-slow",
+          "purpose": "Four slow tests, two of them with non-default verdicts, for killing a grade mid-flight.",
+          "grade": {
+            "verdict": "RE",
+            "score": "50.00"
+          },
+          "detail": {
+            "tests": {
+              "t1": {
+                "verdict": "AC",
+                "reason": null,
+                "exit_code": 0,
+                "signal": null
+              },
+              "t2": {
+                "verdict": "WA",
+                "reason": null,
+                "exit_code": 0,
+                "signal": null
+              },
+              "t3": {
+                "verdict": "RE",
+                "reason": null,
+                "exit_code": 3,
+                "signal": null
+              },
+              "t4": {
+                "verdict": "AC",
+                "reason": null,
+                "exit_code": 0,
+                "signal": null
+              }
+            }
+          }
+        },
+        {
+          "name": "ole-matching",
+          "purpose": "Truncated stdout matches the expected output exactly, and the verdict is still OLE.",
+          "grade": {
+            "verdict": "OLE",
+            "score": "0.00"
+          },
+          "detail": {
+            "tests": {
+              "t1": {
+                "verdict": "OLE",
+                "reason": "stdout",
+                "exit_code": null,
+                "signal": "SIGKILL"
+              }
+            }
+          }
+        },
+        {
+          "name": "audit-single-event",
+          "purpose": "A one event log: the root isolates the genesis value and the hex-string concatenation.",
+          "grade": {
+            "verdict": "AC",
+            "score": "100.00"
+          },
+          "replay": {
+            "status": "OK",
+            "max_severity": null
+          },
+          "audit": {
+            "status": "OK"
+          },
+          "detail": {
+            "session": {
+              "events_applied": 1
+            },
+            "audit": {
+              "count": 1,
+              "broken_interval": null
+            }
+          }
+        },
+        {
+          "name": "audit-canonical-stress",
+          "purpose": "Event text carrying every escaping rule the canonical form specifies, so the root pins all of them.",
+          "grade": {
+            "verdict": "AC",
+            "score": "100.00"
+          },
+          "replay": {
+            "status": "OK",
+            "max_severity": null
+          },
+          "audit": {
+            "status": "OK"
+          },
+          "detail": {
+            "session": {
+              "events_applied": 3
+            },
+            "audit": {
+              "count": 3,
+              "broken_interval": null
+            }
+          }
+        },
+        {
+          "name": "signal-multi",
+          "purpose": "Four signals fire together; the list must be sorted by code then from_seq.",
+          "grade": {
+            "verdict": "AC",
+            "score": "100.00"
+          },
+          "replay": {
+            "status": "OK",
+            "max_severity": "high"
+          },
+          "audit": {
+            "status": "OK"
+          },
+          "detail": {
+            "session": {
+              "events_applied": 7,
+              "signals": [
+                {
+                  "code": "EXT_PASTE_VOLUME",
+                  "severity": "high",
+                  "from_seq": 3,
+                  "to_seq": 3,
+                  "value": 93
+                },
+                {
+                  "code": "LOW_EDIT_RATIO",
+                  "severity": "high",
+                  "from_seq": 1,
+                  "to_seq": 7,
+                  "value": 7
+                },
+                {
+                  "code": "PASTE_AFTER_FOCUS",
+                  "severity": "high",
+                  "from_seq": 3,
+                  "to_seq": 3,
+                  "value": 300
+                },
+                {
+                  "code": "PRE_RUN_PASTE",
+                  "severity": "high",
+                  "from_seq": 3,
+                  "to_seq": 3,
+                  "value": 300
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "trace-order",
+          "purpose": "Test ids whose sorted order differs from their manifest order, so an unsorted executed list is visible.",
+          "grade": {
+            "verdict": "AC",
+            "score": "100.00"
+          },
+          "detail": {
+            "executed": [
+              "t1",
+              "t10",
+              "t2",
+              "t9"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

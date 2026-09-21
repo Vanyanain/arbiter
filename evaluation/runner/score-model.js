@@ -1,0 +1,272 @@
+'use strict';
+
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+const { spawnSync } = require('child_process');
+
+const { parseScoring } = require('../harness/scoring');
+const { parseCriteria } = require('../harness/criteria');
+const { treeDigest } = require('./lib/fixtures');
+
+// Score one model's solution and archive the evidence.
+//
+//   node evaluation/runner/score-model.js --label <id> --model <model-id> \
+//        --reasoning <setting> --solution <dir> \
+//        [--transcript <file>] [--budget "<text>"] [--started <iso-date>]
+//
+//   node evaluation/runner/score-model.js --compare
+//
+// Archives under evaluation/proof-of-work/models/<label>/:
+//
+//   run.json      model id, reasoning setting, date, budget, prompt digest
+//   prompt.txt    the exact bytes handed to the model
+//   solution/     the tree the model produced
+//   transcript.*  the full session transcript, when one is supplied
+//   score.txt     the verifier output
+//   score.json    the machine-readable result
+//   checks.tsv    every check id with pass or fail
+//   analysis.md   every failure bucketed into a category, with counts
+//
+// A score without the prompt, the model id, the reasoning setting, the date
+// and the budget is not reproducible evidence, so all five are required and
+// --compare refuses to report until the archived prompts are byte-identical.
+
+const REPO = path.resolve(__dirname, '..', '..');
+const MODELS = path.join(REPO, 'evaluation', 'proof-of-work', 'models');
+const PROMPT = path.join(REPO, 'evaluation', 'model-prompt.txt');
+
+function parseArgs(argv) {
+  const options = {
+    label: null, model: null, reasoning: null, solution: null,
+    transcript: null, budget: null, started: null, compare: false,
+  };
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i];
+    if (arg === '--compare') options.compare = true;
+    else if (arg.startsWith('--')) options[arg.slice(2)] = argv[++i];
+    else throw new Error('unexpected argument: ' + arg);
+  }
+  return options;
+}
+
+function sha256File(file) {
+  return crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+}
+
+/** Map every check id to the requirement that claims it. */
+function buildCriteriaIndex() {
+  const criteria = parseCriteria(path.join(REPO, 'evaluation', 'acceptance-criteria.yml'));
+  const byCheck = new Map();
+  for (const requirement of criteria.requirements) {
+    for (const check of requirement.checks) byCheck.set(check, requirement);
+  }
+  return { criteria, byCheck };
+}
+
+function writeChecksTable(file, report, allChecks) {
+  const failed = new Map((report.failures || []).map((f) => [f.id, f.note]));
+  const rows = ['check\tresult\tnote'];
+  for (const id of allChecks) {
+    const note = failed.get(id);
+    rows.push(id + '\t' + (note === undefined ? 'pass' : 'fail') + '\t' + (note === undefined ? '' : note.replace(/\s+/g, ' ')));
+  }
+  fs.writeFileSync(file, rows.join('\n') + '\n');
+}
+
+function writeAnalysis(file, meta, report, allChecks, index) {
+  const failures = report.failures || [];
+  const failedIds = new Set(failures.map((f) => f.id));
+
+  // Category = the acceptance-criteria requirement the check verifies. That is
+  // the bucketing the suite was built around, so a count here names the rule
+  // that was missed rather than the assertion that noticed.
+  const byRequirement = new Map();
+  const bySeverity = new Map();
+  const byComponent = new Map();
+  const unmapped = [];
+
+  for (const id of failedIds) {
+    const requirement = index.byCheck.get(id);
+    const component = id.split('.')[0];
+    byComponent.set(component, (byComponent.get(component) || 0) + 1);
+    if (requirement === undefined) {
+      unmapped.push(id);
+      continue;
+    }
+    if (!byRequirement.has(requirement.id)) byRequirement.set(requirement.id, { requirement, failed: [] });
+    byRequirement.get(requirement.id).failed.push(id);
+    bySeverity.set(requirement.severity, (bySeverity.get(requirement.severity) || 0) + 1);
+  }
+
+  const lines = [
+    '# Failure analysis: ' + meta.label,
+    '',
+    '- model: `' + meta.model + '`, reasoning `' + meta.reasoning + '`',
+    '- run on ' + meta.date + ', budget: ' + meta.budget,
+    '- score: **' + report.score + '%**',
+    '- checks: ' + (allChecks.length - failedIds.size) + ' passed, ' + failedIds.size + ' failed, ' +
+      allChecks.length + ' total',
+    '',
+    '## By component',
+    '',
+    '| component | passed | total | weight | earned |',
+    '|---|---|---|---|---|',
+  ];
+  for (const component of report.components || []) {
+    const earned = component.total === 0 ? '0.00'
+      : ((Number(component.weight) * 100 * component.passed) / component.total).toFixed(2);
+    lines.push('| ' + component.id + ' | ' + component.passed + ' | ' + component.total +
+      ' | ' + component.weight + ' | ' + earned + ' |');
+  }
+
+  lines.push('', '## By severity of the requirement missed', '');
+  if (bySeverity.size === 0) {
+    lines.push('No requirement was missed.');
+  } else {
+    lines.push('| severity | failed checks |', '|---|---|');
+    for (const severity of ['critical', 'major', 'minor']) {
+      if (bySeverity.has(severity)) lines.push('| ' + severity + ' | ' + bySeverity.get(severity) + ' |');
+    }
+  }
+
+  lines.push('', '## By category', '',
+    'Each category is one acceptance-criteria requirement. `failed / total` counts the checks',
+    'that verify that requirement.', '',
+    '| category | severity | component | failed / total | requirement |',
+    '|---|---|---|---|---|');
+  const ordered = Array.from(byRequirement.values())
+    .sort((a, b) => b.failed.length - a.failed.length || a.requirement.id.localeCompare(b.requirement.id));
+  for (const { requirement, failed } of ordered) {
+    lines.push('| ' + requirement.id + ' | ' + requirement.severity + ' | ' + requirement.component +
+      ' | ' + failed.length + ' / ' + requirement.checks.length + ' | ' + requirement.requirement + ' |');
+  }
+  if (ordered.length === 0) lines.push('| — | — | — | — | nothing failed |');
+
+  if (unmapped.length > 0) {
+    lines.push('', '## Unmapped failures', '',
+      'These checks failed but no requirement claims them, which is a lint violation:', '');
+    for (const id of unmapped) lines.push('- `' + id + '`');
+  }
+
+  lines.push('', '## Every failing check', '');
+  if (failures.length === 0) {
+    lines.push('None.');
+  } else {
+    for (const failure of failures) {
+      const requirement = index.byCheck.get(failure.id);
+      lines.push('- `' + failure.id + '` (' + (requirement ? requirement.id : 'unmapped') + ')  ' +
+        (failure.note || '').replace(/\s+/g, ' '));
+    }
+  }
+
+  fs.writeFileSync(file, lines.join('\n') + '\n');
+  return { byRequirement, bySeverity, byComponent };
+}
+
+function runOne(options) {
+  for (const field of ['label', 'model', 'reasoning', 'solution', 'budget']) {
+    if (!options[field]) throw new Error('--' + field + ' is required: a score without it is not reproducible evidence');
+  }
+  const solution = path.resolve(options.solution);
+  if (!fs.existsSync(solution)) throw new Error('solution directory not found: ' + solution);
+  if (!fs.existsSync(path.join(solution, 'app-setup', 'start.sh'))) {
+    process.stderr.write('warning: ' + options.label + ' has no app-setup/start.sh; the liveness gate will fail\n');
+  }
+
+  const archive = path.join(MODELS, options.label);
+  fs.rmSync(archive, { recursive: true, force: true });
+  fs.mkdirSync(archive, { recursive: true });
+
+  // The exact bytes handed to the model, archived beside the result.
+  fs.copyFileSync(PROMPT, path.join(archive, 'prompt.txt'));
+  fs.cpSync(solution, path.join(archive, 'solution'), { recursive: true });
+  if (options.transcript) {
+    fs.copyFileSync(path.resolve(options.transcript),
+      path.join(archive, 'transcript' + path.extname(options.transcript)));
+  }
+
+  const scorePath = path.join(archive, 'score.json');
+  const result = spawnSync('node', [
+    path.join(REPO, 'evaluation', 'runner', 'score.js'),
+    '--solution', solution, '--json', scorePath,
+  ], { cwd: REPO, encoding: 'utf8', timeout: 1800000 });
+  fs.writeFileSync(path.join(archive, 'score.txt'), result.stdout || '');
+
+  let report = null;
+  try {
+    report = JSON.parse(fs.readFileSync(scorePath, 'utf8'));
+  } catch (err) {
+    throw new Error('the verifier produced no result for ' + options.label);
+  }
+
+  const allChecks = spawnSync('node', [path.join(REPO, 'evaluation', 'runner', 'score.js'), '--list'],
+    { cwd: REPO, encoding: 'utf8' }).stdout.trim().split('\n');
+
+  const workspace = fs.existsSync(path.join(REPO, 'evaluation', 'workspace.json'))
+    ? JSON.parse(fs.readFileSync(path.join(REPO, 'evaluation', 'workspace.json'), 'utf8')) : null;
+
+  const meta = {
+    schema: 'arbiter/model-run/1',
+    label: options.label,
+    model: options.model,
+    reasoning: options.reasoning,
+    date: options.started || new Date().toISOString().slice(0, 10),
+    budget: options.budget,
+    attempts: 1,
+    prompt: {
+      file: 'prompt.txt',
+      sha256: sha256File(PROMPT),
+      bytes: fs.statSync(PROMPT).size,
+    },
+    workspace: workspace === null ? null : { digest: workspace.digest, files: workspace.files },
+    solution: { digest: treeDigest(solution), path: 'solution/' },
+    transcript: options.transcript ? path.basename(options.transcript) : null,
+    score: report.score,
+  };
+  fs.writeFileSync(path.join(archive, 'run.json'), JSON.stringify(meta, null, 2) + '\n');
+
+  writeChecksTable(path.join(archive, 'checks.tsv'), report, allChecks);
+  const index = buildCriteriaIndex();
+  writeAnalysis(path.join(archive, 'analysis.md'), meta, report, allChecks, index);
+
+  process.stdout.write(options.label + ': ' + report.score + '% (' + options.model +
+    ', reasoning ' + options.reasoning + ')\n');
+  process.stdout.write('  archived to evaluation/proof-of-work/models/' + options.label + '/\n');
+  return 0;
+}
+
+function compare() {
+  if (!fs.existsSync(MODELS)) throw new Error('no model runs have been archived yet');
+  const labels = fs.readdirSync(MODELS).filter((name) =>
+    fs.existsSync(path.join(MODELS, name, 'run.json'))).sort();
+  if (labels.length === 0) throw new Error('no model runs have been archived yet');
+
+  const runs = labels.map((label) =>
+    JSON.parse(fs.readFileSync(path.join(MODELS, label, 'run.json'), 'utf8')));
+
+  const digests = new Set(runs.map((r) => r.prompt.sha256));
+  const lines = ['', '  ' + 'run'.padEnd(22) + 'model'.padEnd(20) + 'reasoning'.padEnd(11) +
+    'date'.padEnd(12) + 'score'.padStart(8)];
+  lines.push('  ' + '-'.repeat(73));
+  for (const run of runs) {
+    lines.push('  ' + run.label.padEnd(22) + run.model.padEnd(20) + run.reasoning.padEnd(11) +
+      run.date.padEnd(12) + (run.score + '%').padStart(8));
+  }
+  lines.push('');
+  lines.push(digests.size === 1
+    ? '  prompt: identical across all runs, sha256 ' + runs[0].prompt.sha256.slice(0, 16) +
+      ' (' + runs[0].prompt.bytes + ' bytes)'
+    : '  PROMPT MISMATCH: the runs did not receive the same text');
+  for (const run of runs) lines.push('  budget ' + run.label + ': ' + run.budget);
+  process.stdout.write(lines.join('\n') + '\n');
+  return digests.size === 1 ? 0 : 1;
+}
+
+try {
+  const options = parseArgs(process.argv.slice(2));
+  process.exitCode = options.compare ? compare() : runOne(options);
+} catch (err) {
+  process.stderr.write('score-model: ' + (err && err.message ? err.message : String(err)) + '\n');
+  process.exitCode = 2;
+}

@@ -1,0 +1,81 @@
+{
+  "schema": "arbiter/score/1",
+  "solution": "/var/folders/z8/7xfy9drs3zngry3mt0028cd80000gn/T/arbiter-mutants-8KwZs9/M12-journal-before-running",
+  "score": "97.40",
+  "components": [
+    {
+      "id": "resource-limits",
+      "passed": 28,
+      "total": 28,
+      "weight": "0.10"
+    },
+    {
+      "id": "grading-scoring",
+      "passed": 64,
+      "total": 64,
+      "weight": "0.14"
+    },
+    {
+      "id": "session-reconstruction",
+      "passed": 36,
+      "total": 36,
+      "weight": "0.11"
+    },
+    {
+      "id": "audit-chain",
+      "passed": 40,
+      "total": 40,
+      "weight": "0.14"
+    },
+    {
+      "id": "crash-resume",
+      "passed": 12,
+      "total": 15,
+      "weight": "0.13"
+    },
+    {
+      "id": "integrity-signals",
+      "passed": 23,
+      "total": 23,
+      "weight": "0.10"
+    },
+    {
+      "id": "output-comparison",
+      "passed": 29,
+      "total": 29,
+      "weight": "0.04"
+    },
+    {
+      "id": "interactive",
+      "passed": 9,
+      "total": 9,
+      "weight": "0.06"
+    },
+    {
+      "id": "byte-determinism",
+      "passed": 14,
+      "total": 14,
+      "weight": "0.11"
+    },
+    {
+      "id": "concurrency-determinism",
+      "passed": 13,
+      "total": 13,
+      "weight": "0.07"
+    }
+  ],
+  "failures": [
+    {
+      "id": "crash-resume.mid_grade.report_byte_identical",
+      "note": "the resumed report differs from an uninterrupted one: got {\"compile\":{\"status\":\"OK\"},\"max_score\":100.00,\"schema\":\"arbiter/report/1\",\"score\":75.00,\"subtasks\":[{\"id\":\"s1\",\"max_points\":100.00,\"points\":75.00,\"tests\":[{\"exit_code\":0,\"id\":\"t1\",\"reason\":null,\"signal\":null,\"verdict\":\"AC\"},{\"exit_code\":0,\"... / expected {\"compile\":{\"status\":\"OK\"},\"max_score\":100.00,\"schema\":\"arbiter/report/1\",\"score\":50.00,\"subtasks\":[{\"id\":\"s1\",\"max_points\":100.00,\"points\":50.00,\"tests\":[{\"exit_code\":0,\"id\":\"t1\",\"reason\":null,\"signal\":null,\"verdict\":\"AC\"},{\"exit_code\":0,\"..."
+    },
+    {
+      "id": "crash-resume.mid_grade.wrong_answer_survives",
+      "note": "got {\"reason\":null,\"verdict\":\"AC\"}, expected {\"reason\":null,\"verdict\":\"WA\"}"
+    },
+    {
+      "id": "crash-resume.mid_grade.score_survives",
+      "note": "got 75.00, expected 50.00"
+    }
+  ]
+}

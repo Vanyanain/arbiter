@@ -1,0 +1,13 @@
+{
+  "name": "arbiter-reference",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Reference implementation of Arbiter (task/instruction.md).",
+  "main": "src/main.js",
+  "type": "commonjs",
+  "engines": { "node": ">=18" },
+  "dependencies": {},
+  "scripts": {
+    "start": "node src/main.js"
+  }
+}

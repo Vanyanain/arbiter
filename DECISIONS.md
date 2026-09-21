@@ -1,0 +1,256 @@
+# DECISIONS
+
+Points where `task/instruction.md` is genuinely ambiguous, how the reference
+resolves them, and why. Each is implemented consistently across the engine; the
+code cites these identifiers where the resolution is not obvious from context.
+
+The spec is authoritative wherever it is explicit. Nothing here overrides it.
+
+---
+
+## Protocol
+
+**D1 — A blank line on stdin is not a request.**
+§2 says "one JSON request object per line". A line that is empty or whitespace
+carries no request, so it is skipped silently rather than answered. Answering it
+would put a response on stdout that no request is waiting for, which would
+desynchronise "exactly one JSON response object per line, in request order".
+
+**D2 — A line that is not parseable JSON gets `E_OP` with `"op": null`.**
+There is no `E_PARSE`. Such a line has no `op`, and `E_OP` is defined as
+"unknown or missing `op`", so that is the closest fit. `op` echoes back as
+`null` because no string was supplied.
+
+**D3 — A relative `bundle` path is resolved, not rejected.**
+§2.1 documents `bundle` as an absolute path, which describes what the caller
+sends rather than a validation rule. A relative path is resolved against the
+working directory. Leniency here can never change the outcome for a caller that
+follows the spec.
+
+**D4 — Argument checks run before path checks, which run before manifest checks.**
+An absent or non-string `bundle` field, and a `jobs` value that is not an
+integer in 1..8, are *missing or out-of-range fields* and produce `E_ARGS`. A
+`bundle` string that does not resolve to a readable directory produces
+`E_BUNDLE`. `jobs` absent or `null` means the documented default of 1. So the
+order is: unknown op → `E_OP`; bad fields → `E_ARGS`; unusable path →
+`E_BUNDLE`; bad manifest → `E_MANIFEST`.
+
+**D5 — Manifest validation is stricter than the listed rejection conditions.**
+§3.1 lists six conditions that must be rejected and also says the manifest is
+rejected for "violating §3.1" generally. Every field the engine has to use is
+therefore type-checked: `language` in {python, node}, `entry` a non-empty
+string, `compare.mode` one of the four modes, each limit a positive integer,
+`subtasks` a non-empty array, each `tests` array non-empty, and each `weight` a
+non-negative **integer**. Integer weights are what make "sum to exactly 100"
+exact and what keep the §4.6 arithmetic in integer cents. An empty `tests` array
+is rejected because `passing ÷ total` is undefined for it.
+
+**D6 — In `float` mode, an absent `abs` or `rel` means zero tolerance.**
+§3.1 says the two keys "appear only for float", not that they are mandatory
+when it is selected. Absent means no tolerance of that kind, which degrades
+`float` toward `tokens` rather than failing the manifest.
+
+**D7 — "any id is duplicated" covers subtask ids and test ids.**
+Both are ids in the manifest. A test id is therefore unique across the whole
+manifest, not merely within its subtask — which also keeps `executed`, the
+journal and scratch directories unambiguously keyed.
+
+**D8 — Manifest validity is required for `replay` and `audit`, not only `grade`.**
+The error table in §2.2 is not scoped to one op. `replay` needs `entry` from the
+manifest in any case; `audit` is held to the same rule so the three bundle ops
+behave uniformly. A missing `session.jsonl` is `E_BUNDLE` for `replay` and
+`audit`: the bundle is unreadable for what was asked.
+
+**D9 — An unexpected internal error answers `E_BUNDLE` and never terminates the process.**
+§2.2 requires that a failed request never kill the engine, and offers no generic
+code. Anything unforeseen while serving a bundle op is reported as `E_BUNDLE`
+with the stack on stderr, which is explicitly "diagnostics only".
+
+---
+
+## Grading and containment
+
+**D10 — Each test runs against a private copy of the bundle.**
+§4.2 requires a fresh scratch directory per test; §4.4 requires digesting "every
+file under the bundle root excluding `out/` and the test's scratch directory";
+§10 requires `report.json` to be byte-identical at `jobs` 1, 4 and 8. Those three
+cannot hold together if concurrent tests share one bundle: whichever test digests
+first is blamed for whatever any of them wrote, so attribution — and therefore
+`paths` — would depend on scheduling.
+
+So before each test the bundle is copied (everything but `out/`) to
+`out/.arbiter/work/<test-id>/`, the scratch directory is `scratch/` inside that
+copy, and the before/after digests cover the copy excluding `scratch/`. The
+submission's own view of "the bundle" — whether it walks up from `__file__` or
+climbs out of the scratch directory with `../` — is its copy, so an escape is
+attributable to exactly one test at any concurrency, and detection repeats
+identically on every grade because every test starts from pristine content.
+
+The graded bundle is consequently never damaged, which is what §1.3 asks for:
+the violation is caught and reported rather than silently tolerated. Expected
+output is read from the pristine bundle, never from the copy, so a submission
+that rewrites `tests/t1.out` to match its own output cannot influence the
+comparison even in principle. It scores `SEC`.
+
+**D11 — `paths` are bundle-relative POSIX paths.**
+§9 forbids anything nondeterministic in `report.json`, and absolute paths differ
+per machine and per run. Paths are relative to the bundle root (`tests/t1.out`),
+sorted ascending by byte value as §4.4 requires.
+
+**D12 — The containment digest covers files, directories and symlinks.**
+"Every file" is read to mean every path, so `mkdir evil` and a new symlink are
+caught as created paths, not only file writes. Files are compared by SHA-256 of
+their content, so a touch that changes only mtime is not a modification.
+
+**D13 — A `SEC` test reports the exit status it actually produced.**
+§4.3 fixes `exit_code`/`signal` for tests Arbiter terminated and for tests that
+died on their own, and says nothing about `SEC`, which is orthogonal to how the
+process ended. The real exit code and signal are reported alongside `paths`.
+
+**D14 — On `CE`, every subtask carries an empty `tests` array.**
+§4.1 says no test is executed, and §9 spells out an empty `tests` array only for
+`SKIPPED`. Tests that never ran have no entries to report, so the same shape is
+used.
+
+**D15 — The child environment is pinned for determinism.**
+Submissions run with `PYTHONHASHSEED=0` (so a submission's own set and dict
+iteration cannot vary run to run), `PYTHONUNBUFFERED=1` (so interactive pairs
+cannot deadlock on a buffered writer), `PYTHONIOENCODING=utf-8`, and `HOME` and
+`TMPDIR` pointed at the scratch directory. `PYTHONDONTWRITEBYTECODE=1` and
+`PYTHONPYCACHEPREFIX` keep the interpreter from writing `__pycache__` into the
+bundle — both during the §4.1 compile check and during tests. Without that, the
+compile step would mutate the bundle it is about to grade and invalidate its own
+journal on the next invocation, breaking resume.
+
+**D16 — Resource limits are enforced by sampling, and peaks are monotonic.**
+Resident memory is sampled and the process group killed when it exceeds
+`memory_kb`; no address-space rlimit is used, because that only makes the
+allocation fail and leaves nothing observable. CPU time and RSS are summed over
+every process in the group, and the recorded peak only ever rises, so a forked
+child that exits between samples cannot erase what it consumed. Within one
+sample, memory is checked before CPU, matching the §4.3 precedence where `MLE`
+outranks `TLE`.
+
+**D17 — `trace.json` also carries a `runs` array.**
+§9 states that timings, memory readings and process ids "belong in `trace.json`,
+which is not compared byte-for-byte". The per-test timings live there under
+`runs`; `schema`, `jobs` and `executed` are exactly as specified.
+
+---
+
+## Interactive subtasks
+
+**D18 — Interactivity is decided per test.**
+§4.7 speaks of "tests in subtasks whose tests have no `.out` file". A test is
+interactive when the manifest names an interactor *and* that test has no `.out`
+file, which agrees with the subtask-level reading whenever a subtask is
+homogeneous and stays well-defined when it is not.
+
+**D19 — The interactor's language follows its file extension.**
+`.js` runs under `node`, anything else under `python3`. §3 only ever shows
+`interactor.py`.
+
+**D20 — `wall_ms` is the inactivity budget, with a hard ceiling.**
+§4.7 defines the interactive timeout as "neither process writes a byte for
+`wall_ms`", which is an idle timer, while also saying all §4.2 limits still
+apply. Both are honoured: the idle timer is `wall_ms`, and a pair that chatters
+forever without ever idling is stopped at `10 × wall_ms`. Either way the verdict
+is `TLE` with `reason: "wall"`, charged to the submission — a deadlock is never
+charged to the interactor. The interactor runs with its working directory
+outside the copied bundle, so it can never produce `SEC`.
+
+**D21 — When the interactor exits first, the test reports `exit_code: null`, `signal: "SIGKILL"`.**
+§4.7 says the submission is killed and the interactor's verdict stands. The
+submission was terminated by Arbiter, so §4.3's convention for a terminated test
+applies. Reporting whatever the submission's exit happened to be would be
+nondeterministic: the kill and the verdict race each other.
+
+**D22 — An interactor that never renders a verdict scores `WA`.**
+§4.7 assigns `AC` to exit 0 and `WA` to a non-zero exit. An interactor that is
+still running one second after the submission is gone is killed, has no exit
+code, and did not exit 0, so `WA`.
+
+---
+
+## Session reconstruction
+
+**D23 — Structural malformedness is a property of the whole log; a past-end edit is not.**
+§5.3 ranks `MALFORMED` above `INCOMPLETE`, but replay stops at a `seq` gap, so an
+`insert` reaching past the end of the buffer *after* a gap is never reached. The
+resolution: an unparseable line, an unknown `type`, a missing field and a `seq`
+collision are detected by scanning the whole file and outrank everything; an
+out-of-range `insert`/`delete` is detectable only while applying events, so a log
+that stops at a gap first is `INCOMPLETE`. Any other reading would require
+applying events past a gap the spec says to stop at.
+
+**D24 — The offending `seq` for `MALFORMED` is the lowest among the offenders.**
+§5.3 says `stopped_at_seq` is "the offending `seq` (`null` if unparseable)".
+With more than one offender, the lowest `seq` is reported, and an offender with
+no usable `seq` — an unparseable line — ranks first and yields `null`.
+
+**D25 — `events_applied` excludes the event that stopped replay.**
+It counts events fully applied. A `snapshot` whose digest disagrees and an
+`insert` reaching past the end are not applied, so neither is counted.
+
+**D26 — A snapshot mismatch stops replay, but precedence still decides the status.**
+Replay halts at the first snapshot mismatch, so statistics and signals cover
+only what was applied. The reported status still follows §5.3's precedence, so a
+log that both diverges and has a gap reports `INCOMPLETE` with the gap's `seq`.
+
+**D27 — A missing or unreadable `submission/<entry>` makes replay `DIVERGENT`.**
+§5.3's `DIVERGENT` covers "the final buffer ≠ the content of
+`submission/<entry>`". A file that cannot be read cannot equal the buffer. This
+is a status, not a request error, so `replay` still answers and still writes
+`session.json`.
+
+**D28 — `MASS_DELETION` takes its range from the single-delete trigger when both fire.**
+§6 gives the range as "first and last qualifying delete, or first and last
+delete for the cumulative case", and the value as "the larger of the two
+triggering quantities". When both conditions hold, the range comes from the
+qualifying deletes — the case listed first — and the value is the larger of the
+biggest qualifying `len` and the cumulative percentage, as written.
+
+---
+
+## The audit chain
+
+**D29 — A checkpoint naming a `seq` the chain never reaches disagrees.**
+§7.3 says to compare each checkpoint in ascending `seq`. A checkpoint for `seq`
+20 over a 15-event log has no counterpart to agree with, so it is a
+disagreement, giving `BROKEN` with `hi` = 20.
+
+**D30 — An audit of a `MALFORMED` log still reports what it could chain.**
+§7.3 fixes the status as `MALFORMED`, and §9 says `root` is "the computed root
+… `null` when no event could be chained". The chain is built over the
+de-duplicated events in ascending `seq`, stopping before the first gap or the
+first structurally invalid event, and `count` and `root` describe exactly that
+prefix.
+
+---
+
+## Crash-safe grading
+
+**D31 — Journal, scratch copies and temporary files all live under `out/.arbiter/`.**
+§8 requires journal files under `out/` and requires that a completed grade leave
+no journal behind, so one directory holds everything the engine owns and is
+removed once `report.json` and `trace.json` are durably renamed into place. A
+grade killed by `SIGKILL` leaves that directory behind on purpose — it is what
+the next invocation resumes from — and the next invocation clears its stale
+contents. Artifacts are written to a hidden temporary name and renamed, so a
+crash can never expose a half-written `report.json`.
+
+**D32 — The journal is keyed to a content fingerprint of the bundle.**
+"Discard the journal entirely and start over if any bundle content changed since
+it was written" is implemented as a SHA-256 over the digest of every path under
+the bundle root except `out/`, recorded in the journal's first record. Each
+appended record carries its own length and digest, so a record torn by
+`SIGKILL` is rejected on reload and the test it belonged to is re-executed
+rather than trusted.
+
+**D33 — Bytecode caches are excluded from the containment digest.**
+`python3 -m py_compile` and any `import` in a submission write `__pycache__`
+and `.pyc` files. Those are interpreter artefacts, not something the submission
+chose to write to the bundle, so counting them would report a violation nobody
+committed. Any path segment named `__pycache__` and any `.pyc`/`.pyo` file is
+skipped by the digest. The reference additionally keeps the interpreter from
+writing them at all (D15); the exclusion is the belt to that pair of braces.

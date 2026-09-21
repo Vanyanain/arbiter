@@ -1,0 +1,3 @@
+{"id":"e1","seq":1,"t":1757980001000,"type":"insert","pos":0,"text":"import sys\n# quote \" backslash \\ solidus / ctrl \u0001 tab\t acute é flag 🎌\nsys.stdout.write(sys.stdin.read())\n"}
+{"id":"e2","seq":2,"t":1757980002000,"type":"run"}
+{"id":"e3","seq":3,"t":1757980003000,"type":"snapshot","sha256":"1bd9695deff4b4effc426a4f9ba6f82add33d021e6e1686f1e79a94a30a5c86c"}

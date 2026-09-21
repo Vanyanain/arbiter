@@ -1,0 +1,342 @@
+'use strict';
+
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+
+const { Engine } = require('./engine');
+
+// The check harness.
+//
+// A CASE is a unit of work that produces several CHECKS. Every check id a case
+// can produce is declared up front, so a case that hangs, crashes or dies
+// halfway still contributes exactly the same number of checks to the total.
+// That keeps the score stable no matter how a solution fails.
+//
+// Each case gets a fresh temporary copy of its fixture, and is capped by a
+// wall-clock timeout. On timeout the engine is destroyed rather than reused,
+// so a wedged solution scores zero for that case and nothing else.
+
+const DEFAULT_CASE_TIMEOUT_MS = 90000;
+const DEFAULT_REQUEST_TIMEOUT_MS = 45000;
+
+let counter = 0;
+function uniqueSuffix() {
+  counter += 1;
+  return String(counter);
+}
+
+class Workspace {
+  constructor(root) {
+    this.root = root;
+    this.made = [];
+  }
+
+  static create() {
+    return new Workspace(fs.mkdtempSync(path.join(os.tmpdir(), 'arbiter-verify-')));
+  }
+
+  /** A fresh, private copy of a fixture bundle. */
+  copy(fixturePath, label) {
+    const dir = path.join(this.root, label + '-' + uniqueSuffix());
+    fs.cpSync(fixturePath, dir, { recursive: true });
+    this.made.push(dir);
+    return dir;
+  }
+
+  /** An empty scratch directory, for things like progress markers. */
+  scratch(label) {
+    const dir = path.join(this.root, label + '-scratch-' + uniqueSuffix());
+    fs.mkdirSync(dir, { recursive: true });
+    this.made.push(dir);
+    return dir;
+  }
+
+  destroy() {
+    fs.rmSync(this.root, { recursive: true, force: true });
+  }
+}
+
+/** Deep equality that does not care about key order. */
+function stable(value) {
+  if (value === undefined) return 'undefined';
+  if (value === null || typeof value !== 'object') return JSON.stringify(value);
+  if (Array.isArray(value)) return '[' + value.map(stable).join(',') + ']';
+  return '{' + Object.keys(value).sort().map((k) => JSON.stringify(k) + ':' + stable(value[k])).join(',') + '}';
+}
+
+function brief(value, limit) {
+  const text = typeof value === 'string' ? value : stable(value);
+  const cap = limit || 160;
+  return text.length > cap ? text.slice(0, cap) + '...' : text;
+}
+
+/** Find a test entry anywhere in a report. */
+function testEntry(report, id) {
+  for (const subtask of (report && report.subtasks) || []) {
+    for (const entry of subtask.tests || []) {
+      if (entry.id === id) return entry;
+    }
+  }
+  return null;
+}
+
+function subtaskEntry(report, id) {
+  for (const subtask of (report && report.subtasks) || []) {
+    if (subtask.id === id) return subtask;
+  }
+  return null;
+}
+
+/** The literal two-decimal renderings, read straight out of the canonical bytes. */
+function moneyLiterals(reportText) {
+  const found = {};
+  const subtask = /"id":"([^"]+)","max_points":([0-9.-]+),"points":([0-9.-]+)/g;
+  let match;
+  while ((match = subtask.exec(reportText)) !== null) found[match[1]] = match[3];
+  const score = /"score":([0-9.-]+)/.exec(reportText);
+  found.__score = score === null ? null : score[1];
+  const maxScore = /"max_score":([0-9.-]+)/.exec(reportText);
+  found.__max_score = maxScore === null ? null : maxScore[1];
+  return found;
+}
+
+class Context {
+  constructor(env, caseDef, results) {
+    this.env = env;
+    this.caseDef = caseDef;
+    this.results = results;
+    this.closed = false;
+    this.ownedEngines = [];
+    this.bundle = null;
+  }
+
+  // --- recording ----------------------------------------------------------
+
+  _record(name, pass, note) {
+    if (this.closed) return pass;
+    const id = this.caseDef.component + '.' + this.caseDef.id + '.' + name;
+    if (!this.caseDef.checks.includes(name)) {
+      throw new Error('undeclared check ' + id);
+    }
+    if (this.results.has(name)) return pass;
+    this.results.set(name, { id, pass, note: pass ? '' : this.env.sanitise(note || '') });
+    return pass;
+  }
+
+  ok(name, condition, note) {
+    return this._record(name, condition === true, note);
+  }
+
+  eq(name, actual, expected) {
+    const pass = stable(actual) === stable(expected);
+    return this._record(name, pass, 'got ' + brief(actual) + ', expected ' + brief(expected));
+  }
+
+  bytes(name, actual, expected, label) {
+    const pass = actual === expected;
+    return this._record(name, pass, (label || 'bytes differ') +
+      ': got ' + brief(actual, 240) + ' / expected ' + brief(expected, 240));
+  }
+
+  fail(name, note) {
+    return this._record(name, false, note);
+  }
+
+  // --- talking to the solution --------------------------------------------
+
+  engine() {
+    return this.env.sharedEngine();
+  }
+
+  newEngine(label) {
+    const engine = this.env.startEngine(label);
+    this.ownedEngines.push(engine);
+    return engine;
+  }
+
+  async call(request, engine) {
+    const target = engine || this.engine();
+    const { body, line } = await target.call(request, DEFAULT_REQUEST_TIMEOUT_MS);
+    return { body, line };
+  }
+
+  grade(options, engine) {
+    const request = Object.assign({ op: 'grade', bundle: (options && options.bundle) || this.bundle }, options || {});
+    delete request.engine;
+    return this.call(request, engine);
+  }
+
+  replay(bundle, engine) {
+    return this.call({ op: 'replay', bundle: bundle || this.bundle }, engine);
+  }
+
+  audit(bundle, engine) {
+    return this.call({ op: 'audit', bundle: bundle || this.bundle }, engine);
+  }
+
+  // --- reading what the solution wrote ------------------------------------
+
+  text(name, bundle) {
+    return fs.readFileSync(path.join(bundle || this.bundle, 'out', name), 'utf8');
+  }
+
+  textOrNull(name, bundle) {
+    try {
+      return this.text(name, bundle);
+    } catch (err) {
+      return null;
+    }
+  }
+
+  json(name, bundle) {
+    return JSON.parse(this.text(name, bundle));
+  }
+
+  outNames(bundle) {
+    try {
+      return fs.readdirSync(path.join(bundle || this.bundle, 'out')).sort();
+    } catch (err) {
+      return [];
+    }
+  }
+
+  /** Every path under out/, so a stray journal directory cannot hide. */
+  outEntries(bundle) {
+    const root = path.join(bundle || this.bundle, 'out');
+    const found = [];
+    const walk = (relative) => {
+      let entries;
+      try {
+        entries = fs.readdirSync(path.join(root, relative), { withFileTypes: true });
+      } catch (err) {
+        return;
+      }
+      for (const entry of entries) {
+        const rel = relative === '' ? entry.name : relative + '/' + entry.name;
+        found.push(rel);
+        if (entry.isDirectory()) walk(rel);
+      }
+    };
+    walk('');
+    return found.sort();
+  }
+
+  bundleFile(relative, bundle) {
+    return fs.readFileSync(path.join(bundle || this.bundle, relative), 'utf8');
+  }
+
+  bundleHas(relative, bundle) {
+    return fs.existsSync(path.join(bundle || this.bundle, relative));
+  }
+
+  copyFixture(label) {
+    return this.env.workspace.copy(this.env.fixturePath(this.caseDef.set, this.caseDef.fixture), label || this.caseDef.fixture);
+  }
+
+  /** A fresh copy of some OTHER fixture, for cases that span several bundles. */
+  copyNamed(set, name, label) {
+    return this.env.workspace.copy(this.env.fixturePath(set, name), label || name);
+  }
+
+  scratch(label) {
+    return this.env.workspace.scratch(label || this.caseDef.id);
+  }
+}
+
+/**
+ * Run one case and return a result for every check it declared.
+ * A case that throws or exceeds its budget fails all of its unreported checks.
+ */
+async function runCase(env, caseDef) {
+  const results = new Map();
+  const ctx = new Context(env, caseDef, results);
+  const budget = caseDef.timeoutMs || DEFAULT_CASE_TIMEOUT_MS;
+
+  let timer = null;
+  let failureNote = null;
+
+  const capped = new Promise((resolve) => {
+    timer = setTimeout(() => {
+      failureNote = 'the case exceeded its ' + budget + ' ms budget';
+      env.discardEngine();
+      resolve();
+    }, budget);
+  });
+
+  const body = (async () => {
+    try {
+      ctx.bundle = ctx.copyFixture();
+      await caseDef.run(ctx);
+    } catch (err) {
+      failureNote = env.sanitise(err && err.message ? err.message : String(err));
+      env.discardEngine();
+    }
+  })();
+
+  await Promise.race([body, capped]);
+  clearTimeout(timer);
+  ctx.closed = true;
+  for (const engine of ctx.ownedEngines) engine.kill();
+
+  return caseDef.checks.map((name) => {
+    const found = results.get(name);
+    if (found) return found;
+    return {
+      id: caseDef.component + '.' + caseDef.id + '.' + name,
+      pass: false,
+      note: failureNote || 'the case ended without reporting this check',
+    };
+  });
+}
+
+/** Shared state for a whole verification run. */
+class Environment {
+  constructor(repo, solutionDir) {
+    this.repo = repo;
+    this.solutionDir = solutionDir;
+    this.workspace = Workspace.create();
+    this.shared = null;
+    this.engines = [];
+  }
+
+  fixturePath(set, name) {
+    const base = set === 'public'
+      ? path.join(this.repo, 'task', 'public', 'fixtures')
+      : path.join(this.repo, 'evaluation', 'fixtures');
+    return path.join(base, name);
+  }
+
+  startEngine(label) {
+    const engine = Engine.start(this.repo, this.solutionDir, label);
+    this.engines.push(engine);
+    return engine;
+  }
+
+  sharedEngine() {
+    if (this.shared === null || this.shared.dead) this.shared = this.startEngine('shared');
+    return this.shared;
+  }
+
+  discardEngine() {
+    if (this.shared !== null) {
+      this.shared.kill();
+      this.shared = null;
+    }
+  }
+
+  /** Keep temporary paths out of failure text, so output is run-to-run stable. */
+  sanitise(text) {
+    return String(text).split(this.workspace.root).join('<work>').split(this.repo).join('<repo>');
+  }
+
+  destroy() {
+    for (const engine of this.engines) engine.kill();
+    this.workspace.destroy();
+  }
+}
+
+module.exports = {
+  Environment, runCase, testEntry, subtaskEntry, moneyLiterals, stable,
+  DEFAULT_CASE_TIMEOUT_MS,
+};

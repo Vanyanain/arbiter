@@ -1,0 +1,3 @@
+{"id":"e1","seq":1,"t":1757980001000,"type":"insert","pos":0,"text":"import sys, time\nsys.stdin.readline()\ntime.sleep(30)\n"}
+{"id":"e2","seq":2,"t":1757980002000,"type":"run"}
+{"id":"e3","seq":3,"t":1757980003000,"type":"snapshot","sha256":"ddb24ba0bef4eac7bd0035767d5f749a9a987629667439d93effaeefacdc5a15"}

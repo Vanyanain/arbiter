@@ -1,0 +1,43 @@
+# M08-duplicate-id-is-a-collision
+# A repeated event id is treated as a malformed log
+#
+# why a competent engineer writes it: Section 5.1 describes a seq collision as malformed in the same breath as it describes duplicate ids, and conflating the two reads as defensive rather than wrong.
+# fixture that distinguishes it:      public/session-duplicated and hidden/audit-duplicated: both carry repeated lines that must still reconstruct and still verify OK.
+#
+# revised after first run: Threshold only. First run scored 98.03 against a declared bound of 98.00, while all six declared killers flipped. The bound was wrong by 0.03; the patch and the checks are unchanged.
+#
+# patch:
+#   src/session.js
+#   -     if (prior === undefined || item.ev.seq < prior.ev.seq) byId.set(item.ev.id, item);
+#   +     if (prior !== undefined) offenders.push({ seq: item.ev.seq, index: item.index });
+#         if (prior === undefined || item.ev.seq < prior.ev.seq) byId.set(item.ev.id, item);
+#
+# score before: 100.00
+# score after:  98.03
+# threshold:    below 98.50
+# killed:       yes
+
+failing checks
+  session-reconstruction.duplicated.status  --  got MALFORMED, expected OK
+  session-reconstruction.duplicated.events_applied  --  got 0, expected 6
+  session-reconstruction.duplicated.stats_not_double_counted  --  got {"deleted_chars":0,"final_chars":0,"inserted_chars":0,"pasted_external_chars":0,"pasted_internal_chars":0,"run_count":0}, expected {"deleted_chars":4,"final_chars":46,"inserted_chars":50,"pasted_external_chars":0,"pasted_internal_chars":0,"run_count":1}
+  audit-chain.duplicates_still_verify.status  --  got MALFORMED, expected OK
+  audit-chain.duplicates_still_verify.count  --  got 0, expected 12
+  audit-chain.duplicates_still_verify.root  --  got null, expected 12d77fc4ce16488f3733f683077d36baa112dbd96043d9c94a2e1df1c8f363b4
+
+  component                  passed   total   weight   earned
+  -----------------------------------------------------------
+  resource-limits                28      28     0.10    10.00
+  grading-scoring                64      64     0.14    14.00
+  session-reconstruction         33      36     0.11    10.08
+  audit-chain                    37      40     0.14    12.95
+  crash-resume                   15      15     0.13    13.00
+  integrity-signals              23      23     0.10    10.00
+  output-comparison              29      29     0.04     4.00
+  interactive                     9       9     0.06     6.00
+  byte-determinism               14      14     0.11    11.00
+  concurrency-determinism        13      13     0.07     7.00
+  -----------------------------------------------------------
+  total                         265     271     1.00    98.03
+
+score 98.03%

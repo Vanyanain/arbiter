@@ -1,0 +1,44 @@
+# M02-reason-dropped
+# A terminated test reports a null reason
+#
+# why a competent engineer writes it: The reason field is easy to leave out: the verdict already says what happened, and the field is null for most tests.
+# fixture that distinguishes it:      public/tle-cpu, public/mle and hidden/interactive-deadlock: every terminated test pins a specific reason string, and a null there is the difference between cpu and wall.
+#
+# patch:
+#   src/grade.js
+#   -     entry.reason = reason;
+#   +     entry.reason = null;
+#
+# score before: 100.00
+# score after:  96.12
+# threshold:    below 99.00
+# killed:       yes
+
+failing checks
+  resource-limits.cpu.test  --  got {"exit_code":null,"reason":null,"signal":"SIGKILL","verdict":"TLE"}, expected {"exit_code":null,"reason":"cpu","signal":"SIGKILL","verdict":"TLE"}
+  resource-limits.wall.test  --  got {"exit_code":null,"reason":null,"signal":"SIGKILL","verdict":"TLE"}, expected {"exit_code":null,"reason":"wall","signal":"SIGKILL","verdict":"TLE"}
+  resource-limits.memory.test  --  got {"exit_code":null,"reason":null,"signal":"SIGKILL","verdict":"MLE"}, expected {"exit_code":null,"reason":"rss","signal":"SIGKILL","verdict":"MLE"}
+  resource-limits.output.test  --  got {"exit_code":null,"reason":null,"signal":"SIGKILL","verdict":"OLE"}, expected {"exit_code":null,"reason":"stdout","signal":"SIGKILL","verdict":"OLE"}
+  resource-limits.output_not_compared.test  --  got {"exit_code":null,"reason":null,"signal":"SIGKILL","verdict":"OLE"}, expected {"exit_code":null,"reason":"stdout","signal":"SIGKILL","verdict":"OLE"}
+  resource-limits.subtask_overrides.cpu_override  --  got {"reason":null,"verdict":"TLE"}, expected {"reason":"cpu","verdict":"TLE"}
+  resource-limits.subtask_overrides.output_override  --  got {"reason":null,"verdict":"OLE"}, expected {"reason":"stdout","verdict":"OLE"}
+  resource-limits.subtask_overrides.wall_override  --  got {"reason":null,"verdict":"TLE"}, expected {"reason":"wall","verdict":"TLE"}
+  resource-limits.subtask_overrides.memory_override  --  got {"reason":null,"verdict":"MLE"}, expected {"reason":"rss","verdict":"MLE"}
+  interactive.deadlock.test  --  got {"exit_code":null,"reason":null,"signal":"SIGKILL","verdict":"TLE"}, expected {"exit_code":null,"reason":"wall","signal":"SIGKILL","verdict":"TLE"}
+
+  component                  passed   total   weight   earned
+  -----------------------------------------------------------
+  resource-limits                19      28     0.10     6.79
+  grading-scoring                64      64     0.14    14.00
+  session-reconstruction         36      36     0.11    11.00
+  audit-chain                    40      40     0.14    14.00
+  crash-resume                   15      15     0.13    13.00
+  integrity-signals              23      23     0.10    10.00
+  output-comparison              29      29     0.04     4.00
+  interactive                     8       9     0.06     5.33
+  byte-determinism               14      14     0.11    11.00
+  concurrency-determinism        13      13     0.07     7.00
+  -----------------------------------------------------------
+  total                         261     271     1.00    96.12
+
+score 96.12%

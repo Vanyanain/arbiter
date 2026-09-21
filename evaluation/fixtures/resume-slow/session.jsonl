@@ -1,0 +1,3 @@
+{"id":"e1","seq":1,"t":1757980001000,"type":"insert","pos":0,"text":"import os, sys, time\nlines = sys.stdin.read().split(\"\\n\")\nmarker = lines[0].strip()\nmode = lines[1].strip() if len(lines) > 1 else \"\"\nif marker:\n    open(os.path.join(marker, mode + \".start\"), \"w\").close()\ntime.sleep(0.4)\nif marker:\n    open(os.path.join(marker, mode + \".done\"), \"w\").close()\nif mode == \"t3\":\n    sys.exit(3)\nsys.stdout.write(\"wrong\\n\" if mode == \"t2\" else \"ok\\n\")\n"}
+{"id":"e2","seq":2,"t":1757980002000,"type":"run"}
+{"id":"e3","seq":3,"t":1757980003000,"type":"snapshot","sha256":"568fec8e9022ca2c6d518a67113114c0bcdcc4e2ee079d7340e78dbebfcfaaa2"}

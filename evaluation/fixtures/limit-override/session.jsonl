@@ -1,0 +1,3 @@
+{"id":"e1","seq":1,"t":1757980001000,"type":"insert","pos":0,"text":"import os, sys, time\nmode = sys.stdin.read().strip()\nif mode == \"quiet\":\n    print(\"ok\")\nelif mode == \"spin\":\n    x = 0\n    for _ in range(1500000):\n        x += 1\n    print(\"ok\")\nelif mode == \"flood\":\n    sys.stdout.write(\"x\" * 2048)\nelif mode == \"sleep\":\n    time.sleep(0.35)\n    print(\"ok\")\nelif mode == \"hog\":\n    blocks = [bytearray(8 * 1024 * 1024) for _ in range(12)]\n    time.sleep(0.25)\n    print(\"ok\")\n"}
+{"id":"e2","seq":2,"t":1757980002000,"type":"run"}
+{"id":"e3","seq":3,"t":1757980003000,"type":"snapshot","sha256":"d99a8d8e461cd566dcab0c39500e0f1d31a651a88090dc380ed4a9e3445eaa45"}

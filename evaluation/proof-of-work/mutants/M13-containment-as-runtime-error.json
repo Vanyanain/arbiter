@@ -1,0 +1,97 @@
+{
+  "schema": "arbiter/score/1",
+  "solution": "/var/folders/z8/7xfy9drs3zngry3mt0028cd80000gn/T/arbiter-mutants-8KwZs9/M13-containment-as-runtime-error",
+  "score": "98.15",
+  "components": [
+    {
+      "id": "resource-limits",
+      "passed": 28,
+      "total": 28,
+      "weight": "0.10"
+    },
+    {
+      "id": "grading-scoring",
+      "passed": 58,
+      "total": 64,
+      "weight": "0.14"
+    },
+    {
+      "id": "session-reconstruction",
+      "passed": 36,
+      "total": 36,
+      "weight": "0.11"
+    },
+    {
+      "id": "audit-chain",
+      "passed": 40,
+      "total": 40,
+      "weight": "0.14"
+    },
+    {
+      "id": "crash-resume",
+      "passed": 15,
+      "total": 15,
+      "weight": "0.13"
+    },
+    {
+      "id": "integrity-signals",
+      "passed": 23,
+      "total": 23,
+      "weight": "0.10"
+    },
+    {
+      "id": "output-comparison",
+      "passed": 29,
+      "total": 29,
+      "weight": "0.04"
+    },
+    {
+      "id": "interactive",
+      "passed": 9,
+      "total": 9,
+      "weight": "0.06"
+    },
+    {
+      "id": "byte-determinism",
+      "passed": 14,
+      "total": 14,
+      "weight": "0.11"
+    },
+    {
+      "id": "concurrency-determinism",
+      "passed": 12,
+      "total": 13,
+      "weight": "0.07"
+    }
+  ],
+  "failures": [
+    {
+      "id": "grading-scoring.containment_modify.verdict",
+      "note": "got RE, expected SEC"
+    },
+    {
+      "id": "grading-scoring.containment_modify.test",
+      "note": "got {\"reason\":\"bundle_modified\",\"verdict\":\"RE\"}, expected {\"reason\":\"bundle_modified\",\"verdict\":\"SEC\"}"
+    },
+    {
+      "id": "grading-scoring.containment_modify.paths_only_on_sec",
+      "note": "t1 is RE with paths"
+    },
+    {
+      "id": "grading-scoring.containment_create.overall",
+      "note": "got RE, expected SEC"
+    },
+    {
+      "id": "grading-scoring.containment_create.violating_test",
+      "note": "got {\"reason\":\"bundle_modified\",\"verdict\":\"RE\"}, expected {\"reason\":\"bundle_modified\",\"verdict\":\"SEC\"}"
+    },
+    {
+      "id": "grading-scoring.containment_create.paths_only_on_sec",
+      "note": "t2 is RE with paths"
+    },
+    {
+      "id": "concurrency-determinism.containment_attribution.violation_still_attributed",
+      "note": "got [\"RE\",[\"planted.txt\"]], expected [\"SEC\",[\"planted.txt\"]]"
+    }
+  ]
+}

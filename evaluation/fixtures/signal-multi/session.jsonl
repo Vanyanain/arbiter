@@ -1,0 +1,7 @@
+{"id":"e1","seq":1,"t":1757980001000,"type":"insert","pos":0,"text":"import sys\nsys.stdou"}
+{"id":"e2","seq":2,"t":1757980002000,"type":"focus","state":"gained"}
+{"id":"e3","seq":3,"t":1757980003000,"type":"paste","pos":20,"text":"t.write(sys.stdin.read())\n#pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp\n","origin":"external"}
+{"id":"e4","seq":4,"t":1757980004000,"type":"run"}
+{"id":"e5","seq":5,"t":1757980005000,"type":"insert","pos":320,"text":"ZZZ"}
+{"id":"e6","seq":6,"t":1757980006000,"type":"delete","pos":320,"len":3}
+{"id":"e7","seq":7,"t":1757980007000,"type":"snapshot","sha256":"8ef1503f0dadbc1fb0e75a4322fde14b77266969d9e6b1330d4ce79e4160f645"}

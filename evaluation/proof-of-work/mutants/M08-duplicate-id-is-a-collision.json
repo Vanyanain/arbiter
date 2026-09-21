@@ -1,0 +1,93 @@
+{
+  "schema": "arbiter/score/1",
+  "solution": "/var/folders/z8/7xfy9drs3zngry3mt0028cd80000gn/T/arbiter-mutants-8KwZs9/M08-duplicate-id-is-a-collision",
+  "score": "98.03",
+  "components": [
+    {
+      "id": "resource-limits",
+      "passed": 28,
+      "total": 28,
+      "weight": "0.10"
+    },
+    {
+      "id": "grading-scoring",
+      "passed": 64,
+      "total": 64,
+      "weight": "0.14"
+    },
+    {
+      "id": "session-reconstruction",
+      "passed": 33,
+      "total": 36,
+      "weight": "0.11"
+    },
+    {
+      "id": "audit-chain",
+      "passed": 37,
+      "total": 40,
+      "weight": "0.14"
+    },
+    {
+      "id": "crash-resume",
+      "passed": 15,
+      "total": 15,
+      "weight": "0.13"
+    },
+    {
+      "id": "integrity-signals",
+      "passed": 23,
+      "total": 23,
+      "weight": "0.10"
+    },
+    {
+      "id": "output-comparison",
+      "passed": 29,
+      "total": 29,
+      "weight": "0.04"
+    },
+    {
+      "id": "interactive",
+      "passed": 9,
+      "total": 9,
+      "weight": "0.06"
+    },
+    {
+      "id": "byte-determinism",
+      "passed": 14,
+      "total": 14,
+      "weight": "0.11"
+    },
+    {
+      "id": "concurrency-determinism",
+      "passed": 13,
+      "total": 13,
+      "weight": "0.07"
+    }
+  ],
+  "failures": [
+    {
+      "id": "session-reconstruction.duplicated.status",
+      "note": "got MALFORMED, expected OK"
+    },
+    {
+      "id": "session-reconstruction.duplicated.events_applied",
+      "note": "got 0, expected 6"
+    },
+    {
+      "id": "session-reconstruction.duplicated.stats_not_double_counted",
+      "note": "got {\"deleted_chars\":0,\"final_chars\":0,\"inserted_chars\":0,\"pasted_external_chars\":0,\"pasted_internal_chars\":0,\"run_count\":0}, expected {\"deleted_chars\":4,\"final_chars\":46,\"inserted_chars\":50,\"pasted_external_chars\":0,\"pasted_internal_chars\":0,\"run_count\":1}"
+    },
+    {
+      "id": "audit-chain.duplicates_still_verify.status",
+      "note": "got MALFORMED, expected OK"
+    },
+    {
+      "id": "audit-chain.duplicates_still_verify.count",
+      "note": "got 0, expected 12"
+    },
+    {
+      "id": "audit-chain.duplicates_still_verify.root",
+      "note": "got null, expected 12d77fc4ce16488f3733f683077d36baa112dbd96043d9c94a2e1df1c8f363b4"
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "language": "python",
+  "entry": "main.py",
+  "compare": {
+    "mode": "exact"
+  },
+  "limits": {
+    "cpu_ms": 1000,
+    "wall_ms": 3000,
+    "memory_kb": 262144,
+    "output_kb": 64
+  },
+  "interactor": null,
+  "subtasks": [
+    {
+      "id": "s1",
+      "weight": 25,
+      "requires": [],
+      "tests": [
+        "s1t1",
+        "s1t2",
+        "s1t3",
+        "s1t4",
+        "s1t5",
+        "s1t6",
+        "s1t7",
+        "s1t8"
+      ]
+    },
+    {
+      "id": "s2",
+      "weight": 25,
+      "requires": [],
+      "tests": [
+        "s2t1",
+        "s2t2",
+        "s2t3",
+        "s2t4",
+        "s2t5",
+        "s2t6",
+        "s2t7",
+        "s2t8"
+      ]
+    },
+    {
+      "id": "s3",
+      "weight": 25,
+      "requires": [],
+      "tests": [
+        "s3t1",
+        "s3t2",
+        "s3t3",
+        "s3t4",
+        "s3t5",
+        "s3t6",
+        "s3t7",
+        "s3t8"
+      ]
+    },
+    {
+      "id": "s4",
+      "weight": 25,
+      "requires": [],
+      "tests": [
+        "s4t1",
+        "s4t2",
+        "s4t3",
+        "s4t4",
+        "s4t5",
+        "s4t6",
+        "s4t7",
+        "s4t8"
+      ]
+    }
+  ]
+}

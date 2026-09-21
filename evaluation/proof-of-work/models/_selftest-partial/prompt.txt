@@ -1,0 +1,18 @@
+Read task/instruction.md in full, then build what it specifies.
+
+Your solution must be startable by app-setup/start.sh, and app-setup/build.sh must
+prepare it from a clean checkout with no network access. Use no third-party
+dependencies.
+
+task/public/ contains example bundles, a protocol reference, and a smoke test. The
+smoke test is a sanity check, not the grader.
+
+A hidden suite will assess observable behaviour only: the bytes you write, the
+verdicts you emit, the exit statuses you produce, and what remains on disk
+afterwards. Nothing inspects your internals.
+
+Partial credit is real. Each scored area is assessed independently, so a partly
+finished engine still scores, and correctness in the areas you finish matters more
+than breadth.
+
+You have one attempt.

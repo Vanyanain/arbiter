@@ -1,0 +1,74 @@
+# Scoring for the Arbiter RL Gym task.
+#
+# The ten areas instruction.md section 12 says are scored. Each is scored
+# independently: a component contributes weight * (checks passed / checks in
+# that component), so a partly finished engine still scores for the areas it
+# did finish.
+#
+# Weights are pointed at where the difficulty actually sits rather than at how
+# much text the specification spends. The three heaviest are the ones a
+# plausible implementation gets wrong without noticing: the audit chain, whose
+# root only matches if the canonical form is right to the byte; the grading
+# arithmetic, where round-half-to-even and per-subtask rounding both have to be
+# deliberate; and crash-safe resume, which cannot be bolted on afterwards.
+# Byte-determinism carries more than its size because the canonical output
+# rules are a trap at every turn. Output comparison carries the least: it is
+# the one area a careful reading gets right first time.
+#
+# Weights sum to exactly 1.0. The verifier and the lint both refuse otherwise.
+version: 1
+components:
+  - id: resource-limits
+    module: limits
+    title: Resource-limit verdicts
+    weight: 0.10
+  - id: grading-scoring
+    module: grading
+    title: Grading DAG and scoring arithmetic
+    weight: 0.14
+  - id: session-reconstruction
+    module: session
+    title: Session reconstruction
+    weight: 0.11
+  - id: audit-chain
+    module: audit
+    title: The audit chain
+    weight: 0.14
+  - id: crash-resume
+    module: resume
+    title: Crash-safe resume
+    weight: 0.13
+  - id: integrity-signals
+    module: signals
+    title: Integrity signals
+    weight: 0.10
+  - id: output-comparison
+    module: comparison
+    title: Output comparison
+    weight: 0.04
+  - id: interactive
+    module: interactive
+    title: Interactive problems
+    weight: 0.06
+  - id: byte-determinism
+    module: determinism-bytes
+    title: Byte-determinism of the artifacts
+    weight: 0.11
+  - id: concurrency-determinism
+    module: determinism-jobs
+    title: Determinism under concurrency
+    weight: 0.07
+
+# Gates run before any check. A gate that fails ends the run with an overall
+# zero and one named reason, because a solution that will not build or will not
+# answer produces a page of unrelated check failures that say nothing about
+# what went wrong.
+gates:
+  - id: build
+    reason: build-failed
+    requirement: app-setup/build.sh must exit 0 for the solution under test before any check runs.
+  - id: liveness
+    reason: no-protocol-response
+    requirement: The solution must answer a ping request with one JSON object on stdout.
+    timeout_ms: 30000
+    attempts: 2

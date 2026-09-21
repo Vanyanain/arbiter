@@ -1,0 +1,85 @@
+{
+  "schema": "arbiter/score/1",
+  "solution": "/var/folders/z8/7xfy9drs3zngry3mt0028cd80000gn/T/arbiter-mutants-8KwZs9/M04-round-half-up",
+  "score": "98.81",
+  "components": [
+    {
+      "id": "resource-limits",
+      "passed": 28,
+      "total": 28,
+      "weight": "0.10"
+    },
+    {
+      "id": "grading-scoring",
+      "passed": 61,
+      "total": 64,
+      "weight": "0.14"
+    },
+    {
+      "id": "session-reconstruction",
+      "passed": 36,
+      "total": 36,
+      "weight": "0.11"
+    },
+    {
+      "id": "audit-chain",
+      "passed": 40,
+      "total": 40,
+      "weight": "0.14"
+    },
+    {
+      "id": "crash-resume",
+      "passed": 15,
+      "total": 15,
+      "weight": "0.13"
+    },
+    {
+      "id": "integrity-signals",
+      "passed": 23,
+      "total": 23,
+      "weight": "0.10"
+    },
+    {
+      "id": "output-comparison",
+      "passed": 29,
+      "total": 29,
+      "weight": "0.04"
+    },
+    {
+      "id": "interactive",
+      "passed": 9,
+      "total": 9,
+      "weight": "0.06"
+    },
+    {
+      "id": "byte-determinism",
+      "passed": 14,
+      "total": 14,
+      "weight": "0.11"
+    },
+    {
+      "id": "concurrency-determinism",
+      "passed": 12,
+      "total": 13,
+      "weight": "0.07"
+    }
+  ],
+  "failures": [
+    {
+      "id": "grading-scoring.rounding_half_even.score",
+      "note": "got 50.02, expected 50.00"
+    },
+    {
+      "id": "grading-scoring.rounding_half_even.tie_down_to_even",
+      "note": "got 3.13, expected 3.12"
+    },
+    {
+      "id": "grading-scoring.rounding_half_even.tie_down_again",
+      "note": "got 15.63, expected 15.62"
+    },
+    {
+      "id": "concurrency-determinism.many_tests.score_unchanged",
+      "note": "got 50.02, expected 50.00"
+    }
+  ]
+}

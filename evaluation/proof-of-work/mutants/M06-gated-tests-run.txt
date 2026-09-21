@@ -1,0 +1,37 @@
+# M06-gated-tests-run
+# A gated subtask still runs its tests, then is zeroed
+#
+# why a competent engineer writes it: Running everything and applying the dependency rule afterwards is simpler to write than a scheduler that has to decide what to skip before it starts.
+# fixture that distinguishes it:      hidden/gating-blocks: s2 and s3 are SKIPPED, and trace.json must not list their tests. The report is identical either way, so only the trace can see this.
+#
+# patch:
+#   src/grade.js
+#   -         decided.set(subtask.id, { verdict: 'SKIPPED', pointsCents: 0, tests: [] });
+#   +         for (const id of subtask.tests) await executeTest(ctx, manifest.tests.get(id));
+#             decided.set(subtask.id, { verdict: 'SKIPPED', pointsCents: 0, tests: [] });
+#
+# score before: 100.00
+# score after:  99.24
+# threshold:    below 99.50
+# killed:       yes
+
+failing checks
+  grading-scoring.gating_blocks.gated_tests_not_executed  --  got ["a1","a2","a3","a4","b1","b2","c1","c2"], expected ["a1","a2","a3","a4"]
+  concurrency-determinism.gated_subtasks.skipped_tests_never_run  --  got ["a1","a2","a3","a4","b1","b2","c1","c2"], expected ["a1","a2","a3","a4"]
+
+  component                  passed   total   weight   earned
+  -----------------------------------------------------------
+  resource-limits                28      28     0.10    10.00
+  grading-scoring                63      64     0.14    13.78
+  session-reconstruction         36      36     0.11    11.00
+  audit-chain                    40      40     0.14    14.00
+  crash-resume                   15      15     0.13    13.00
+  integrity-signals              23      23     0.10    10.00
+  output-comparison              29      29     0.04     4.00
+  interactive                     9       9     0.06     6.00
+  byte-determinism               14      14     0.11    11.00
+  concurrency-determinism        12      13     0.07     6.46
+  -----------------------------------------------------------
+  total                         269     271     1.00    99.24
+
+score 99.24%

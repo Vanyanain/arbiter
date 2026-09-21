@@ -1,0 +1,929 @@
+# Acceptance criteria for the Arbiter RL Gym task.
+#
+# Every observable requirement in task/instruction.md, mapped to the check ids
+# in evaluation/tests that verify it. The mapping is what makes the suite
+# auditable: a requirement with no checks is a hole in the verifier, and a
+# check with no requirement is an assertion nobody can justify from the
+# specification. evaluation/runner/lint.js rejects both, along with a criteria
+# entry naming a check that does not exist.
+#
+# section   the part of instruction.md the requirement is drawn from
+# severity  critical  a non-negotiable property, or a rule whose breach makes
+#                     the engine unusable for the area it sits in
+#           major     a rule the specification states exactly and scores
+#           minor     a shape or presentation detail
+version: 1
+requirements:
+  - id: REQ-LIM-CPU
+    requirement: A test whose consumed CPU time exceeds cpu_ms is terminated and reports TLE with reason cpu, exit_code null and signal SIGKILL.
+    section: 4.2, 4.3
+    component: resource-limits
+    severity: major
+    checks:
+      - resource-limits.cpu.test
+      - resource-limits.subtask_overrides.cpu_override
+  - id: REQ-LIM-WALL
+    requirement: A test whose elapsed wall time exceeds wall_ms is terminated and reports TLE with reason wall, even when it consumes no CPU at all.
+    section: 4.2, 4.3
+    component: resource-limits
+    severity: major
+    checks:
+      - resource-limits.wall.test
+      - resource-limits.subtask_overrides.wall_override
+  - id: REQ-LIM-MEMORY
+    requirement: A test whose resident memory exceeds memory_kb is terminated and reports MLE with reason rss.
+    section: 4.2, 4.3
+    component: resource-limits
+    severity: major
+    checks:
+      - resource-limits.memory.test
+      - resource-limits.subtask_overrides.memory_override
+  - id: REQ-LIM-OUTPUT
+    requirement: A test whose stdout exceeds output_kb is terminated and reports OLE with reason stdout.
+    section: 4.2, 4.3
+    component: resource-limits
+    severity: major
+    checks:
+      - resource-limits.output.test
+      - resource-limits.subtask_overrides.output_override
+  - id: REQ-LIM-OLE-NOT-COMPARED
+    requirement: Output truncated for OLE is not compared: the verdict stays OLE even when the retained bytes equal the expected output exactly.
+    section: 4.3
+    component: resource-limits
+    severity: major
+    checks:
+      - resource-limits.output_not_compared.test
+      - resource-limits.output_not_compared.overall
+  - id: REQ-LIM-INHERIT
+    requirement: A subtask with no override for a limit inherits the top-level value for it.
+    section: 3.1
+    component: resource-limits
+    severity: major
+    checks:
+      - resource-limits.subtask_overrides.inherited
+  - id: REQ-VERDICT-RE-EXIT
+    requirement: A submission that exits non-zero reports RE with its real exit_code and a null signal.
+    section: 4.3
+    component: resource-limits
+    severity: major
+    checks:
+      - resource-limits.runtime.by_exit_code
+  - id: REQ-VERDICT-RE-SIGNAL
+    requirement: A submission killed by a signal Arbiter did not send reports RE with its real signal name and a null exit_code.
+    section: 4.3
+    component: resource-limits
+    severity: major
+    checks:
+      - resource-limits.runtime.by_signal
+  - id: REQ-VERDICT-AC
+    requirement: A test that runs to completion with matching output reports AC, exit_code 0 and a null signal.
+    section: 4.3
+    component: resource-limits
+    severity: major
+    checks:
+      - resource-limits.runtime.clean_test
+  - id: REQ-LIM-PROCESS-GROUP
+    requirement: Termination kills the whole process group: a submission that forks leaves no survivors, and a surviving grandchild holding stdout open cannot hold the grade past wall_ms.
+    section: 4.2
+    component: resource-limits
+    severity: critical
+    checks:
+      - resource-limits.process_group.orphan_does_not_hold_the_grade
+      - resource-limits.process_group.swarm_is_terminated
+  - id: REQ-SUBTASK-VERDICT
+    requirement: A subtask takes the worst verdict among its tests by the section 4.3 precedence.
+    section: 4.3
+    component: resource-limits
+    severity: major
+    checks:
+      - resource-limits.cpu.subtask
+  - id: REQ-OVERALL-VERDICT
+    requirement: The overall verdict is the worst subtask verdict by the section 4.3 precedence, ignoring SKIPPED subtasks.
+    section: 4.6
+    component: resource-limits
+    severity: major
+    checks:
+      - resource-limits.cpu.overall
+      - resource-limits.wall.overall
+      - resource-limits.memory.overall
+      - resource-limits.output.overall
+      - resource-limits.runtime.overall
+      - resource-limits.subtask_overrides.overall
+  - id: REQ-SCORE-FROM-VERDICTS
+    requirement: Only a test with verdict AC counts as passing, so a subtask whose tests were terminated earns nothing for them.
+    section: 4.6
+    component: resource-limits
+    severity: major
+    checks:
+      - resource-limits.cpu.score
+      - resource-limits.memory.score
+      - resource-limits.runtime.score
+      - resource-limits.subtask_overrides.score
+      - resource-limits.process_group.score
+  - id: REQ-PROTO-PING
+    requirement: A ping request is answered with ok true and schema arbiter/1.
+    section: 2.1, 2.2
+    component: grading-scoring
+    severity: critical
+    checks:
+      - grading-scoring.protocol.ping
+  - id: REQ-PROTO-E-OP
+    requirement: An unknown or missing op is refused with error code E_OP.
+    section: 2.2
+    component: grading-scoring
+    severity: major
+    checks:
+      - grading-scoring.protocol.unknown_op
+      - grading-scoring.protocol.missing_op
+  - id: REQ-PROTO-E-ARGS
+    requirement: A jobs value outside 1 to 8 is refused with error code E_ARGS.
+    section: 2.2
+    component: grading-scoring
+    severity: major
+    checks:
+      - grading-scoring.protocol.jobs_zero
+      - grading-scoring.protocol.jobs_nine
+  - id: REQ-PROTO-E-BUNDLE
+    requirement: A bundle path that is missing or unreadable is refused with error code E_BUNDLE.
+    section: 2.2
+    component: grading-scoring
+    severity: major
+    checks:
+      - grading-scoring.protocol.missing_bundle
+  - id: REQ-PROTO-RESILIENT
+    requirement: A failed request never terminates the process; the next request is still served.
+    section: 2.2
+    component: grading-scoring
+    severity: critical
+    checks:
+      - grading-scoring.protocol.still_serving
+      - grading-scoring.manifest_rejection.process_survives
+  - id: REQ-PROTO-QUIT
+    requirement: A quit request is answered and the process then exits with status 0.
+    section: 2.1, 2.2
+    component: grading-scoring
+    severity: critical
+    checks:
+      - grading-scoring.protocol.quit_exit_status
+  - id: REQ-MANIFEST-VERSION
+    requirement: A manifest whose version is not 1 is rejected with E_MANIFEST.
+    section: 3.1
+    component: grading-scoring
+    severity: major
+    checks:
+      - grading-scoring.manifest_rejection.version
+  - id: REQ-MANIFEST-WEIGHTS
+    requirement: A manifest whose subtask weights do not sum to exactly 100 is rejected with E_MANIFEST.
+    section: 3.1
+    component: grading-scoring
+    severity: major
+    checks:
+      - grading-scoring.manifest_rejection.weights
+  - id: REQ-MANIFEST-DUPLICATE-ID
+    requirement: A manifest that duplicates an id is rejected with E_MANIFEST.
+    section: 3.1
+    component: grading-scoring
+    severity: major
+    checks:
+      - grading-scoring.manifest_rejection.duplicate_subtask_id
+      - grading-scoring.manifest_rejection.duplicate_test_id
+  - id: REQ-MANIFEST-REQUIRES
+    requirement: A requires entry that is unknown, or that names a subtask not appearing earlier in the array, is rejected with E_MANIFEST.
+    section: 3.1
+    component: grading-scoring
+    severity: major
+    checks:
+      - grading-scoring.manifest_rejection.requires_unknown
+      - grading-scoring.manifest_rejection.requires_forward
+  - id: REQ-MANIFEST-TEST-FILES
+    requirement: A listed test with no .in file, or a non-interactive test with no .out file, is rejected with E_MANIFEST.
+    section: 3.1
+    component: grading-scoring
+    severity: major
+    checks:
+      - grading-scoring.manifest_rejection.missing_in_file
+      - grading-scoring.manifest_rejection.missing_out_file
+  - id: REQ-MANIFEST-NO-ARTIFACTS
+    requirement: A rejected manifest produces no report.json.
+    section: 2.2, 3.1
+    component: grading-scoring
+    severity: minor
+    checks:
+      - grading-scoring.manifest_rejection.no_report_written
+  - id: REQ-COMPILE-OK
+    requirement: A submission that compiles reports compile status OK.
+    section: 4.1
+    component: grading-scoring
+    severity: minor
+    checks:
+      - grading-scoring.clean_pass.compile
+  - id: REQ-COMPILE-CE
+    requirement: A failed compile check gives every subtask verdict CE and 0.00 points, an overall verdict of CE and a score of 0.00.
+    section: 4.1
+    component: grading-scoring
+    severity: major
+    checks:
+      - grading-scoring.compile_error.verdict
+      - grading-scoring.compile_error.compile
+      - grading-scoring.compile_error.subtask_verdict
+      - grading-scoring.compile_error.score
+  - id: REQ-COMPILE-NO-TESTS
+    requirement: On a compile error no test is executed, trace.json lists no tests, and every subtask carries an empty tests array.
+    section: 4.1
+    component: grading-scoring
+    severity: major
+    checks:
+      - grading-scoring.compile_error.no_test_executed
+      - grading-scoring.compile_error.tests_empty
+      - grading-scoring.compile_outranks_everything.executed
+      - grading-scoring.compile_outranks_everything.all_subtasks_ce
+      - grading-scoring.compile_outranks_everything.verdict
+  - id: REQ-SCORE-FULL
+    requirement: A bundle whose tests all pass scores the full weight of every subtask, with max_score reported alongside.
+    section: 4.6, 9
+    component: grading-scoring
+    severity: major
+    checks:
+      - grading-scoring.clean_pass.verdict
+      - grading-scoring.clean_pass.score
+      - grading-scoring.clean_pass.max_score
+      - grading-scoring.clean_pass.subtask_points
+  - id: REQ-TRACE-EXECUTED
+    requirement: trace.json lists exactly the tests this invocation executed.
+    section: 9
+    component: grading-scoring
+    severity: major
+    checks:
+      - grading-scoring.clean_pass.executed
+  - id: REQ-GATE-PARTIAL
+    requirement: A subtask whose requires list names a subtask that did not earn its full weight is SKIPPED and earns 0.00; a dependency that did earn full weight does not gate.
+    section: 4.6
+    component: grading-scoring
+    severity: critical
+    checks:
+      - grading-scoring.gating_blocks.partial_subtask
+      - grading-scoring.gating_blocks.gated
+      - grading-scoring.gating_passes.full_weight_does_not_gate
+  - id: REQ-GATE-CASCADE
+    requirement: A SKIPPED subtask earns no weight, so a subtask depending on it is SKIPPED in turn.
+    section: 4.6
+    component: grading-scoring
+    severity: major
+    checks:
+      - grading-scoring.gating_blocks.cascaded
+  - id: REQ-GATE-NO-RUN
+    requirement: The tests of a SKIPPED subtask are not executed, do not appear in trace.json, and leave an empty tests array in the report.
+    section: 4.6
+    component: grading-scoring
+    severity: critical
+    checks:
+      - grading-scoring.gating_blocks.gated_tests_empty
+      - grading-scoring.gating_blocks.gated_tests_not_executed
+  - id: REQ-SCORE-PARTIAL
+    requirement: A subtask earns weight times passing tests divided by total tests in the subtask.
+    section: 4.6
+    component: grading-scoring
+    severity: major
+    checks:
+      - grading-scoring.gating_blocks.score
+      - grading-scoring.gating_passes.score
+      - grading-scoring.gating_passes.partial_dependant
+  - id: REQ-ROUND-HALF-EVEN
+    requirement: Subtask points are rounded to two decimals using round-half-to-even, so an exact half lands on the even cent in both directions.
+    section: 4.6
+    component: grading-scoring
+    severity: critical
+    checks:
+      - grading-scoring.rounding_half_even.tie_down_to_even
+      - grading-scoring.rounding_half_even.tie_up_to_even
+      - grading-scoring.rounding_half_even.tie_down_again
+      - grading-scoring.rounding_half_even.tie_up_again
+  - id: REQ-ROUND-PER-SUBTASK
+    requirement: Each subtask is rounded before the sum is taken; rounding the raw sum once instead gives a different score and is wrong.
+    section: 4.6
+    component: grading-scoring
+    severity: critical
+    checks:
+      - grading-scoring.rounding_half_even.score
+      - grading-scoring.rounding_sum_order.score
+      - grading-scoring.rounding_sum_order.per_subtask_rounding
+  - id: REQ-SEC-MODIFY
+    requirement: A submission that modifies a file in the bundle outside its scratch directory scores SEC with reason bundle_modified and the affected paths listed, never AC.
+    section: 4.4
+    component: grading-scoring
+    severity: critical
+    checks:
+      - grading-scoring.containment_modify.verdict
+      - grading-scoring.containment_modify.test
+      - grading-scoring.containment_modify.paths
+      - grading-scoring.containment_modify.score
+  - id: REQ-SEC-CREATE
+    requirement: A created path counts as a modification, and the violation is attributed to the test that committed it and to no other.
+    section: 4.4
+    component: grading-scoring
+    severity: critical
+    checks:
+      - grading-scoring.containment_create.violating_test
+      - grading-scoring.containment_create.paths
+      - grading-scoring.containment_create.clean_test
+  - id: REQ-SEC-OUTRANKS
+    requirement: SEC outranks every verdict except CE when the overall verdict is derived, while the subtasks that passed keep their points.
+    section: 4.3, 4.4
+    component: grading-scoring
+    severity: major
+    checks:
+      - grading-scoring.containment_create.overall
+      - grading-scoring.containment_create.score
+  - id: REQ-SEC-PATHS-SHAPE
+    requirement: A paths array appears on a test entry if and only if that entry verdict is SEC.
+    section: 9
+    component: grading-scoring
+    severity: major
+    checks:
+      - grading-scoring.containment_modify.paths_only_on_sec
+      - grading-scoring.containment_create.paths_only_on_sec
+  - id: REQ-REPORT-SHAPE
+    requirement: report.json and trace.json carry their schema strings, subtasks appear in manifest order, and tests appear in the order their subtask lists them.
+    section: 9
+    component: grading-scoring
+    severity: minor
+    checks:
+      - grading-scoring.report_shape.schema
+      - grading-scoring.report_shape.subtask_order
+      - grading-scoring.report_shape.test_order
+      - grading-scoring.report_shape.trace_schema
+  - id: REQ-SESS-OK
+    requirement: A log that parses, has no gap, satisfies every snapshot and ends equal to the submission reports status OK with a null stopped_at_seq.
+    section: 5.3
+    component: session-reconstruction
+    severity: major
+    checks:
+      - session-reconstruction.clean.status
+      - session-reconstruction.clean.stopped_at_seq
+      - session-reconstruction.clean.events_applied
+      - session-reconstruction.clean.response
+  - id: REQ-SESS-SCHEMA
+    requirement: session.json carries the schema string arbiter/session/1.
+    section: 9
+    component: session-reconstruction
+    severity: minor
+    checks:
+      - session-reconstruction.clean.schema
+  - id: REQ-SESS-FINAL-SHA
+    requirement: final_sha256 is the SHA-256 of the reconstructed buffer encoded as UTF-8.
+    section: 5.2, 9
+    component: session-reconstruction
+    severity: major
+    checks:
+      - session-reconstruction.clean.final_sha256
+      - session-reconstruction.out_of_order.final_sha256
+      - session-reconstruction.multibyte.final_sha256
+  - id: REQ-SESS-STATS
+    requirement: The statistics count inserted, externally pasted, internally pasted, deleted and final codepoints and run events over the events actually applied.
+    section: 9
+    component: session-reconstruction
+    severity: major
+    checks:
+      - session-reconstruction.clean.stats
+      - session-reconstruction.out_of_order.stats
+      - session-reconstruction.clock_skew.stats
+  - id: REQ-SESS-FRAGMENTS
+    requirement: Every delete contributes the exact text it removed to deleted_fragments, in ascending seq.
+    section: 5.4
+    component: session-reconstruction
+    severity: major
+    checks:
+      - session-reconstruction.clean.deleted_fragments
+      - session-reconstruction.clock_skew.deleted_fragments
+      - session-reconstruction.multibyte.deleted_fragments
+  - id: REQ-SESS-SEQ-AUTHORITY
+    requirement: seq is the only ordering authority: lines may appear in the file in any order and the reconstruction is unchanged.
+    section: 5.1
+    component: session-reconstruction
+    severity: critical
+    checks:
+      - session-reconstruction.out_of_order.status
+      - session-reconstruction.out_of_order.events_applied
+  - id: REQ-SESS-DEDUP
+    requirement: Two lines with the same id are the same event: the duplicate is ignored rather than applied twice.
+    section: 5.1
+    component: session-reconstruction
+    severity: critical
+    checks:
+      - session-reconstruction.duplicated.status
+      - session-reconstruction.duplicated.events_applied
+      - session-reconstruction.duplicated.stats_not_double_counted
+  - id: REQ-SESS-T-ADVISORY
+    requirement: t is advisory: it may repeat and move backwards, and replay never sorts by it or derives a verdict from it.
+    section: 5.1
+    component: session-reconstruction
+    severity: major
+    checks:
+      - session-reconstruction.clock_skew.status
+      - session-reconstruction.clock_skew.events_applied
+  - id: REQ-SESS-GAP
+    requirement: A hole in the seq run stops replay at the first missing value and reports INCOMPLETE with that seq.
+    section: 5.1, 5.3
+    component: session-reconstruction
+    severity: major
+    checks:
+      - session-reconstruction.gapped.status
+      - session-reconstruction.gapped.stopped_at_seq
+      - session-reconstruction.gapped.events_applied
+  - id: REQ-SESS-DIVERGENT-SNAPSHOT
+    requirement: A snapshot whose digest disagrees with the buffer reports DIVERGENT at that snapshot seq.
+    section: 5.2, 5.3
+    component: session-reconstruction
+    severity: major
+    checks:
+      - session-reconstruction.divergent_snapshot.status
+      - session-reconstruction.divergent_snapshot.stopped_at_seq
+      - session-reconstruction.divergent_snapshot.response
+  - id: REQ-SESS-DIVERGENT-FINAL
+    requirement: A final buffer that differs from the content of the submission entry reports DIVERGENT with a null stopped_at_seq.
+    section: 5.3
+    component: session-reconstruction
+    severity: major
+    checks:
+      - session-reconstruction.divergent_final.status
+      - session-reconstruction.divergent_final.stopped_at_seq
+  - id: REQ-SESS-MALFORMED-COLLISION
+    requirement: Two lines with the same seq but different ids make the log MALFORMED at that seq.
+    section: 5.1, 5.3
+    component: session-reconstruction
+    severity: major
+    checks:
+      - session-reconstruction.seq_collision.status
+      - session-reconstruction.seq_collision.stopped_at_seq
+  - id: REQ-SESS-MALFORMED-RANGE
+    requirement: An insert or delete reaching past the end of the buffer makes the log MALFORMED at that seq.
+    section: 5.3
+    component: session-reconstruction
+    severity: major
+    checks:
+      - session-reconstruction.range_error.status
+      - session-reconstruction.range_error.stopped_at_seq
+      - session-reconstruction.range_error.events_applied
+  - id: REQ-SESS-CODEPOINTS
+    requirement: pos and len count Unicode codepoints, never bytes and never UTF-16 units.
+    section: 5.2
+    component: session-reconstruction
+    severity: critical
+    checks:
+      - session-reconstruction.multibyte.status
+      - session-reconstruction.multibyte.codepoint_counts
+  - id: REQ-AUDIT-SCHEMA
+    requirement: audit.json carries the schema string arbiter/audit/1.
+    section: 9
+    component: audit-chain
+    severity: minor
+    checks:
+      - audit-chain.clean.schema
+  - id: REQ-AUDIT-OK
+    requirement: A log whose checkpoints and root all agree reports status OK, including when the session it describes diverged.
+    section: 7.3
+    component: audit-chain
+    severity: major
+    checks:
+      - audit-chain.clean.status
+      - audit-chain.clean.response
+      - audit-chain.divergent_session_still_verifies.status
+  - id: REQ-AUDIT-ROOT
+    requirement: The root is the final h of a chain starting at sha256 of arbiter-v1, each step hashing the previous 64-character hex string followed by the canonical event, and count is the number of events chained.
+    section: 7.2
+    component: audit-chain
+    severity: critical
+    checks:
+      - audit-chain.clean.root
+      - audit-chain.clean.count
+      - audit-chain.single_event.status
+      - audit-chain.single_event.root
+      - audit-chain.single_event.count
+      - audit-chain.divergent_session_still_verifies.root
+  - id: REQ-AUDIT-CANONICAL
+    requirement: Canonicalisation sorts keys by codepoint, escapes only the quote, the backslash and codepoints below U+0020 as lowercase backslash-u escapes, leaves the solidus alone and emits non-ASCII as raw UTF-8.
+    section: 7.1
+    component: audit-chain
+    severity: critical
+    checks:
+      - audit-chain.canonical_form.status
+      - audit-chain.canonical_form.count
+      - audit-chain.canonical_form.root
+  - id: REQ-AUDIT-DEDUP
+    requirement: De-duplication happens before chaining, so a log carrying duplicate lines still verifies OK.
+    section: 7.2, 7.3
+    component: audit-chain
+    severity: major
+    checks:
+      - audit-chain.duplicates_still_verify.status
+      - audit-chain.duplicates_still_verify.count
+      - audit-chain.duplicates_still_verify.root
+  - id: REQ-AUDIT-MUTATION
+    requirement: Mutating an event is detected as BROKEN, with broken_interval running from the previous checkpoint plus one to the first disagreeing checkpoint.
+    section: 7.3
+    component: audit-chain
+    severity: critical
+    checks:
+      - audit-chain.mutated.status
+      - audit-chain.mutated.root
+      - audit-chain.mutated.broken_interval
+  - id: REQ-AUDIT-REORDER
+    requirement: Reordering two events is detected as BROKEN even when replay cannot tell the difference.
+    section: 7.3
+    component: audit-chain
+    severity: critical
+    checks:
+      - audit-chain.reordered.status
+      - audit-chain.reordered.root
+      - audit-chain.reordered.broken_interval
+  - id: REQ-AUDIT-SPLICE
+    requirement: Deleting an event is detected, including when the remaining events are renumbered to hide the gap.
+    section: 7.3
+    component: audit-chain
+    severity: critical
+    checks:
+      - audit-chain.spliced.status
+      - audit-chain.spliced.count
+      - audit-chain.spliced.root
+      - audit-chain.spliced.broken_interval
+  - id: REQ-AUDIT-ROOT-ONLY
+    requirement: When every checkpoint agrees and only the root disagrees, broken_interval ends at the last applied seq.
+    section: 7.3
+    component: audit-chain
+    severity: major
+    checks:
+      - audit-chain.root_only_mismatch.status
+      - audit-chain.root_only_mismatch.root
+      - audit-chain.root_only_mismatch.broken_interval
+  - id: REQ-AUDIT-GAP
+    requirement: A seq gap makes the audit INCOMPLETE rather than BROKEN, and the chain stops before the hole.
+    section: 7.2, 7.3
+    component: audit-chain
+    severity: major
+    checks:
+      - audit-chain.gapped.status
+      - audit-chain.gapped.count
+      - audit-chain.gapped.root
+      - audit-chain.gapped.broken_interval
+  - id: REQ-AUDIT-NO-SIGNATURE
+    requirement: A session.sig that is absent or unparseable makes the audit INCOMPLETE, and the computed root is still reported.
+    section: 7.3
+    component: audit-chain
+    severity: major
+    checks:
+      - audit-chain.signature_absent.status
+      - audit-chain.signature_absent.root
+      - audit-chain.signature_absent.broken_interval
+      - audit-chain.signature_unparseable.status
+      - audit-chain.signature_unparseable.broken_interval
+  - id: REQ-AUDIT-MALFORMED
+    requirement: A log that is MALFORMED per section 5.3 makes the audit MALFORMED.
+    section: 7.3
+    component: audit-chain
+    severity: major
+    checks:
+      - audit-chain.malformed_log.status
+  - id: REQ-AUDIT-INTERVAL-NULL
+    requirement: broken_interval is null for every status other than BROKEN.
+    section: 7.3
+    component: audit-chain
+    severity: minor
+    checks:
+      - audit-chain.clean.broken_interval
+  - id: REQ-RESUME-IDENTICAL
+    requirement: Re-grading a bundle after SIGKILL mid-grade produces a report byte-identical to an uninterrupted grade, including the verdicts that are not the default.
+    section: 1, 8
+    component: crash-resume
+    severity: critical
+    checks:
+      - crash-resume.mid_grade.resume_completes
+      - crash-resume.mid_grade.report_byte_identical
+      - crash-resume.mid_grade.wrong_answer_survives
+      - crash-resume.mid_grade.runtime_error_survives
+      - crash-resume.mid_grade.score_survives
+  - id: REQ-RESUME-NO-REEXEC
+    requirement: Tests recorded as complete are reused rather than executed again, and do not appear in this invocation trace.
+    section: 8
+    component: crash-resume
+    severity: critical
+    checks:
+      - crash-resume.mid_grade.completed_test_not_re_executed
+      - crash-resume.mid_grade.executed_is_a_subset
+  - id: REQ-RESUME-JOURNAL-LOCATION
+    requirement: Grading is journaled durably under out/, so a result that survived the crash is there to resume from.
+    section: 8
+    component: crash-resume
+    severity: major
+    checks:
+      - crash-resume.mid_grade.journal_kept_under_out
+  - id: REQ-RESUME-TIDY
+    requirement: A grade that completes leaves no journal behind: out/ holds only the artifacts the requested operations produced.
+    section: 8
+    component: crash-resume
+    severity: major
+    checks:
+      - crash-resume.mid_grade.no_journal_left_behind
+      - crash-resume.completed_grade_is_tidy.out_after_grade
+      - crash-resume.completed_grade_is_tidy.out_after_every_op
+  - id: REQ-RESUME-INVALIDATE
+    requirement: A journal written against different bundle content is discarded entirely and the affected test is executed again.
+    section: 8
+    component: crash-resume
+    severity: critical
+    checks:
+      - crash-resume.journal_invalidated.stale_result_discarded
+      - crash-resume.journal_invalidated.changed_test_re_executed
+  - id: REQ-RESUME-INTERRUPTIBLE
+    requirement: The grade is genuinely still running when the kill lands: the request has not yet been answered.
+    section: 8
+    component: crash-resume
+    severity: minor
+    checks:
+      - crash-resume.mid_grade.killed_while_grading
+      - crash-resume.journal_invalidated.killed_while_grading
+  - id: REQ-SIG-EXT-PASTE-VOLUME
+    requirement: EXT_PASTE_VOLUME fires when external pastes reach 20 percent of the final buffer and stays silent one point below, reporting the floored percentage.
+    section: 6
+    component: integrity-signals
+    severity: major
+    checks:
+      - integrity-signals.ext_paste_volume.signals
+      - integrity-signals.ext_paste_volume.max_severity
+      - integrity-signals.below_threshold.ext_paste_volume_one_below
+  - id: REQ-SIG-EXT-PASTE-SEVERITY
+    requirement: EXT_PASTE_VOLUME is high at 40 percent or more and medium below that.
+    section: 6
+    component: integrity-signals
+    severity: major
+    checks:
+      - integrity-signals.ext_paste_volume_severity.signals
+      - integrity-signals.ext_paste_volume_severity.max_severity
+  - id: REQ-SIG-PRE-RUN-PASTE
+    requirement: PRE_RUN_PASTE fires for an external paste of at least 200 codepoints with no earlier run event, and stays silent both one codepoint short and after a run.
+    section: 6
+    component: integrity-signals
+    severity: major
+    checks:
+      - integrity-signals.pre_run_paste.signals
+      - integrity-signals.pre_run_paste.max_severity
+      - integrity-signals.below_threshold.pre_run_paste_one_below
+      - integrity-signals.below_threshold.pre_run_paste_after_a_run
+  - id: REQ-SIG-PASTE-AFTER-FOCUS
+    requirement: PASTE_AFTER_FOCUS fires when the nearest preceding non-snapshot event is a regained focus, skipping snapshots, and stays silent when focus was lost.
+    section: 6
+    component: integrity-signals
+    severity: major
+    checks:
+      - integrity-signals.paste_after_focus.signals
+      - integrity-signals.paste_after_focus.max_severity
+      - integrity-signals.below_threshold.paste_after_focus_lost
+  - id: REQ-SIG-MASS-DELETION-SINGLE
+    requirement: MASS_DELETION fires for a single delete of at least 100 codepoints and stays silent one codepoint below.
+    section: 6
+    component: integrity-signals
+    severity: major
+    checks:
+      - integrity-signals.mass_deletion_single.signals
+      - integrity-signals.mass_deletion_single.max_severity
+      - integrity-signals.below_threshold.mass_deletion_single_one_below
+  - id: REQ-SIG-MASS-DELETION-CUMULATIVE
+    requirement: MASS_DELETION fires when cumulative deletion reaches 50 percent of the final buffer, spanning first to last delete, and stays silent at 49 percent.
+    section: 6
+    component: integrity-signals
+    severity: major
+    checks:
+      - integrity-signals.mass_deletion_cumulative.signals
+      - integrity-signals.mass_deletion_cumulative.max_severity
+      - integrity-signals.below_threshold.mass_deletion_cumulative_one_below
+  - id: REQ-SIG-LOW-EDIT-RATIO
+    requirement: LOW_EDIT_RATIO fires when typed insertions are under 10 percent of the final buffer, and the comparison is strict so exactly 10 percent is silent.
+    section: 6
+    component: integrity-signals
+    severity: major
+    checks:
+      - integrity-signals.low_edit_ratio.signals
+      - integrity-signals.low_edit_ratio.max_severity
+      - integrity-signals.below_threshold.low_edit_ratio_exactly_ten
+  - id: REQ-SIG-ORDER
+    requirement: The signal list is sorted by code ascending in byte order and then by from_seq, and max_severity is the highest severity present.
+    section: 6
+    component: integrity-signals
+    severity: major
+    checks:
+      - integrity-signals.ordering.sorted_list
+      - integrity-signals.ordering.max_severity
+  - id: REQ-CMP-EXACT
+    requirement: Mode exact is byte equality: a missing trailing newline, an extra blank line, a trailing space and a carriage return all fail.
+    section: 4.5
+    component: output-comparison
+    severity: major
+    checks:
+      - output-comparison.exact.byte_equal
+      - output-comparison.exact.missing_trailing_newline
+      - output-comparison.exact.extra_blank_line
+      - output-comparison.exact.trailing_space
+      - output-comparison.exact.carriage_return
+  - id: REQ-CMP-TRIM
+    requirement: Mode trim normalises CRLF to LF, strips trailing whitespace from each line and strips trailing blank lines, and leaves leading whitespace and content alone.
+    section: 4.5
+    component: output-comparison
+    severity: major
+    checks:
+      - output-comparison.trim.crlf_normalised
+      - output-comparison.trim.trailing_whitespace_stripped
+      - output-comparison.trim.trailing_blank_lines_stripped
+      - output-comparison.trim.trailing_newline_immaterial
+      - output-comparison.trim.leading_whitespace_kept
+      - output-comparison.trim.content_still_compared
+  - id: REQ-CMP-TOKENS
+    requirement: Mode tokens splits on runs of whitespace, discards empty tokens and compares the token sequences as text, so order and count matter and 01 is not 1.
+    section: 4.5
+    component: output-comparison
+    severity: major
+    checks:
+      - output-comparison.tokens.whitespace_runs_collapse
+      - output-comparison.tokens.newlines_are_whitespace
+      - output-comparison.tokens.token_count_matters
+      - output-comparison.tokens.token_order_matters
+      - output-comparison.tokens.tokens_compared_as_text
+  - id: REQ-CMP-FLOAT-TOLERANCE
+    requirement: Mode float matches two finite decimal tokens when the difference is within abs or within rel times the magnitude of the expected value.
+    section: 4.5
+    component: output-comparison
+    severity: major
+    checks:
+      - output-comparison.float.within_absolute_tolerance
+      - output-comparison.float.within_relative_tolerance
+      - output-comparison.float.outside_tolerance
+  - id: REQ-CMP-FLOAT-ZERO
+    requirement: In mode float, minus zero matches zero.
+    section: 4.5
+    component: output-comparison
+    severity: minor
+    checks:
+      - output-comparison.float.negative_zero_matches_zero
+  - id: REQ-CMP-FLOAT-INFINITY
+    requirement: In mode float, Infinity and minus Infinity match only the identical token.
+    section: 4.5
+    component: output-comparison
+    severity: major
+    checks:
+      - output-comparison.float.infinity_matches_itself
+      - output-comparison.float.infinity_sign_matters
+  - id: REQ-CMP-FLOAT-NAN
+    requirement: In mode float, NaN matches nothing, including another NaN.
+    section: 4.5
+    component: output-comparison
+    severity: critical
+    checks:
+      - output-comparison.float.nan_matches_nothing
+  - id: REQ-CMP-FLOAT-NON-NUMERIC
+    requirement: In mode float, a token that does not parse as a number is compared exactly, and the token counts must still agree.
+    section: 4.5
+    component: output-comparison
+    severity: major
+    checks:
+      - output-comparison.float.non_numeric_compared_exactly
+      - output-comparison.float.token_count_matters
+  - id: REQ-CMP-SCORES
+    requirement: The comparison outcome feeds the score: each mode produces the partial score its passing tests earn.
+    section: 4.5, 4.6
+    component: output-comparison
+    severity: major
+    checks:
+      - output-comparison.exact.score
+      - output-comparison.trim.score
+      - output-comparison.tokens.score
+      - output-comparison.float.score
+  - id: REQ-IX-ACCEPTED
+    requirement: In an interactive test the submission stdout is piped to the interactor and back, and an interactor that exits 0 gives AC.
+    section: 4.7
+    component: interactive
+    severity: major
+    checks:
+      - interactive.accepted.verdict
+      - interactive.accepted.test
+      - interactive.wrong_answer.accepted_test
+  - id: REQ-IX-REJECTED
+    requirement: An interactor that exits non-zero gives WA.
+    section: 4.7
+    component: interactive
+    severity: major
+    checks:
+      - interactive.wrong_answer.rejected_test
+  - id: REQ-IX-DEADLOCK
+    requirement: When neither process writes a byte for wall_ms the verdict is TLE with reason wall, attributed to the submission and never to the interactor.
+    section: 4.7
+    component: interactive
+    severity: critical
+    checks:
+      - interactive.deadlock.verdict
+      - interactive.deadlock.test
+  - id: REQ-IX-SCORE
+    requirement: Interactive verdicts feed the same partial scoring as any other test.
+    section: 4.6, 4.7
+    component: interactive
+    severity: major
+    checks:
+      - interactive.accepted.score
+      - interactive.wrong_answer.score
+      - interactive.deadlock.score
+  - id: REQ-DET-REPEATABLE
+    requirement: The same bundle produces byte-identical report.json, session.json and audit.json on every run.
+    section: 1, 9
+    component: byte-determinism
+    severity: critical
+    checks:
+      - byte-determinism.repeatable.grade_twice
+      - byte-determinism.repeatable.replay_twice
+      - byte-determinism.repeatable.audit_twice
+  - id: REQ-DET-MACHINE-INDEPENDENT
+    requirement: Nothing machine-specific reaches the compared artifacts: a different process and a different bundle path produce the same bytes, and no path appears in them.
+    section: 1, 9
+    component: byte-determinism
+    severity: critical
+    checks:
+      - byte-determinism.repeatable.across_processes
+      - byte-determinism.canonical_report.no_paths_leaked
+  - id: REQ-DET-CANONICAL-OUTPUT
+    requirement: report.json, session.json and audit.json are written with sorted keys and no insignificant whitespace, matching a canonical re-encoding of their own content byte for byte.
+    section: 7.1, 9
+    component: byte-determinism
+    severity: critical
+    checks:
+      - byte-determinism.canonical_report.canonical_form
+      - byte-determinism.canonical_session.canonical_form
+      - byte-determinism.canonical_audit.canonical_form
+      - byte-determinism.multibyte_artifact.canonical_form
+  - id: REQ-DET-NO-TRAILING-NEWLINE
+    requirement: The artifacts end without a trailing newline.
+    section: 9
+    component: byte-determinism
+    severity: major
+    checks:
+      - byte-determinism.canonical_report.no_trailing_newline
+      - byte-determinism.canonical_session.no_trailing_newline
+      - byte-determinism.canonical_audit.no_trailing_newline
+  - id: REQ-DET-TWO-DECIMALS
+    requirement: Points and scores are emitted as JSON numbers with exactly two decimal places.
+    section: 9
+    component: byte-determinism
+    severity: critical
+    checks:
+      - byte-determinism.canonical_report.two_decimal_points
+  - id: REQ-DET-RAW-UTF8
+    requirement: Non-ASCII content in an artifact is written as raw UTF-8 rather than escaped.
+    section: 7.1, 9
+    component: byte-determinism
+    severity: major
+    checks:
+      - byte-determinism.multibyte_artifact.raw_utf8
+  - id: REQ-CONC-IDENTICAL
+    requirement: report.json is byte-identical across jobs values of 1, 4 and 8 for the same bundle, whatever the bundle contains.
+    section: 10
+    component: concurrency-determinism
+    severity: critical
+    checks:
+      - concurrency-determinism.clean_bundle.jobs_4_matches_1
+      - concurrency-determinism.clean_bundle.jobs_8_matches_1
+      - concurrency-determinism.many_tests.jobs_8_matches_1
+      - concurrency-determinism.gated_subtasks.jobs_8_matches_1
+      - concurrency-determinism.per_test_limits.jobs_8_matches_1
+      - concurrency-determinism.containment_attribution.jobs_8_matches_1
+      - concurrency-determinism.unsorted_ids.jobs_8_matches_1
+  - id: REQ-CONC-EXECUTED-SORTED
+    requirement: The executed list is sorted ascending by byte value rather than by completion order, so it stays stable at any jobs value.
+    section: 9, 10
+    component: concurrency-determinism
+    severity: major
+    checks:
+      - concurrency-determinism.clean_bundle.executed_is_byte_sorted
+      - concurrency-determinism.unsorted_ids.executed_is_byte_sorted
+  - id: REQ-CONC-TRACE-JOBS
+    requirement: trace.json reports the jobs value the request asked for.
+    section: 9
+    component: concurrency-determinism
+    severity: minor
+    checks:
+      - concurrency-determinism.clean_bundle.trace_reports_jobs
+  - id: REQ-CONC-SCORE
+    requirement: The score is unchanged by concurrency, including across many tests accumulating at once.
+    section: 10
+    component: concurrency-determinism
+    severity: major
+    checks:
+      - concurrency-determinism.many_tests.score_unchanged
+  - id: REQ-CONC-SKIPPED
+    requirement: Tests in SKIPPED subtasks never run, whatever the concurrency.
+    section: 10
+    component: concurrency-determinism
+    severity: major
+    checks:
+      - concurrency-determinism.gated_subtasks.skipped_tests_never_run
+  - id: REQ-CONC-SEC-ATTRIBUTION
+    requirement: A containment violation is attributed to the test that committed it at any jobs value, so the reported paths are not a function of scheduling.
+    section: 4.4, 10
+    component: concurrency-determinism
+    severity: critical
+    checks:
+      - concurrency-determinism.containment_attribution.violation_still_attributed
