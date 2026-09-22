@@ -8,6 +8,8 @@ const { spawnSync } = require('child_process');
 const { parseScoring } = require('../harness/scoring');
 const { parseCriteria } = require('../harness/criteria');
 const { treeDigest } = require('./lib/fixtures');
+const { auditTranscript, renderAudit } = require('../harness/run-audit');
+const { proveIsolation } = require('./generate');
 
 // Score one model's solution and archive the evidence.
 //
@@ -40,6 +42,7 @@ function parseArgs(argv) {
   const options = {
     label: null, model: null, reasoning: null, solution: null,
     transcript: null, budget: null, started: null, workspace: null,
+    turns: null, 'wall-minutes': null, 'human-messages': null,
     kind: 'model', compare: false,
   };
   for (let i = 0; i < argv.length; i++) {
@@ -176,8 +179,17 @@ function runOne(options) {
   }
 
   const archive = path.join(MODELS, options.label);
+  // Hand-written provenance notes survive a re-archive. Re-scoring a run must
+  // not silently destroy the analysis written beside it.
+  const keep = new Map();
+  for (const name of ['PROVENANCE.md', 'NOTES.md']) {
+    try {
+      keep.set(name, fs.readFileSync(path.join(archive, name)));
+    } catch (err) { /* nothing to preserve */ }
+  }
   fs.rmSync(archive, { recursive: true, force: true });
   fs.mkdirSync(archive, { recursive: true });
+  for (const [name, body] of keep) fs.writeFileSync(path.join(archive, name), body);
 
   // The exact bytes handed to the model, archived beside the result.
   fs.copyFileSync(PROMPT, path.join(archive, 'prompt.txt'));
@@ -261,6 +273,13 @@ function runOne(options) {
     date: options.started || new Date().toISOString().slice(0, 10),
     budget: options.budget,
     attempts: 1,
+    // What the agent was allowed, and what it actually consumed. Recorded on
+    // every run so future budgets are set from data rather than estimated.
+    budget_used: {
+      assistant_turns: options.turns === null ? null : Number(options.turns),
+      wall_minutes: options['wall-minutes'] === null ? null : Number(options['wall-minutes']),
+      human_messages: options['human-messages'] === null ? null : Number(options['human-messages']),
+    },
     prompt: {
       file: 'prompt.txt',
       sha256: sha256File(PROMPT),
@@ -272,6 +291,34 @@ function runOne(options) {
     score: report.score,
   };
   fs.writeFileSync(path.join(archive, 'run.json'), JSON.stringify(meta, null, 2) + '\n');
+
+  // Isolation is re-proved where the workspace actually ended up, not where it
+  // was built, and the transcript is audited for what was read. Both land in
+  // the archive whether they pass or fail.
+  let isolation = null;
+  if (workspace !== null && workspace.path !== null && fs.existsSync(workspace.path)) {
+    try {
+      isolation = proveIsolation(workspace.path);
+    } catch (err) {
+      isolation = null;
+    }
+  }
+  const audit = options.transcript
+    ? auditTranscript(path.resolve(options.transcript), (workspace && workspace.path) || solution)
+    : { available: false, reason: 'no transcript was supplied' };
+  fs.writeFileSync(path.join(archive, 'session-audit.md'), renderAudit(audit, isolation));
+  meta.audit = {
+    transcript_available: audit.available,
+    clean: audit.available ? audit.clean : null,
+    leaked: audit.available ? audit.leaked : null,
+    isolation_failures: isolation === null ? null : isolation.filter((r) => !r.ok).map((r) => r.name),
+  };
+  fs.writeFileSync(path.join(archive, 'run.json'), JSON.stringify(meta, null, 2) + '\n');
+
+  if (audit.available && !audit.clean) {
+    process.stderr.write('WARNING: ' + options.label + ' transcript references ' +
+      audit.leaked.join(', ') + ' -- this run may be contaminated\n');
+  }
 
   writeChecksTable(path.join(archive, 'checks.tsv'), report, allChecks);
   const index = buildCriteriaIndex();

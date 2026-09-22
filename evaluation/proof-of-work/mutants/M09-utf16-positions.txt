@@ -5,9 +5,21 @@
 # fixture that distinguishes it:      hidden/session-multibyte: it deletes two astral characters with len 2, which is four UTF-16 units. Every other session fixture is ASCII and cannot tell the two apart.
 #
 # patch:
-#   src/session.js
-#   -       const text = Array.from(ev.text);
-#   +       const text = ev.text.split('');
+#   src/textbuffer.js
+#   -     if (code >= 0xd800 && code <= 0xdbff && i + 1 < text.length) {
+#           const next = text.charCodeAt(i + 1);
+#           if (next >= 0xdc00 && next <= 0xdfff) i++;
+#         }
+#         count++;
+#       }
+#       return count;
+#   +     count++;
+#       }
+#       return count;
+#   src/textbuffer.js
+#   -   if (offset <= 0) return ['', text];
+#   +   if (offset <= 0) return ['', text];
+#       return [text.slice(0, offset), text.slice(offset)];
 #
 # score before: 100.00
 # score after:  97.99

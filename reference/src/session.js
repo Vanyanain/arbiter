@@ -2,6 +2,8 @@
 
 const fs = require('fs');
 const path = require('path');
+
+const { TextBuffer, codepointLength } = require('./textbuffer');
 const crypto = require('crypto');
 
 // Session reconstruction (§5) and integrity signals (§6).
@@ -144,7 +146,7 @@ function replaySession(bundle, manifest) {
   const logPath = path.join(bundle, 'session.jsonl');
   const { structural, chain, gapAt } = parseLog(logPath);
 
-  const buffer = []; // one entry per Unicode codepoint
+  const buffer = new TextBuffer(); // indexed by Unicode codepoint, O(log n) per edit
   const applied = [];
   const deletedFragments = [];
   let inserted = 0;
@@ -158,31 +160,31 @@ function replaySession(bundle, manifest) {
 
   for (const ev of chain) {
     if (ev.type === 'insert' || ev.type === 'paste') {
-      const text = Array.from(ev.text);
+      const length = codepointLength(ev.text);
       if (ev.pos > buffer.length) {
         pastEndSeq = ev.seq;
         break;
       }
-      buffer.splice(ev.pos, 0, ...text);
+      buffer.insert(ev.pos, ev.text);
       if (ev.type === 'insert') {
-        inserted += text.length;
+        inserted += length;
       } else if (ev.origin === 'external') {
-        pastedExternal += text.length;
+        pastedExternal += length;
       } else {
-        pastedInternal += text.length;
+        pastedInternal += length;
       }
     } else if (ev.type === 'delete') {
       if (ev.pos + ev.len > buffer.length) {
         pastEndSeq = ev.seq;
         break;
       }
-      const removed = buffer.splice(ev.pos, ev.len).join('');
+      const removed = buffer.remove(ev.pos, ev.len);
       deleted += ev.len;
       deletedFragments.push({ seq: ev.seq, text: removed });
     } else if (ev.type === 'run') {
       runCount += 1;
     } else if (ev.type === 'snapshot') {
-      const digest = crypto.createHash('sha256').update(Buffer.from(buffer.join(''), 'utf8')).digest('hex');
+      const digest = crypto.createHash('sha256').update(Buffer.from(buffer.toString(), 'utf8')).digest('hex');
       if (digest !== ev.sha256) {
         snapshotMismatchSeq = ev.seq;
         break;
@@ -191,7 +193,7 @@ function replaySession(bundle, manifest) {
     applied.push(ev);
   }
 
-  const finalText = buffer.join('');
+  const finalText = buffer.toString();
   const finalBytes = Buffer.from(finalText, 'utf8');
   const finalSha = crypto.createHash('sha256').update(finalBytes).digest('hex');
 

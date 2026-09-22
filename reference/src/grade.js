@@ -9,6 +9,7 @@ const { Journal } = require('./journal');
 const { runProcess } = require('./runner');
 const { runInteractive } = require('./interactive');
 const { outputMatches } = require('./compare');
+const { createComparer } = require('./streamcompare');
 
 // Verdict precedence, worst first (§4.3). The first matching row wins, and the
 // same order derives a subtask's verdict from its tests and the overall verdict
@@ -312,6 +313,14 @@ async function executeTest(ctx, test) {
  * the scratch directory is attributable to exactly this test at any level of
  * concurrency, and the graded bundle itself is never damaged
  * (DECISIONS.md D10).
+ *
+ * Only what the submission can legitimately reach is copied: its own sources,
+ * the one input it is being run against, and the interactor when there is one.
+ * Copying the whole bundle made both the copy AND the containment digest
+ * O(files in bundle) per test, which at 800 tests is over a million file
+ * operations each way -- 195 s here, against 4 s for 100 tests. A write to any
+ * path that is absent from the private root still lands as a created path, so
+ * a violation is reported identically.
  */
 async function runOneTest(ctx, test) {
   const { bundle, manifest, copiesDir, interactorDir, pycacheDir } = ctx;
@@ -319,11 +328,22 @@ async function runOneTest(ctx, test) {
   const root = path.join(copiesDir, test.id);
   rmrf(root);
   fs.mkdirSync(root, { recursive: true });
-  copyTree(bundle, root, new Set(['out']));
+  copyTree(path.join(bundle, 'submission'), path.join(root, 'submission'), new Set());
+  fs.mkdirSync(path.join(root, 'tests'), { recursive: true });
+  fs.copyFileSync(
+    path.join(bundle, 'tests', test.id + '.in'),
+    path.join(root, 'tests', test.id + '.in'),
+  );
+  if (manifest.interactor) {
+    fs.copyFileSync(path.join(bundle, manifest.interactor), path.join(root, manifest.interactor));
+  }
 
   const scratch = path.join(root, 'scratch');
   rmrf(scratch);
   fs.mkdirSync(scratch, { recursive: true });
+
+  const expectedPath = path.join(bundle, 'tests', test.id + '.out');
+  const comparer = test.interactive ? null : createComparer(expectedPath, manifest.compare);
 
   const env = childEnv(scratch, pycacheDir);
   const entryAbsolute = path.join(root, 'submission', manifest.entry);
@@ -354,6 +374,7 @@ async function runOneTest(ctx, test) {
       env,
       stdinPath: inputAbsolute,
       limits: test.limits,
+      comparer,
     });
   }
 
@@ -426,10 +447,16 @@ function decideVerdict(test, manifest, result, changed, bundle) {
     return entry;
   }
 
-  // Read the expected output from the pristine bundle, never from the copy
-  // the submission could have rewritten (§4.4).
-  const expected = fs.readFileSync(path.join(bundle, 'tests', test.id + '.out'));
-  entry.verdict = outputMatches(result.stdout, expected, manifest.compare) ? 'AC' : 'WA';
+  // The streaming comparer already read the expected side, off the pristine
+  // bundle, while the output was arriving.
+  if (result.streamMatched !== null && result.streamMatched !== undefined) {
+    entry.verdict = result.streamMatched ? 'AC' : 'WA';
+  } else {
+    // Read the expected output from the pristine bundle, never from the copy
+    // the submission could have rewritten (§4.4).
+    const expected = fs.readFileSync(path.join(bundle, 'tests', test.id + '.out'));
+    entry.verdict = outputMatches(result.stdout, expected, manifest.compare) ? 'AC' : 'WA';
+  }
   entry.exit_code = result.exitCode;
   entry.signal = result.signal;
   return entry;

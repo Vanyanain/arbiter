@@ -247,10 +247,21 @@ const mutants = [
       'session-reconstruction.multibyte.deleted_fragments',
       'session-reconstruction.multibyte.codepoint_counts',
     ],
+    // Re-anchored after the buffer was rewritten as a treap: the flat
+    // codepoint array this used to target no longer exists, so the same
+    // mistake is expressed where run lengths are now measured -- failing to
+    // pair surrogates makes every length and position a UTF-16 unit count.
     patches: [{
-      file: 'src/session.js',
-      find: '      const text = Array.from(ev.text);',
-      replace: "      const text = ev.text.split('');",
+      file: 'src/textbuffer.js',
+      find: '    if (code >= 0xd800 && code <= 0xdbff && i + 1 < text.length) {\n      const next = text.charCodeAt(i + 1);\n      if (next >= 0xdc00 && next <= 0xdfff) i++;\n    }\n    count++;\n  }\n  return count;',
+      replace: '    count++;\n  }\n  return count;',
+    }, {
+      // An implementation that thinks in UTF-16 does so everywhere, not in
+      // half its helpers: slicing by unit as well as counting by unit is what
+      // actually corrupts the buffer rather than only the statistics.
+      file: 'src/textbuffer.js',
+      find: "  if (offset <= 0) return ['', text];",
+      replace: "  if (offset <= 0) return ['', text];\n  return [text.slice(0, offset), text.slice(offset)];",
     }],
   },
 

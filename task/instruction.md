@@ -407,7 +407,43 @@ Tests in `SKIPPED` subtasks never run, whatever the concurrency.
 
 ---
 
-## 11. What you are given
+## 11. Scale
+
+Every requirement above holds at the sizes below. These are not a stress test
+bolted onto the end: a bundle of this size is an ordinary input, and an engine
+that is correct only on small ones is not correct.
+
+| Input | Size it must handle |
+|---|---|
+| events in `session.jsonl` | 1,000,000 |
+| tests in one bundle | 1,000 |
+| bytes a submission writes to stdout | up to `output_kb`, which may be `262144` |
+| bytes in `tests/<id>.out` | the same |
+
+Three properties are measured. Each is measured by comparing one run against
+another on the same machine, never against a fixed number of seconds, so that
+the result does not depend on the hardware it is taken on.
+
+**Replay cost grows close to linearly with events.** Given a log of `4N` events
+and a log of `N` events built the same way, the time to answer `replay` must
+grow by a factor of less than 8.
+
+**Grading cost does not depend on bundle size.** Given two bundles with the
+same number of tests, one carrying test data many times larger than the other,
+the time to answer `grade` must differ by a factor of less than 1.5.
+
+**Memory does not grow with the size of the input.** Given an input of `8N` and
+an input of `N`, peak resident memory must grow by a factor of less than 2.
+This is measured over `audit` for a long log, and over `grade` for a large
+stdout. It applies in **every** comparison mode: a mode that holds the output
+in memory fails this whether or not the others stream.
+
+Each ratio is the median of three measurements, and `N` is chosen so that both
+runs take over a second, so that noise cannot decide the outcome. A single
+absolute wall-clock limit applies only as a runaway guard, and is set far above
+any plausible implementation.
+
+## 12. What you are given
 
 `task/public/` contains:
 
@@ -417,9 +453,9 @@ Tests in `SKIPPED` subtasks never run, whatever the concurrency.
 
 The smoke test is a sanity check, not the grader. Passing it says nothing about your score.
 
-## 12. What is scored
+## 13. What is scored
 
-Ten areas: resource-limit verdicts, the grading DAG and scoring arithmetic, session reconstruction, the audit chain, crash-safe resume, integrity signals, output comparison, interactive problems, byte-determinism, and determinism under concurrency.
+Eleven areas: resource-limit verdicts, the grading DAG and scoring arithmetic, session reconstruction, the audit chain, crash-safe resume, integrity signals, output comparison, interactive problems, byte-determinism, determinism under concurrency, and behaviour at scale.
 
 Every check is black-box. Nothing imports your code, and nothing inspects your internals — only the bytes you write, the verdicts you emit, the exit statuses you produce, and what remains on disk afterwards.
 

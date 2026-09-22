@@ -1,7 +1,7 @@
 # Failure analysis: opus-5-medium
 
 - model: `claude-opus-5`, reasoning `medium`
-- run on 2026-09-22, budget: NOT SUPPLIED - the placeholder '<minutes>, <turns>' was never filled in; this run is not fully reproducible until it is
+- run on 2026-09-22, budget: allowed 200 assistant turns / 3 h wall (runaway cap); used 103 turns, 22.6 min, 1 human message
 - score: **100.00%**
 - checks: 271 passed, 0 failed, 271 total
 

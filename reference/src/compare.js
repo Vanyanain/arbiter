@@ -97,4 +97,4 @@ function outputMatches(actual, expected, compare) {
   }
 }
 
-module.exports = { outputMatches, normaliseTrim, tokenise, parseFinite };
+module.exports = { outputMatches, normaliseTrim, tokenise, parseFinite, floatTokensMatch };

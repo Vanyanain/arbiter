@@ -373,9 +373,13 @@ function main() {
   return 0;
 }
 
-try {
-  process.exitCode = main();
-} catch (err) {
-  process.stderr.write('generate: ' + (err && err.stack ? err.stack : String(err)) + '\n');
-  process.exitCode = 2;
+if (require.main === module) {
+  try {
+    process.exitCode = main();
+  } catch (err) {
+    process.stderr.write('generate: ' + (err && err.stack ? err.stack : String(err)) + '\n');
+    process.exitCode = 2;
+  }
 }
+
+module.exports = { proveIsolation };

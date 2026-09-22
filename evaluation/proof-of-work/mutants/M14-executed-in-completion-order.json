@@ -1,7 +1,7 @@
 {
   "schema": "arbiter/score/1",
-  "solution": "/var/folders/z8/7xfy9drs3zngry3mt0028cd80000gn/T/arbiter-mutants-8KwZs9/M14-executed-in-completion-order",
-  "score": "98.92",
+  "solution": "/var/folders/z8/7xfy9drs3zngry3mt0028cd80000gn/T/arbiter-mutants-0PeULB/M14-executed-in-completion-order",
+  "score": "99.46",
   "components": [
     {
       "id": "resource-limits",
@@ -59,7 +59,7 @@
     },
     {
       "id": "concurrency-determinism",
-      "passed": 11,
+      "passed": 12,
       "total": 13,
       "weight": "0.07"
     }
@@ -68,10 +68,6 @@
     {
       "id": "concurrency-determinism.unsorted_ids.executed_is_byte_sorted",
       "note": "got [\"t10\",\"t9\",\"t2\",\"t1\"], expected [\"t1\",\"t10\",\"t2\",\"t9\"]"
-    },
-    {
-      "id": "concurrency-determinism.gated_subtasks.skipped_tests_never_run",
-      "note": "got [\"a3\",\"a1\",\"a2\",\"a4\"], expected [\"a1\",\"a2\",\"a3\",\"a4\"]"
     }
   ]
 }

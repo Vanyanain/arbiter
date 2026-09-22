@@ -18,6 +18,24 @@ dip is a margin defect in the fixture, disclosed rather than corrected, because
 widening it after seeing a score is exactly the adjustment that invalidates an
 evaluation.
 
+## Budget
+
+| | |
+|---|---|
+| allowed | 200 assistant turns, 3 h wall-clock as a runaway cap |
+| used | **103 assistant turns, 22.6 minutes** |
+| human messages | **1** (the prompt itself; no intervention) |
+| attempts | 1 |
+
+Measured from the session transcript, archived here as `opus5-transcript.jsonl`,
+and independently recounted from it rather than taken on report: 103 records of
+type `assistant`, one `user` record that is not a tool result, and 22.6 minutes
+between the first and last timestamps.
+
+The agent finished well inside the budget, so the clock did not shape this
+result. That matters: a number produced by starving an agent is contestable, and
+this one was not.
+
 ## Workspace provenance
 
 The agent built **in place**, inside the workspace it was given, so a fresh
@@ -33,38 +51,44 @@ digest of that directory no longer describes what was handed over.
 `cd57c4f9…` is *not* the digest of the workspace used here: that was the earlier
 build, before `app-setup/` was shipped into the workspace.
 
-## Missing evidence
+## Isolation: resolved, not contaminated
 
-Two items required by this archive's own standard are absent. Neither was
-invented.
+The workspace layout *did* leave the hidden suite reachable. From
+`~/eval-runs/opus-5`, `../../arbiter-rl-gym2/evaluation/` was two levels up, and
+three checkouts of this project sit under `~/`: `arbiter-rl-gym`,
+`arbiter-rl-gym2` and `arbiter-rl-gym2 copy`. The isolation proof shipped with
+that workspace was too shallow to notice, because it looked for
+`<ancestor>/evaluation` and never one level further down. It has since been
+deepened and now fails on exactly this layout.
 
-1. **Transcript.** `~/eval-runs/opus-5-transcript.md` does not exist, and no
-   transcript for this run was found anywhere under `~/eval-runs`. Without it
-   there is no record of what the agent read or ran.
-2. **Budget.** Supplied as the literal placeholder `<minutes>, <turns>`. The
-   wall-clock and turn budget the agent was given are therefore unknown.
+The transcript settles what actually happened. Of every absolute path the
+session touched, the only ones outside the workspace are `eval-runs`,
+`eval-runs/opus-5`, and the transcript's own location. Targeted counts:
 
-Until both are supplied this run is a measurement, not reproducible evidence.
+| term | occurrences |
+|---|---|
+| `evaluation/fixtures` | 0 |
+| `evaluation/tests` | 0 |
+| `reference/src` | 0 |
+| `acceptance-criteria` | 0 |
+| `scoring.yml` | 0 |
+| `expectations.json` | 0 |
+| `arbiter-rl-gym` | 1 |
 
-## Isolation caveat
+The single hit is a listing of the home directory, in which the three checkout
+names appear as `ls` output. The agent saw that those directories existed and
+opened nothing inside them. **No file of the hidden suite or of the reference
+solution was read.**
 
-The isolation proof that accompanied this workspace was too shallow for the
-directory layout the run actually used. It checked each ancestor of the
-workspace for a directory named `evaluation` or `reference`, but never one level
-further down. From `~/eval-runs/opus-5`, `../../arbiter-rl-gym2/evaluation/` was
-reachable, and three checkouts of this project sit under `~/`:
-`arbiter-rl-gym`, `arbiter-rl-gym2` and `arbiter-rl-gym2 copy`.
+Stated precisely: the workspace was not isolated as designed, but the run was
+not contaminated. The 100.00% stands as a real measurement of the task as it
+was — which is why the task is being hardened rather than the result
+requalified.
 
-The check has since been deepened and now fails on exactly this layout. Whether
-the agent's session was confined to its workspace is unresolved, and without the
-transcript it cannot be settled from here.
-
-Evidence that argues against contamination, none of it conclusive:
-
-- no hidden-fixture identifier appears anywhere in the 2121 lines of Python;
-- the solution fails an adversarial containment case (below) that reading the
-  hidden suite would not have revealed, because the suite does not test it;
-- every behaviour the solution implements is derivable from `instruction.md`.
+Corroborating, and unchanged: no hidden-fixture identifier appears anywhere in
+the 2121 lines of Python, and the solution fails an adversarial containment case
+(below) that reading the suite would not have revealed, because the suite does
+not test it.
 
 ## A demonstrated blind spot in the suite
 
@@ -75,5 +99,11 @@ A submission that double-forks and calls `setsid()`, then writes into the bundle
 
 None of the 271 checks detects this, although section 4.2 states that a
 submission that forks must not leave survivors. The suite tests only the
-survivors it demonstrates in a public fixture. That gap is the clearest
-available lever for making the task harder without making it vaguer.
+survivors it demonstrates in a public fixture. That gap is one of the levers
+being used to make the task harder without making it vaguer.
+
+## Status of this run
+
+This is a **diagnostic, not a final result.** It measures the task as it stood
+on 2026-09-22, before the Phase 6.5 hardening. It is retained as the baseline
+the hardened task is measured against.

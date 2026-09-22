@@ -5,8 +5,13 @@
   "model": "claude-opus-5",
   "reasoning": "medium",
   "date": "2026-09-22",
-  "budget": "NOT SUPPLIED - the placeholder '<minutes>, <turns>' was never filled in; this run is not fully reproducible until it is",
+  "budget": "allowed 200 assistant turns / 3 h wall (runaway cap); used 103 turns, 22.6 min, 1 human message",
   "attempts": 1,
+  "budget_used": {
+    "assistant_turns": 103,
+    "wall_minutes": 22.6,
+    "human_messages": 1
+  },
   "prompt": {
     "file": "prompt.txt",
     "sha256": "e1623c44484fe55354f3b22df6e99da3e943941e71b35496d3be91470d964f41",
@@ -25,6 +30,15 @@
     "digest": "62f5deacd5856715e1aeeddc20a1f0d0ce54a3d33ca191bca83d6538054dbb3d",
     "path": "solution/"
   },
-  "transcript": null,
-  "score": "100.00"
+  "transcript": "opus5-transcript.jsonl",
+  "score": "100.00",
+  "audit": {
+    "transcript_available": true,
+    "clean": true,
+    "leaked": [],
+    "isolation_failures": [
+      "the workspace top level is exactly app-setup and task/",
+      "no ancestor of the workspace reaches a checkout of this project"
+    ]
+  }
 }

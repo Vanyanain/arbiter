@@ -35,6 +35,7 @@ function killGroup(pgid) {
  */
 function runProcess(options) {
   const { cmd, args, cwd, env, stdinPath, limits } = options;
+  const comparer = options.comparer || null;
   const outputCapBytes = limits.output_kb * 1024;
 
   return new Promise((resolve) => {
@@ -91,7 +92,16 @@ function runProcess(options) {
         // §4.3: captured stdout is truncated to exactly output_kb * 1024 bytes.
         stdout = stdout.subarray(0, outputCapBytes);
       }
+      // With a streaming comparer the bytes were never retained; the match is
+      // whatever the comparer concluded. Output that overflowed is not
+      // compared at all (§4.3), so the comparer is simply abandoned.
+      let streamMatched = null;
+      if (comparer !== null) {
+        if (killedFor === 'stdout') comparer.abandon();
+        else streamMatched = comparer.finish();
+      }
       resolve({
+        streamMatched,
         killedFor,
         exitCode: killedFor !== null ? null : exitCode,
         signal: killedFor !== null ? 'SIGKILL' : exitSignal,
@@ -137,9 +147,13 @@ function runProcess(options) {
     // --- stdout -----------------------------------------------------------
     child.stdout.on('data', (chunk) => {
       stdoutBytes += chunk.length;
-      // Keep one byte past the cap so "exceeds" can be distinguished from
-      // "exactly at the limit", then stop growing the buffer.
-      if (kept <= outputCapBytes) {
+      if (comparer !== null) {
+        // Streamed straight through the comparator: nothing is retained, so a
+        // large output_kb costs a window rather than a copy of the output.
+        if (stdoutBytes <= outputCapBytes) comparer.feed(chunk);
+      } else if (kept <= outputCapBytes) {
+        // Keep one byte past the cap so "exceeds" can be distinguished from
+        // "exactly at the limit", then stop growing the buffer.
         chunks.push(chunk);
         kept += chunk.length;
       }
