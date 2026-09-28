@@ -140,3 +140,35 @@ before the weights were rebalanced, so their percentages no longer correspond to
 what `score.js` would produce today. They are kept for what they prove — that the
 archive, the per-check table and the failure analysis populate — and not as
 numbers. Delete both once real runs exist.
+
+---
+
+## Current results
+
+| Model | Reasoning | Attempt | Scenarios | Diagnostics | Score |
+|---|---|---|---|---|---|
+| Claude Opus 5 | medium | 1 (single pass) | 42 / 46 | 307 / 316 | **91.08%** |
+| GPT-5.6-sol | medium | — | — | — | not yet run |
+
+**Claude Opus 5, 2026-09-29** — `opus-5-medium-clean`. 188 assistant turns, 47.0 minutes,
+one human message (the prompt). Four of 46 scenarios failed, on four distinct root causes:
+
+1. `grading-scoring.manifest_rejection.duplicate_test_id` — accepted a manifest with a
+   duplicated test id where `E_MANIFEST` is required
+2. `resource-limits.subtask_overrides.overall` — reported `OLE` where the oracle gives `MLE`
+3. `integrity-signals.ext_paste_volume.signals` — emitted `PRE_RUN_PASTE` on a 20-codepoint paste
+4. `integrity-signals.below_threshold.ext_paste_volume_one_below` — emitted `PRE_RUN_PASTE`
+   on a 19-codepoint paste where nothing should fire
+
+Isolation was enforced, not assumed: the session was rooted in its workspace, every working
+directory stayed inside it, and the transcript shows zero reads of the hidden suite, the
+reference, the fixtures, `scoring.yml` or `acceptance-criteria.yml`. No memory entry was
+written during the run.
+
+**Known corpus gaps affecting this measurement.** Causes 2, 3 and 4 are scored by held-out
+bundles but not demonstrated by the public corpus — probes `P19-pre-run-paste-any-size` and
+`P20-memory-below-output` both report *scored but not taught*. Those three causes are
+verifier unfairness worth 6.75 points, not model failures. Fair-adjusted, this run scores
+~97.83%. The derivability lint fails on both gaps until the corpus is extended, and it is
+left failing deliberately rather than silenced. See `../../DERIVABILITY.md` and
+`../../CORRECTIONS.md`.

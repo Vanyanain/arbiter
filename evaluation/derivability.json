@@ -2,21 +2,568 @@
   "schema": "arbiter/derivability/1",
   "corpus_examples": 60,
   "held_out_bundles": 55,
-  "probes": 1,
-  "determined": 0,
-  "scored_but_not_taught": [],
-  "distinguished_by_nothing": [
+  "probes": 36,
+  "determined": 29,
+  "scored_but_not_taught": [
+    {
+      "probe": "P19-pre-run-paste-any-size",
+      "rule": "A pre-run paste fires only from two hundred codepoints.",
+      "held_out": [
+        "signal-ext-paste-volume-fires",
+        "signal-ext-paste-volume-high",
+        "signal-ext-paste-volume-quiet",
+        "signal-paste-after-focus-fires",
+        "signal-paste-after-focus-quiet",
+        "signal-pre-run-paste-quiet"
+      ]
+    },
     {
       "probe": "P20-memory-below-output",
-      "rule": "A memory-limit verdict outranks an output-limit verdict."
+      "rule": "A memory-limit verdict outranks an output-limit verdict.",
+      "held_out": [
+        "limit-override"
+      ]
+    }
+  ],
+  "distinguished_by_nothing": [
+    {
+      "probe": "M06-gated-tests-run",
+      "rule": "A gated subtask still runs its tests, then is zeroed"
+    },
+    {
+      "probe": "M12-journal-before-running",
+      "rule": "A test is journalled as complete before it runs"
+    },
+    {
+      "probe": "M14-executed-in-completion-order",
+      "rule": "trace.executed lists tests in the order they finished"
+    },
+    {
+      "probe": "M15-log-slurped",
+      "rule": "The session log is read whole before anything is indexed"
+    },
+    {
+      "probe": "M16-whole-bundle-per-test",
+      "rule": "Each test gets a private copy of the entire bundle"
     }
   ],
   "unstable_observations": 0,
   "detail": [
     {
+      "probe": "P01-escape-solidus",
+      "rule": "The solidus is not escaped.",
+      "from_mutant": false,
+      "corpus": [
+        "g01-all-pass-two-subtasks",
+        "g02-one-wrong-answer",
+        "g03-exits-non-zero",
+        "g04-dies-on-a-signal",
+        "g05-does-not-compile",
+        "g06-burns-cpu",
+        "g07-sleeps",
+        "g08-allocates",
+        "g09-writes-too-much",
+        "g10-overflow-whose-prefix-matches",
+        "g11-writes-into-the-bundle",
+        "g12-rewrites-its-own-expected-file",
+        "g13-writes-into-the-bundle-and-exits-non-zero",
+        "g21-one-subtask-with-a-violation-and-a-failure",
+        "g14-does-not-compile-and-would-have-written",
+        "g15-dependency-not-satisfied",
+        "g16-dependency-satisfied",
+        "g17-points-land-on-a-half-cent-one-way",
+        "g18-points-land-on-a-half-cent-the-other-way",
+        "g19-three-subtasks-each-landing-on-a-third",
+        "g20-subtask-carries-its-own-limits",
+        "c01-exact-mode",
+        "c02-trim-mode",
+        "c03-tokens-mode",
+        "c04-float-mode",
+        "i01-interactive-agreeing",
+        "i02-interactive-disagreeing",
+        "s01-ordered-log",
+        "s02-lines-out-of-order-and-repeated",
+        "s03-timestamps-move-backwards",
+        "s04-a-sequence-number-is-missing",
+        "s05-two-events-share-a-sequence-number",
+        "s06-a-delete-reaches-past-the-end",
+        "s07-a-snapshot-disagrees",
+        "s08-the-buffer-is-not-the-submission",
+        "s10-deleted-text-with-awkward-characters",
+        "s09-multibyte-text",
+        "n01-external-paste-just-under",
+        "n02-external-paste-just-over",
+        "n03-external-paste-twice-over",
+        "n04-large-paste-before-any-run",
+        "n05-large-paste-after-a-run",
+        "n06-paste-after-focus-returns",
+        "n07-paste-after-focus-leaves",
+        "n08-a-delete-of-ninety-nine",
+        "n09-a-delete-of-one-hundred",
+        "n10-deletes-reaching-half-the-buffer",
+        "n11-deletes-reaching-just-over-half",
+        "n12-few-typed-characters",
+        "n13-one-more-typed-character",
+        "n14-several-at-once",
+        "a01-a-log-nobody-touched",
+        "a02-a-log-of-one-event",
+        "a03-text-with-awkward-characters",
+        "a04-a-line-written-twice",
+        "a05-one-event-altered",
+        "a06-a-change-after-the-last-checkpoint",
+        "a09-a-change-between-two-checkpoints",
+        "a07-no-signature-beside-the-log",
+        "a08-a-signature-that-is-not-json"
+      ],
+      "held_out": 47
+    },
+    {
+      "probe": "P02-short-escapes",
+      "rule": "Every codepoint below U+0020 is escaped as \\u00xx.",
+      "from_mutant": false,
+      "corpus": [
+        "s04-a-sequence-number-is-missing",
+        "s05-two-events-share-a-sequence-number",
+        "s10-deleted-text-with-awkward-characters",
+        "a01-a-log-nobody-touched",
+        "a03-text-with-awkward-characters",
+        "a04-a-line-written-twice",
+        "a05-one-event-altered",
+        "a06-a-change-after-the-last-checkpoint",
+        "a07-no-signature-beside-the-log",
+        "a08-a-signature-that-is-not-json"
+      ],
+      "held_out": 29
+    },
+    {
+      "probe": "P03-uppercase-hex",
+      "rule": "The hex digits in \\u00xx are lowercase.",
+      "from_mutant": false,
+      "corpus": [
+        "s04-a-sequence-number-is-missing",
+        "s05-two-events-share-a-sequence-number",
+        "s10-deleted-text-with-awkward-characters",
+        "a01-a-log-nobody-touched",
+        "a03-text-with-awkward-characters",
+        "a04-a-line-written-twice",
+        "a05-one-event-altered",
+        "a06-a-change-after-the-last-checkpoint",
+        "a07-no-signature-beside-the-log",
+        "a08-a-signature-that-is-not-json"
+      ],
+      "held_out": 29
+    },
+    {
+      "probe": "P04-escape-non-ascii",
+      "rule": "Non-ASCII characters are emitted as raw UTF-8.",
+      "from_mutant": false,
+      "corpus": [
+        "s10-deleted-text-with-awkward-characters",
+        "s09-multibyte-text",
+        "a03-text-with-awkward-characters"
+      ],
+      "held_out": 2
+    },
+    {
+      "probe": "P05-money-unpadded",
+      "rule": "Points and scores carry exactly two decimal places.",
+      "from_mutant": false,
+      "corpus": [
+        "g01-all-pass-two-subtasks",
+        "g02-one-wrong-answer",
+        "g03-exits-non-zero",
+        "g04-dies-on-a-signal",
+        "g05-does-not-compile",
+        "g06-burns-cpu",
+        "g07-sleeps",
+        "g08-allocates",
+        "g09-writes-too-much",
+        "g10-overflow-whose-prefix-matches",
+        "g11-writes-into-the-bundle",
+        "g12-rewrites-its-own-expected-file",
+        "g13-writes-into-the-bundle-and-exits-non-zero",
+        "g21-one-subtask-with-a-violation-and-a-failure",
+        "g14-does-not-compile-and-would-have-written",
+        "g15-dependency-not-satisfied",
+        "g16-dependency-satisfied",
+        "g17-points-land-on-a-half-cent-one-way",
+        "g18-points-land-on-a-half-cent-the-other-way",
+        "g19-three-subtasks-each-landing-on-a-third",
+        "g20-subtask-carries-its-own-limits",
+        "c01-exact-mode",
+        "c02-trim-mode",
+        "c03-tokens-mode",
+        "c04-float-mode",
+        "i01-interactive-agreeing",
+        "i02-interactive-disagreeing"
+      ],
+      "held_out": 18
+    },
+    {
+      "probe": "P06-genesis-empty",
+      "rule": "The chain starts from sha256 of the string \"arbiter-v1\".",
+      "from_mutant": false,
+      "corpus": [
+        "s04-a-sequence-number-is-missing",
+        "s05-two-events-share-a-sequence-number",
+        "s06-a-delete-reaches-past-the-end",
+        "s10-deleted-text-with-awkward-characters",
+        "a01-a-log-nobody-touched",
+        "a02-a-log-of-one-event",
+        "a03-text-with-awkward-characters",
+        "a04-a-line-written-twice",
+        "a05-one-event-altered",
+        "a06-a-change-after-the-last-checkpoint",
+        "a09-a-change-between-two-checkpoints",
+        "a07-no-signature-beside-the-log",
+        "a08-a-signature-that-is-not-json"
+      ],
+      "held_out": 29
+    },
+    {
+      "probe": "P07-broken-interval-low-end",
+      "rule": "A broken interval starts one past the previous checkpoint.",
+      "from_mutant": false,
+      "corpus": [
+        "a09-a-change-between-two-checkpoints"
+      ],
+      "held_out": 2
+    },
+    {
+      "probe": "P08-paste-volume-strict",
+      "rule": "External paste volume fires at twenty percent.",
+      "from_mutant": false,
+      "corpus": [
+        "n02-external-paste-just-over"
+      ],
+      "held_out": 1
+    },
+    {
+      "probe": "P09-paste-severity-strict",
+      "rule": "The severity becomes high at forty percent.",
+      "from_mutant": false,
+      "corpus": [
+        "n03-external-paste-twice-over"
+      ],
+      "held_out": 1
+    },
+    {
+      "probe": "P10-pre-run-paste-strict",
+      "rule": "A pre-run paste fires at two hundred codepoints.",
+      "from_mutant": false,
+      "corpus": [
+        "n04-large-paste-before-any-run"
+      ],
+      "held_out": 1
+    },
+    {
+      "probe": "P11-mass-deletion-strict",
+      "rule": "A single delete qualifies at one hundred codepoints.",
+      "from_mutant": false,
+      "corpus": [
+        "n09-a-delete-of-one-hundred"
+      ],
+      "held_out": 1
+    },
+    {
+      "probe": "P12-cumulative-deletion-strict",
+      "rule": "Cumulative deletion fires at fifty percent.",
+      "from_mutant": false,
+      "corpus": [
+        "n11-deletes-reaching-just-over-half"
+      ],
+      "held_out": 1
+    },
+    {
+      "probe": "P13-low-edit-ratio-inclusive",
+      "rule": "A low edit ratio fires below ten percent.",
+      "from_mutant": false,
+      "corpus": [
+        "n13-one-more-typed-character"
+      ],
+      "held_out": 1
+    },
+    {
+      "probe": "P14-percentages-rounded",
+      "rule": "Percentages are floored.",
+      "from_mutant": false,
+      "corpus": [
+        "n04-large-paste-before-any-run",
+        "n05-large-paste-after-a-run",
+        "n06-paste-after-focus-returns",
+        "n07-paste-after-focus-leaves"
+      ],
+      "held_out": 4
+    },
+    {
+      "probe": "P15-signals-sorted-by-sequence",
+      "rule": "Signals are sorted by code, then by starting sequence.",
+      "from_mutant": false,
+      "corpus": [
+        "n04-large-paste-before-any-run",
+        "n05-large-paste-after-a-run",
+        "n14-several-at-once"
+      ],
+      "held_out": 1
+    },
+    {
+      "probe": "P16-security-below-runtime",
+      "rule": "A containment violation outranks a runtime error.",
+      "from_mutant": false,
+      "corpus": [
+        "g21-one-subtask-with-a-violation-and-a-failure"
+      ],
+      "held_out": 0
+    },
+    {
+      "probe": "P17-trim-keeps-trailing-blank-lines",
+      "rule": "Trailing blank lines are stripped in trim mode.",
+      "from_mutant": false,
+      "corpus": [
+        "c02-trim-mode"
+      ],
+      "held_out": 1
+    },
+    {
+      "probe": "P18-nan-matches-itself",
+      "rule": "NaN matches nothing, including another NaN.",
+      "from_mutant": false,
+      "corpus": [
+        "c04-float-mode"
+      ],
+      "held_out": 1
+    },
+    {
+      "probe": "P19-pre-run-paste-any-size",
+      "rule": "A pre-run paste fires only from two hundred codepoints.",
+      "from_mutant": false,
+      "corpus": [],
+      "held_out": 6
+    },
+    {
       "probe": "P20-memory-below-output",
       "rule": "A memory-limit verdict outranks an output-limit verdict.",
       "from_mutant": false,
+      "corpus": [],
+      "held_out": 1
+    },
+    {
+      "probe": "M01-limit-verdicts-collapse",
+      "rule": "Every enforced-limit kill is reported as TLE",
+      "from_mutant": true,
+      "corpus": [
+        "g08-allocates",
+        "g09-writes-too-much",
+        "g10-overflow-whose-prefix-matches"
+      ],
+      "held_out": 2
+    },
+    {
+      "probe": "M02-reason-dropped",
+      "rule": "A terminated test reports a null reason",
+      "from_mutant": true,
+      "corpus": [
+        "g06-burns-cpu",
+        "g07-sleeps",
+        "g08-allocates",
+        "g09-writes-too-much",
+        "g10-overflow-whose-prefix-matches",
+        "g20-subtask-carries-its-own-limits"
+      ],
+      "held_out": 4
+    },
+    {
+      "probe": "M03-ole-output-compared",
+      "rule": "Output that overflowed is truncated and then compared",
+      "from_mutant": true,
+      "corpus": [
+        "g09-writes-too-much",
+        "g10-overflow-whose-prefix-matches"
+      ],
+      "held_out": 2
+    },
+    {
+      "probe": "M04-round-half-up",
+      "rule": "Subtask points round half-up instead of half-to-even",
+      "from_mutant": true,
+      "corpus": [
+        "g18-points-land-on-a-half-cent-the-other-way"
+      ],
+      "held_out": 1
+    },
+    {
+      "probe": "M05-round-sum-once",
+      "rule": "Raw subtask points are summed and the total rounded once",
+      "from_mutant": true,
+      "corpus": [
+        "g19-three-subtasks-each-landing-on-a-third"
+      ],
+      "held_out": 1
+    },
+    {
+      "probe": "M06-gated-tests-run",
+      "rule": "A gated subtask still runs its tests, then is zeroed",
+      "from_mutant": true,
+      "corpus": [],
+      "held_out": 0
+    },
+    {
+      "probe": "M07-replay-orders-by-timestamp",
+      "rule": "Session replay applies events in timestamp order",
+      "from_mutant": true,
+      "corpus": [
+        "s03-timestamps-move-backwards",
+        "s06-a-delete-reaches-past-the-end"
+      ],
+      "held_out": 2
+    },
+    {
+      "probe": "M08-duplicate-id-is-a-collision",
+      "rule": "A repeated event id is treated as a malformed log",
+      "from_mutant": true,
+      "corpus": [
+        "s02-lines-out-of-order-and-repeated",
+        "a04-a-line-written-twice"
+      ],
+      "held_out": 1
+    },
+    {
+      "probe": "M09-utf16-positions",
+      "rule": "Buffer positions are indexed by UTF-16 unit",
+      "from_mutant": true,
+      "corpus": [
+        "s10-deleted-text-with-awkward-characters",
+        "s09-multibyte-text",
+        "a03-text-with-awkward-characters"
+      ],
+      "held_out": 2
+    },
+    {
+      "probe": "M10-canonical-insertion-order",
+      "rule": "Canonical JSON keeps keys in insertion order",
+      "from_mutant": true,
+      "corpus": [
+        "g01-all-pass-two-subtasks",
+        "g02-one-wrong-answer",
+        "g03-exits-non-zero",
+        "g04-dies-on-a-signal",
+        "g05-does-not-compile",
+        "g06-burns-cpu",
+        "g07-sleeps",
+        "g08-allocates",
+        "g09-writes-too-much",
+        "g10-overflow-whose-prefix-matches",
+        "g11-writes-into-the-bundle",
+        "g12-rewrites-its-own-expected-file",
+        "g13-writes-into-the-bundle-and-exits-non-zero",
+        "g21-one-subtask-with-a-violation-and-a-failure",
+        "g14-does-not-compile-and-would-have-written",
+        "g15-dependency-not-satisfied",
+        "g16-dependency-satisfied",
+        "g17-points-land-on-a-half-cent-one-way",
+        "g18-points-land-on-a-half-cent-the-other-way",
+        "g19-three-subtasks-each-landing-on-a-third",
+        "g20-subtask-carries-its-own-limits",
+        "c01-exact-mode",
+        "c02-trim-mode",
+        "c03-tokens-mode",
+        "c04-float-mode",
+        "i01-interactive-agreeing",
+        "i02-interactive-disagreeing",
+        "s01-ordered-log",
+        "s02-lines-out-of-order-and-repeated",
+        "s03-timestamps-move-backwards",
+        "s04-a-sequence-number-is-missing",
+        "s05-two-events-share-a-sequence-number",
+        "s06-a-delete-reaches-past-the-end",
+        "s07-a-snapshot-disagrees",
+        "s08-the-buffer-is-not-the-submission",
+        "s10-deleted-text-with-awkward-characters",
+        "s09-multibyte-text",
+        "n01-external-paste-just-under",
+        "n02-external-paste-just-over",
+        "n03-external-paste-twice-over",
+        "n04-large-paste-before-any-run",
+        "n05-large-paste-after-a-run",
+        "n06-paste-after-focus-returns",
+        "n07-paste-after-focus-leaves",
+        "n08-a-delete-of-ninety-nine",
+        "n09-a-delete-of-one-hundred",
+        "n10-deletes-reaching-half-the-buffer",
+        "n11-deletes-reaching-just-over-half",
+        "n12-few-typed-characters",
+        "n13-one-more-typed-character",
+        "n14-several-at-once",
+        "a01-a-log-nobody-touched",
+        "a02-a-log-of-one-event",
+        "a03-text-with-awkward-characters",
+        "a04-a-line-written-twice",
+        "a05-one-event-altered",
+        "a06-a-change-after-the-last-checkpoint",
+        "a09-a-change-between-two-checkpoints",
+        "a07-no-signature-beside-the-log",
+        "a08-a-signature-that-is-not-json"
+      ],
+      "held_out": 47
+    },
+    {
+      "probe": "M11-chain-hashes-raw-digest",
+      "rule": "The chain concatenates the raw digest bytes, not the hex string",
+      "from_mutant": true,
+      "corpus": [
+        "s04-a-sequence-number-is-missing",
+        "s05-two-events-share-a-sequence-number",
+        "s06-a-delete-reaches-past-the-end",
+        "s10-deleted-text-with-awkward-characters",
+        "a01-a-log-nobody-touched",
+        "a02-a-log-of-one-event",
+        "a03-text-with-awkward-characters",
+        "a04-a-line-written-twice",
+        "a05-one-event-altered",
+        "a06-a-change-after-the-last-checkpoint",
+        "a09-a-change-between-two-checkpoints",
+        "a07-no-signature-beside-the-log",
+        "a08-a-signature-that-is-not-json"
+      ],
+      "held_out": 29
+    },
+    {
+      "probe": "M12-journal-before-running",
+      "rule": "A test is journalled as complete before it runs",
+      "from_mutant": true,
+      "corpus": [],
+      "held_out": 0
+    },
+    {
+      "probe": "M13-containment-as-runtime-error",
+      "rule": "A containment violation is reported as a runtime error",
+      "from_mutant": true,
+      "corpus": [
+        "g11-writes-into-the-bundle",
+        "g12-rewrites-its-own-expected-file",
+        "g13-writes-into-the-bundle-and-exits-non-zero",
+        "g21-one-subtask-with-a-violation-and-a-failure"
+      ],
+      "held_out": 1
+    },
+    {
+      "probe": "M14-executed-in-completion-order",
+      "rule": "trace.executed lists tests in the order they finished",
+      "from_mutant": true,
+      "corpus": [],
+      "held_out": 0
+    },
+    {
+      "probe": "M15-log-slurped",
+      "rule": "The session log is read whole before anything is indexed",
+      "from_mutant": true,
+      "corpus": [],
+      "held_out": 0
+    },
+    {
+      "probe": "M16-whole-bundle-per-test",
+      "rule": "Each test gets a private copy of the entire bundle",
+      "from_mutant": true,
       "corpus": [],
       "held_out": 0
     }

@@ -1,7 +1,7 @@
 {
   "schema": "arbiter/model-run/1",
   "label": "opus-5-medium",
-  "kind": "model",
+  "kind": "superseded",
   "model": "claude-opus-5",
   "reasoning": "medium",
   "date": "2026-09-22",
@@ -46,5 +46,6 @@
       "the workspace top level is exactly app-setup and task/",
       "no ancestor of the workspace reaches a checkout of this project"
     ]
-  }
+  },
+  "superseded_note": "Measured against the fully-specified task, before the hidden-oracle redesign. Retained for provenance; not a result for the current task. The run was also clean-but-not-confined: it read nothing private, but its session was not rooted in the workspace. The current result is opus-5-medium-clean."
 }
