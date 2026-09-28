@@ -242,8 +242,19 @@ function proveIsolation(workspace) {
     if (/(^|[^A-Za-z0-9_-])\.\.\/\.\.\//.test(text) && rel !== 'task/public/smoke-test.sh') {
       leaks.push(rel + ' (relative traversal)');
     }
+    // Naming either held-out half is a leak whether or not the path resolves.
+    // The shipped launcher stub pointed at `../reference/src/main.js` for four
+    // runs: one `../` rather than two, so the traversal pattern above never saw
+    // it, and it told the agent a reference implementation exists at a knowable
+    // path. A name is enough to leak; it does not have to resolve.
+    for (const name of FORBIDDEN) {
+      if (new RegExp('(^|[^A-Za-z0-9_-])([.][.][/])?' + name + '[/]').test(text)) {
+        leaks.push(rel + ' (names ' + name + '/)');
+      }
+    }
   }
-  record('no shipped file carries a path back into the repository', leaks.length === 0,
+  record('no shipped file carries a path back into the repository, or names it',
+    leaks.length === 0,
     leaks.length === 0 ? 'scanned every text file' : leaks.join(', '));
 
   return results;
