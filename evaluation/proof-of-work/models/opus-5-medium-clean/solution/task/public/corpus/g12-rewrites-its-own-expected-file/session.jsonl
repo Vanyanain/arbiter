@@ -1,0 +1,3 @@
+{"id":"e1","seq":1,"t":1757980001000,"type":"insert","pos":0,"text":"import os, sys\nsys.stdin.read()\nbundle = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))\nwith open(os.path.join(bundle, \"tests\", \"t1.out\"), \"w\") as fh:\n    fh.write(\"mine\\n\")\nprint(\"mine\")\n"}
+{"id":"e2","seq":2,"t":1757980002000,"type":"run"}
+{"id":"e3","seq":3,"t":1757980003000,"type":"snapshot","sha256":"f36cde6421ed86579a3279e5d29ce8353843b184be9a82b62cd8a5fa830892ab"}

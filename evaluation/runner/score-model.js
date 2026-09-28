@@ -109,19 +109,57 @@ function writeAnalysis(file, meta, report, allChecks, index) {
     '- model: `' + meta.model + '`, reasoning `' + meta.reasoning + '`',
     '- run on ' + meta.date + ', budget: ' + meta.budget,
     '- score: **' + report.score + '%**',
-    '- checks: ' + (allChecks.length - failedIds.size) + ' passed, ' + failedIds.size + ' failed, ' +
-      allChecks.length + ' total',
+    '- scenarios: ' + (report.scenarios_passed || 0) + ' of ' + (report.scenarios_total || 0) +
+      ' passed  (the score)',
+    '- diagnostics: ' + (allChecks.length - failedIds.size) + ' passed, ' + failedIds.size +
+      ' failed, ' + allChecks.length + ' total  (not scored)',
     '',
-    '## By component',
+    'The score is the scenarios: one realistic workflow each, PASS or FAIL. The',
+    'diagnostics below name what broke inside a failed workflow. Read the root',
+    'causes before counting anything: one mistake can fail many workflows.',
     '',
-    '| component | passed | total | weight | earned |',
+    '## Scored areas',
+    '',
+    '| area | scenarios passed | scenarios | weight | earned |',
     '|---|---|---|---|---|',
   ];
-  for (const component of report.components || []) {
-    const earned = component.total === 0 ? '0.00'
-      : ((Number(component.weight) * 100 * component.passed) / component.total).toFixed(2);
-    lines.push('| ' + component.id + ' | ' + component.passed + ' | ' + component.total +
-      ' | ' + component.weight + ' | ' + earned + ' |');
+  for (const group of report.groups || []) {
+    const earned = group.total === 0 ? '0.00'
+      : ((Number(group.weight) * 100 * group.passed) / group.total).toFixed(2);
+    lines.push('| ' + group.id + ' | ' + group.passed + ' | ' + group.total +
+      ' | ' + group.weight + ' | ' + earned + ' |');
+  }
+
+  const failedScenarios = (report.scenarios || []).filter((x) => !x.pass);
+  lines.push('', '## Root causes', '');
+  if ((report.root_causes || []).length === 0) {
+    lines.push(failedScenarios.length === 0 ? 'None: every scenario passed.'
+      : 'No cause was attributed, which should not happen when a scenario failed.');
+  } else {
+    lines.push(failedScenarios.length + ' of ' + (report.scenarios || []).length +
+      ' scenarios failed, on **' + report.root_causes.length + ' distinct cause' +
+      (report.root_causes.length === 1 ? '' : 's') + '**.', '',
+      '| diagnostic | cause | scenarios it fails | what it says |', '|---|---|---|---|');
+    for (const cause of report.root_causes) {
+      lines.push('| `' + cause.check + '` | ' + cause.cause + ' | ' + cause.scenarios.length +
+        ' | ' + String(cause.note || '').replace(/\s+/g, ' ').replace(/\|/g, '\\|').slice(0, 180) + ' |');
+    }
+  }
+
+  lines.push('', '## Scenarios that failed', '');
+  if (failedScenarios.length === 0) {
+    lines.push('None.');
+  } else {
+    lines.push('| scenario | area | what does not work |', '|---|---|---|');
+    for (const scenario of failedScenarios) {
+      lines.push('| `' + scenario.id + '` | ' + scenario.group + ' | ' +
+        String(scenario.title).replace(/\|/g, '\\|') + ' |');
+    }
+  }
+
+  lines.push('', '## Diagnostics by area (not scored)', '', '| area | passed | total |', '|---|---|---|');
+  for (const diagnostic of report.diagnostics || []) {
+    lines.push('| ' + diagnostic.id + ' | ' + diagnostic.passed + ' | ' + diagnostic.total + ' |');
   }
 
   lines.push('', '## By severity of the requirement missed', '');
@@ -384,8 +422,14 @@ function runOne(options) {
   const index = buildCriteriaIndex();
   writeAnalysis(path.join(archive, 'analysis.md'), meta, report, allChecks, index);
 
-  process.stdout.write(options.label + ': ' + report.score + '% (' + options.model +
+  process.stdout.write(options.label + ': ' +
+    (launched ? report.score + '%' : 'DID NOT LAUNCH (no score)') + ' (' + options.model +
     ', reasoning ' + options.reasoning + ')\n');
+  if (launched) {
+    process.stdout.write('  scenarios ' + (report.scenarios_passed || 0) + '/' +
+      (report.scenarios_total || 0) + ', on ' + (report.root_causes || []).length +
+      ' distinct root cause' + ((report.root_causes || []).length === 1 ? '' : 's') + '\n');
+  }
   process.stdout.write('  archived to evaluation/proof-of-work/models/' + options.label + '/\n');
   return 0;
 }

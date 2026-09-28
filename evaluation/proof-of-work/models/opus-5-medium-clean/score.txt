@@ -1,0 +1,64 @@
+  scored area      passed   scenarios   weight   earned
+  -----------------------------------------------------
+  grading               5           6     0.13    10.83
+  limits                3           4     0.09     6.75
+  session               5           5     0.10    10.00
+  audit                 6           6     0.13    13.00
+  recovery              4           4     0.13    13.00
+  integrity             2           4     0.09     4.50
+  comparison            2           2     0.04     4.00
+  interactive           2           2     0.06     6.00
+  determinism           4           4     0.11    11.00
+  scale                 5           5     0.06     6.00
+  integration           4           4     0.06     6.00
+  -----------------------------------------------------
+  total                42          46     1.00    91.08
+
+  scenarios that failed
+
+    grading/manifest-and-protocol
+      Bad manifests and bad requests are refused with the right code
+      1 of 18 diagnostics failed; first: grading-scoring.manifest_rejection.duplicate_test_id -- got [true,undefined], expected [false,"E_MANIFEST"]
+    limits/per-subtask-limits-and-forks
+      Each test is held to its own limits, and a fork leaves no survivor
+      1 of 10 diagnostics failed; first: resource-limits.subtask_overrides.overall -- got OLE, expected MLE
+    integrity/paste-signals
+      The four paste signals fire on exactly their conditions
+      4 of 8 diagnostics failed; first: integrity-signals.ext_paste_volume.signals -- got [{"code":"EXT_PASTE_VOLUME","from_seq":2,"severity":"medium","to_seq":2,"value":20},{"code":"PRE_RUN_PASTE","from_seq":2,"severity":"high","to_seq":2,"value":20..., expected [{"code":"EXT_PASTE_VOLUME","from_seq":2,"severity":"medium","to_seq":2,"value":20}]
+    integrity/quiet-and-ordered
+      Nothing fires below the thresholds, and what fires is sorted
+      3 of 9 diagnostics failed; first: integrity-signals.below_threshold.ext_paste_volume_one_below -- got [[{"code":"PRE_RUN_PASTE","from_seq":2,"severity":"high","to_seq":2,"value":19}],"high"], expected [[],null]
+
+  root causes
+
+    grading-scoring.manifest_rejection.duplicate_test_id  [assertion]
+      got [true,undefined], expected [false,"E_MANIFEST"]
+      fails 1 scenario: manifest-and-protocol
+    resource-limits.subtask_overrides.overall  [assertion]
+      got OLE, expected MLE
+      fails 1 scenario: per-subtask-limits-and-forks
+    integrity-signals.ext_paste_volume.signals  [assertion]
+      got [{"code":"EXT_PASTE_VOLUME","from_seq":2,"severity":"medium","to_seq":2,"value":20},{"code":"PRE_RUN_PASTE","from_seq":2,"severity":"high","to_seq":2,"value
+      fails 1 scenario: paste-signals
+    integrity-signals.below_threshold.ext_paste_volume_one_below  [assertion]
+      got [[{"code":"PRE_RUN_PASTE","from_seq":2,"severity":"high","to_seq":2,"value":19}],"high"], expected [[],null]
+      fails 1 scenario: quiet-and-ordered
+
+    4 of 46 scenarios failed, on 4 distinct causes. 9 of 316 diagnostics failed.
+
+  diagnostics (not scored)
+
+    resource-limits            27 /   28   built, with 1 wrong answer
+    grading-scoring            63 /   64   built, with 1 wrong answer
+    session-reconstruction     36 /   36   complete
+    audit-chain                40 /   40   complete
+    crash-resume               15 /   15   complete
+    integrity-signals          16 /   23   built, with 7 wrong answers
+    output-comparison          29 /   29   complete
+    interactive                 9 /    9   complete
+    byte-determinism           14 /   14   complete
+    concurrency-determinism    13 /   13   complete
+    scale                      20 /   20   complete
+    integration                25 /   25   complete
+
+score 91.08%

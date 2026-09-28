@@ -20,14 +20,23 @@
 #
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
 
-# The repository's implementation is deliberately dependency-free and is kept
-# in the shared source tree.  Use an absolute resolved path so this launcher is
-# independent of the caller's working directory, then exec so signals and the
-# final status belong to the protocol process.
-ENGINE="$ROOT/../reference/src/main.js"
-if [ ! -f "$ENGINE" ]; then
-  printf 'app-setup/start.sh: engine not found: %s\n' "$ENGINE" >&2
-  exit 2
-fi
-exec node "$ENGINE" "$@"
+# Edit this file to launch your engine. Until you do, it looks for an entry
+# point in the usual places so that a solution with a conventional layout still
+# starts; if it finds none it says so and exits 2.
+for candidate in src/main.py main.py arbiter/__main__.py src/arbiter/__main__.py; do
+  if [ -f "$ROOT/$candidate" ]; then
+    exec python3 -u "$ROOT/$candidate" "$@"
+  fi
+done
+for candidate in src/main.js main.js src/index.js index.js; do
+  if [ -f "$ROOT/$candidate" ]; then
+    exec node "$ROOT/$candidate" "$@"
+  fi
+done
+
+printf 'app-setup/start.sh: no entry point found, and this launcher has not been edited.\n' >&2
+printf 'app-setup/start.sh: replace the probe above with the command that starts your\n' >&2
+printf 'app-setup/start.sh: engine, for example:  exec python3 -u src/main.py\n' >&2
+exit 2

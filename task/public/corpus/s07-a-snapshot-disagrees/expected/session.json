@@ -1,0 +1,1 @@
+{"deleted_fragments":[],"events_applied":2,"final_sha256":"a948904f2f0f479b8f8197694b30184b0d2ed1c1cd2a1ec0fb85d299a192a447","max_severity":null,"schema":"arbiter/session/1","signals":[],"stats":{"deleted_chars":0,"final_chars":12,"inserted_chars":12,"pasted_external_chars":0,"pasted_internal_chars":0,"run_count":1},"status":"DIVERGENT","stopped_at_seq":3}

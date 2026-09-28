@@ -1,0 +1,3 @@
+{"id":"e1","seq":1,"t":1757980001000,"type":"insert","pos":0,"text":"abcdef"}
+{"id":"e2","seq":2,"t":1757980002000,"type":"run"}
+{"id":"e3","seq":3,"t":1700000003000,"type":"delete","pos":4,"len":9}

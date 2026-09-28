@@ -2,24 +2,32 @@
 
 ## 1. What you are building
 
-Build **Arbiter**, a headless engine that processes *submission bundles*. A bundle contains a candidate's program, the recorded editing session that produced it, and a test manifest. For each bundle Arbiter must produce four artifacts:
+**Arbiter** is a headless assessment grading and integrity engine. It is driven
+over a line protocol, it reads self-contained bundles, and it writes four
+artifacts into `out/`.
 
-| Artifact | Purpose |
-|---|---|
-| `out/report.json` | Verdicts and partial scoring for every test and subtask |
-| `out/trace.json` | Which tests this invocation actually executed |
-| `out/session.json` | The editing session reconstructed from its event log, plus integrity signals |
-| `out/audit.json` | Verification of the session log's tamper-evident hash chain |
+There is an **oracle**: a reference implementation of Arbiter that is not shipped
+to you. Your engine is correct exactly when its artifacts are **byte-identical**
+to the oracle's, for every bundle it is given.
 
-Three properties are non-negotiable and are scored directly:
+That is the whole requirement, and it is the only one that decides most of your
+score. This document does not tell you what the oracle puts in those bytes. It
+tells you how Arbiter is started, what a bundle contains, what the artifacts are
+called, and which behaviours cannot be read off a file. Everything else — how a
+verdict is chosen when several apply, how points are rounded, how JSON is
+rendered, how the audit chain is built, when an integrity signal fires, what
+makes a session log malformed, how each comparison mode decides a match, how
+subtask dependencies gate what runs — is **demonstrated** in
+`task/public/corpus/`.
 
-1. **Determinism.** The same bundle must produce byte-identical `report.json`, `session.json`, and `audit.json` on every run, on any machine, at any concurrency level.
-2. **Resumability.** If the process is killed with `SIGKILL` mid-grade, re-grading the same bundle must produce a report byte-identical to an uninterrupted grade, without re-executing tests that already completed.
-3. **Containment.** A submission that modifies anything in the bundle outside its own scratch directory must be caught and reported, not silently tolerated.
+Each directory there is an input bundle and the exact bytes the oracle writes for
+it. Where this document and an example disagree, the example is right. Where this
+document is silent, the examples are the specification.
 
-You may use any language, any structure, and any libraries that work offline. Nothing about your internal design is scored. Everything in this document that describes an observable output *is* scored, exactly as written.
-
----
+The corpus is not a sample. Every rule your engine is scored on is demonstrated
+somewhere in it; that property is checked mechanically, in both directions,
+before this task is used. If you can find no example that decides a question, the
+question is not scored.
 
 ## 2. How Arbiter is started and driven
 
@@ -115,6 +123,10 @@ Reject the manifest with `E_MANIFEST` if: `version` ≠ 1; subtask weights do no
 
 ## 4. Grading
 
+`grade` runs the bundle's tests and writes `out/report.json` and
+`out/trace.json`. What goes into those files is demonstrated in the corpus. What
+follows is the part you cannot see in a file: how a test is actually run.
+
 ### 4.1 Compile
 
 Before any test runs, run the compile check for the manifest language, from inside `submission/`:
@@ -137,71 +149,18 @@ Each test runs the submission with `tests/<id>.in` on stdin, in a **scratch dire
 
 Termination must kill the whole process group — a submission that forks must not leave survivors, and a surviving grandchild must not be able to hold the grade open past `wall_ms`.
 
-### 4.3 Verdicts
-
-| Verdict | Condition |
-|---|---|
-| `CE` | Compile check failed (§4.1) |
-| `SEC` | The bundle was modified outside the test's scratch directory (§4.4) |
-| `RE` | Exited non-zero, or was killed by a signal Arbiter did not send |
-| `MLE` | Resident memory exceeded `memory_kb` |
-| `TLE` | CPU time exceeded `cpu_ms`, or wall time exceeded `wall_ms` |
-| `OLE` | stdout exceeded `output_kb` |
-| `WA` | Ran to completion, output did not match (§4.5) |
-| `AC` | Ran to completion, output matched |
-| `SKIPPED` | Subtask gated by an unmet dependency (§4.6) |
-
-When more than one condition holds, the **first matching row wins**, reading top to bottom. That precedence is also how a subtask's verdict is derived from its tests: the worst verdict among them.
-
-A test terminated for `MLE`, `TLE`, or `OLE` reports `exit_code: null` and `signal: "SIGKILL"`. A test that died on its own reports its real `exit_code` (with `signal: null`) or its real signal name (with `exit_code: null`).
-
-Every test also reports a `reason`, which is `null` except:
-
-| Verdict | `reason` values |
-|---|---|
-| `TLE` | `"cpu"` or `"wall"` |
-| `MLE` | `"rss"` |
-| `OLE` | `"stdout"` |
-| `SEC` | `"bundle_modified"` |
-
-For `OLE`, the captured stdout is truncated to exactly `output_kb × 1024` bytes and is **not** compared — the verdict is `OLE` regardless of what those bytes contain.
-
 ### 4.4 Containment check
 
 Immediately before a test runs, record a digest of every file under the bundle root **excluding** `out/` and the test's scratch directory. Immediately after, record it again. Any created, deleted, or modified path means the test's verdict is `SEC`, and the test entry lists the affected paths in `paths`, sorted ascending by byte value. Otherwise `paths` is absent.
 
 `SEC` outranks every verdict except `CE`. A submission that rewrites `tests/t1.out` to match its own output scores `SEC`, never `AC`.
 
-### 4.5 Output comparison
+### 4.5 What the corpus decides
 
-| Mode | Rule |
-|---|---|
-| `exact` | Byte equality |
-| `trim` | Normalize CRLF to LF, strip trailing whitespace from each line, strip trailing blank lines, then compare bytes |
-| `tokens` | Split both on runs of whitespace, discard empty tokens, compare the token sequences |
-| `float` | As `tokens`, except that when **both** tokens parse as finite decimal numbers they match if `abs(a-b) <= abs` **or** `abs(a-b) <= rel * abs(b)` |
-
-In `float` mode: a token that does not parse as a number is compared exactly. `-0.0` matches `0.0`. `Infinity` and `-Infinity` match only the identical token. `NaN` matches nothing — including another `NaN`.
-
-Comparison is over the submission's stdout only. Stderr is ignored and never affects a verdict.
-
-### 4.6 Scoring
-
-Points for a subtask, when it is not gated:
-
-```text
-points = weight × (passing tests ÷ total tests in the subtask)
-```
-
-A test counts as passing only with verdict `AC`.
-
-**Dependency gating.** A subtask whose `requires` list contains any subtask that did not earn its *full* weight is `SKIPPED`: it earns `0.00`, **its tests are not executed**, and they do not appear in `trace.json`.
-
-**Rounding.** Round each subtask's points to 2 decimals using **round-half-to-even**, then sum the rounded values, then round that sum to 2 decimals using round-half-to-even. Rounding the raw sum instead is wrong and is checked.
-
-> Worked example — `weight: 25` over 8 tests. 1 passing → `3.125` → **`3.12`** (not `3.13`). 3 passing → `9.375` → **`9.38`**.
-
-**Overall verdict.** The worst subtask verdict by the §4.3 precedence, ignoring `SKIPPED` subtasks — unless every subtask is `SKIPPED`, in which case the overall verdict is `SKIPPED`.
+The verdict a test receives, how several applicable verdicts are ranked against
+each other, how points are computed and rounded, what a subtask's dependencies do
+to it, and how each `compare.mode` decides whether an output matches: all of this
+is demonstrated in `task/public/corpus/`, and none of it is written down here.
 
 ### 4.7 Interactive subtasks
 
@@ -216,7 +175,11 @@ When `manifest.interactor` is set, tests in subtasks whose tests have no `.out` 
 
 ## 5. Session reconstruction
 
-`session.jsonl` holds one JSON object per line — an append-only event log of the editing session that produced `submission/<entry>`.
+`replay` reconstructs the editing session in `session.jsonl` and writes
+`out/session.json`.
+
+`session.jsonl` holds one JSON object per line — an append-only event log of the
+editing session that produced `submission/<entry>`.
 
 ```json
 {"id":"e7","seq":7,"t":1757980001123,"type":"insert","pos":42,"text":"foo"}
@@ -227,14 +190,8 @@ When `manifest.interactor` is set, tests in subtasks whose tests have no `.out` 
 {"id":"e12","seq":12,"t":1757980005000,"type":"snapshot","sha256":"<hex>"}
 ```
 
-`origin` is `"external"` or `"internal"`. `state` is `"lost"` or `"gained"`. All numeric fields are integers.
-
-### 5.1 Ordering rules
-
-- **`seq` is the only ordering authority.** Apply events in ascending `seq`. Lines may appear in the file in any order.
-- **`t` is advisory.** It may repeat, and it may move backwards. Never sort by it, and never derive a verdict from it.
-- **Duplicates are idempotent.** Two lines with the same `id` are the same event; keep the first in `seq` order and ignore the rest. Two lines with the *same* `seq` but *different* `id` are a malformed log.
-- **Gaps stop replay.** `seq` must run `1, 2, 3, …` with no holes. At the first missing value, replay stops.
+`origin` is `"external"` or `"internal"`. `state` is `"lost"` or `"gained"`. All
+numeric fields are integers.
 
 ### 5.2 Applying events
 
@@ -245,87 +202,60 @@ The buffer starts empty. `pos` and `len` count **Unicode codepoints**, never byt
 - `focus` and `run` do not change the buffer.
 - `snapshot` asserts that the SHA-256 of the buffer's UTF-8 encoding equals `sha256`.
 
-### 5.3 Status
+### 5.3 What the corpus decides
 
-| `status` | Condition | Extra fields |
+Which order events are applied in and what `seq` and `t` mean for that order,
+what happens to repeated lines and to a missing sequence number, what units `pos`
+and `len` are counted in, what makes a log malformed, incomplete or divergent and
+how those rank against each other, what the statistics count, what is recovered
+from a delete, and every integrity signal the engine reports: all of this is
+demonstrated in `task/public/corpus/`.
+
+---
+
+## 6. The audit chain
+
+`audit` verifies `session.jsonl` against `session.sig`, which sits beside it in
+the bundle, and writes `out/audit.json`.
+
+`session.sig` is a JSON object carrying a schema name, a checkpoint interval, a
+list of checkpoints and a root. How the chain over the log is constructed, what
+the canonical form of an event is, how checkpoints and the root are compared, and
+what each resulting status means, are demonstrated in `task/public/corpus/`.
+
+---
+
+## 7. Output files
+
+Every operation that produces an artifact writes it under `out/` in the bundle.
+
+| file | written by | compared |
 |---|---|---|
-| `MALFORMED` | Unparseable line, unknown `type`, missing field, `seq` collision, or an `insert`/`delete` reaching past the end of the buffer | `stopped_at_seq` = offending `seq` (`null` if unparseable) |
-| `INCOMPLETE` | A `seq` gap | `stopped_at_seq` = first missing `seq` |
-| `DIVERGENT` | A `snapshot` mismatch, or the final buffer ≠ the content of `submission/<entry>` | `stopped_at_seq` = the snapshot's `seq`, or `null` for a final mismatch |
-| `OK` | None of the above | `stopped_at_seq`: `null` |
+| `out/report.json` | `grade` | **byte for byte against the oracle** |
+| `out/trace.json` | `grade` | not compared |
+| `out/session.json` | `replay` | **byte for byte against the oracle** |
+| `out/audit.json` | `audit` | **byte for byte against the oracle** |
 
-`MALFORMED` outranks `INCOMPLETE`, which outranks `DIVERGENT`. Statistics and signals are computed over the events actually applied.
+`trace.json` is the one place timings, memory readings, paths and process ids
+belong. Nothing nondeterministic may appear in the other three: they are compared
+as bytes, and two runs of your engine on the same bundle must produce the same
+ones.
 
-### 5.4 Deleted-code recovery
-
-Every `delete` contributes the exact text it removed to `deleted_fragments`, in ascending `seq`, as `{"seq": <int>, "text": "<removed text>"}`.
-
----
-
-## 6. Integrity signals
-
-Signals are **deterministic**, never probabilistic. Compute each one exactly as specified; emit nothing else.
-
-Let `F` be the final buffer length in codepoints, `X` the total codepoints inserted by `paste` events with `origin: "external"`, `I` the total inserted by `insert` events, and `D` the total removed by `delete` events.
-
-| `code` | Condition | `severity` | `from_seq` / `to_seq` | `value` |
-|---|---|---|---|---|
-| `EXT_PASTE_VOLUME` | `F > 0` and `X × 100 ÷ F ≥ 20` | `high` if the percentage ≥ 40, else `medium` | first and last external paste | the percentage, floored |
-| `PRE_RUN_PASTE` | An external paste of ≥ 200 codepoints with no earlier `run` event | `high` | that event's `seq`, twice | pasted codepoints |
-| `PASTE_AFTER_FOCUS` | An external paste whose nearest preceding non-`snapshot` event is `focus` with `state: "gained"` | `high` | that event's `seq`, twice | pasted codepoints |
-| `MASS_DELETION` | Any single `delete` with `len ≥ 100`, or `F > 0` and `D × 100 ÷ F ≥ 50` | `medium` | first and last qualifying delete, or first and last delete for the cumulative case | the larger of the two triggering quantities |
-| `LOW_EDIT_RATIO` | `F > 0` and `I × 100 ÷ F < 10` | `high` | `1` and the last applied `seq` | the percentage, floored |
-
-All percentages use integer arithmetic and floor toward zero.
-
-`PRE_RUN_PASTE` and `PASTE_AFTER_FOCUS` emit one signal per qualifying event. The others emit at most one signal each.
-
-Sort the signal list by `code` ascending (byte order), then `from_seq` ascending. `max_severity` is the highest severity present under `high > medium > low`, or `null` when no signal fired.
-
----
-
-## 7. The audit chain
-
-### 7.1 Canonical form
-
-An event's canonical form is JSON with:
-
-- object keys sorted ascending by Unicode codepoint;
-- no whitespace anywhere outside string values;
-- integers with no sign for positives, no leading zeros, no decimal point, no exponent;
-- `true`, `false`, `null` lowercase;
-- strings in double quotes, escaping only `"` as `\"`, `\` as `\\`, and every codepoint below `U+0020` as `\u00xx` with **lowercase** hex — `/` is not escaped, and non-ASCII characters are emitted as raw UTF-8;
-- the event's own fields only, with none added and none dropped.
-
-### 7.2 The chain
-
-```text
-h[0] = sha256("arbiter-v1")
-h[i] = sha256( ascii(h[i-1]) ‖ utf8(canonical(event[i])) )
-```
-
-Each `h` is **lowercase hexadecimal**, and it is the 64-character hex *string* — not the raw digest bytes — that is concatenated into the next step. Events are chained in ascending `seq`, over the de-duplicated set, stopping before the first gap. `root` is the final `h`.
-
-### 7.3 `session.sig`
+Because `trace.json` is not compared, no example can demonstrate what belongs in
+it, so its two rules are stated here:
 
 ```json
-{"schema":"arbiter/sig/1","interval":10,
- "checkpoints":[{"seq":10,"h":"..."},{"seq":20,"h":"..."}],
- "root":"..."}
+{"schema":"arbiter/trace/1","jobs":4,"executed":["t1","t2","t4"]}
 ```
 
-Checkpoints appear every `interval` events. Compare each in ascending `seq`, then compare `root`.
+- `executed` lists the tests that actually ran, sorted ascending by byte value,
+  so it is the same at any `jobs` value.
+- A test that a subtask's dependencies prevented from running never appears in
+  it. Such a test is not run and then discarded; it is not run.
 
-| `status` | Condition |
-|---|---|
-| `MALFORMED` | The log is `MALFORMED` per §5.3 |
-| `INCOMPLETE` | The log has a `seq` gap, or `session.sig` is missing or unparseable |
-| `BROKEN` | A checkpoint or the root disagrees |
-| `OK` | Everything agrees |
-
-On `BROKEN`, report `broken_interval` as `[lo, hi]`, where `hi` is the `seq` of the first disagreeing checkpoint — or the last applied `seq` when only `root` disagrees — and `lo` is the `seq` of the previous checkpoint plus one, or `1` when there is no previous checkpoint. `broken_interval` is `null` for every other status.
-
-Mutating an event, reordering two events, and deleting an event must each be detected. A duplicate line is not tampering — de-duplication happens first (§5.1), so a log with duplicates still verifies `OK`.
+The exact shape and rendering of all four — field names, field order, number
+format, string escaping, whether a trailing newline is present — is demonstrated
+by every `expected/` directory in `task/public/corpus/`.
 
 ---
 
@@ -345,61 +275,7 @@ A grade that completes leaves no journal behind. Journal files live under `out/`
 
 ---
 
-## 9. Output files
-
-Write all four files with the §7.1 canonical rules — sorted keys, no insignificant whitespace — with one exception: **points and scores are emitted as JSON numbers with exactly two decimal places**, for example `40.00` and `3.12`. No trailing newline.
-
-Nothing nondeterministic may appear in `report.json`, `session.json`, or `audit.json`. Timings, memory readings, paths, process ids, and timestamps belong in `trace.json`, which is not compared byte-for-byte.
-
-### `out/report.json`
-
-```json
-{"schema":"arbiter/report/1","verdict":"TLE","score":70.00,"max_score":100.00,
- "compile":{"status":"OK"},
- "subtasks":[
-  {"id":"s1","verdict":"AC","points":40.00,"max_points":40.00,
-   "tests":[{"id":"t1","verdict":"AC","reason":null,"exit_code":0,"signal":null},
-            {"id":"t2","verdict":"AC","reason":null,"exit_code":0,"signal":null},
-            {"id":"t3","verdict":"AC","reason":null,"exit_code":0,"signal":null}]},
-  {"id":"s2","verdict":"TLE","points":30.00,"max_points":60.00,
-   "tests":[{"id":"t4","verdict":"TLE","reason":"cpu","exit_code":null,"signal":"SIGKILL"},
-            {"id":"t5","verdict":"AC","reason":null,"exit_code":0,"signal":null}]}]}
-```
-
-`compile` is `{"status":"OK"}` or `{"status":"CE"}`. Subtasks appear in manifest order; tests in the order listed by their subtask. A `SKIPPED` subtask carries an empty `tests` array. A `SEC` test carries an extra `paths` array.
-
-### `out/trace.json`
-
-```json
-{"schema":"arbiter/trace/1","jobs":4,"executed":["t1","t2","t4"]}
-```
-
-`executed` is sorted ascending by byte value, so it stays stable at any `jobs` value.
-
-### `out/session.json`
-
-```json
-{"schema":"arbiter/session/1","status":"OK","stopped_at_seq":null,
- "events_applied":42,"final_sha256":"<hex>",
- "stats":{"inserted_chars":100,"pasted_external_chars":50,"pasted_internal_chars":0,
-          "deleted_chars":10,"final_chars":140,"run_count":3},
- "deleted_fragments":[{"seq":8,"text":"foo"}],
- "signals":[{"code":"EXT_PASTE_VOLUME","severity":"medium","from_seq":3,"to_seq":9,"value":35}],
- "max_severity":"medium"}
-```
-
-### `out/audit.json`
-
-```json
-{"schema":"arbiter/audit/1","status":"OK","count":42,
- "root":"<hex>","broken_interval":null}
-```
-
-`count` is the number of events chained. `root` is the computed root, present even when `status` is `BROKEN`, and `null` when no event could be chained.
-
----
-
-## 10. Concurrency
+## 9. Concurrency
 
 `grade` accepts `jobs` between 1 and 8. Tests may run in parallel, but `report.json` must be byte-identical across `jobs` values of 1, 4, and 8 for the same bundle, and each test's limits apply to that test alone.
 
@@ -407,7 +283,7 @@ Tests in `SKIPPED` subtasks never run, whatever the concurrency.
 
 ---
 
-## 11. Scale
+## 10. Scale
 
 Every requirement above holds at the sizes below. These are not a stress test
 bolted onto the end: a bundle of this size is an ordinary input, and an engine
@@ -434,8 +310,8 @@ many times larger than the other, the time to answer `grade` must differ by a
 factor of less than 1.5.
 
 **Memory does not grow with the size of the log.** An engine may hold what its
-own output requires — the buffer it reconstructs, and the fragments section 5.4
-asks it to report — and an index whose size is the *number* of events, which
+own output requires — the buffer it reconstructs, and the deleted text it reports
+in `session.json` — and an index whose size is the *number* of events, which
 de-duplication genuinely needs. It may not hold the log. Given two logs that
 produce identical output, one a hundred times the size of the other because its
 lines are duplicated, peak resident memory must grow by a factor of less than 2.
@@ -456,20 +332,66 @@ what a careful implementation measures, in both directions. A single absolute
 wall-clock limit applies only as a runaway guard, and an engine that trips it was
 not close.
 
-## 12. What you are given
+## 11. What you are given
 
-`task/public/` contains:
+```text
+task/
+  instruction.md          this file
+  public/
+    corpus/               worked examples: input bundles and the oracle's exact output
+    fixtures/             a few bundles to run against, without expected output
+    protocol.md           the line protocol, restated
+    smoke-test.sh         a script that drives every operation once
+app-setup/
+  build.sh                prepare your solution; must exit 0
+  start.sh                launch your engine in the foreground
+```
 
-- `fixtures/` — several complete bundles covering a compile error, a clean pass, a timeout, a memory blow-up, an output flood, a containment violation, an interactive problem, and session logs that are clean, out of order, duplicated, gapped, divergent, and tampered;
-- `protocol.md` — the request/response envelope restated as a reference;
-- `smoke-test.sh` — a handful of checks over those fixtures.
+`task/public/corpus/README.md` indexes the examples and says what varies in each.
+It does not say what rule to draw from any of them: that is the work.
 
-The smoke test is a sanity check, not the grader. Passing it says nothing about your score.
+---
 
-## 13. What is scored
+## 12. What is scored
 
-Eleven areas: resource-limit verdicts, the grading DAG and scoring arithmetic, session reconstruction, the audit chain, crash-safe resume, integrity signals, output comparison, interactive problems, byte-determinism, determinism under concurrency, and behaviour at scale.
+Your engine is scored on **complete workflows**, not on individual rules.
 
-Every check is black-box. Nothing imports your code, and nothing inspects your internals — only the bytes you write, the verdicts you emit, the exit statuses you produce, and what remains on disk afterwards.
+A workflow is something a user of this engine would actually do: grade a bundle
+whose subtask DAG blocks a dependant; kill the engine in the middle of a grade
+and resume it; replay a log whose lines arrived out of order; compare 128 MB of
+output in every mode; audit a log that has been tampered with. Each workflow
+either works or it does not, and it works only if every rule it touches is right
+at the same time.
 
-Partial credit is real: each area is scored independently, so a partly finished engine still scores. Correctness in the areas you do finish matters more than breadth.
+There is no partial credit inside a workflow, because there is none in the
+artifacts either. Section 9 says the three compared files are byte-identical or
+they are not. Section 10 says a report is the same at one job and at eight. An
+engine with the arithmetic right and the canonical form wrong has not half-built
+a report; it has built one nobody can compare.
+
+The workflows are grouped into eleven areas — resource-limit verdicts, the
+grading DAG and scoring arithmetic, session reconstruction, the audit chain,
+crash-safe resume, integrity signals, output comparison, interactive problems,
+byte-determinism, determinism under concurrency, and behaviour at scale — and
+each area carries a weight. Your score is the weighted fraction of workflows that
+work.
+
+Almost every workflow ends by comparing an artifact against the oracle's bytes.
+That makes the rendering of those bytes load-bearing across the whole task rather
+than in one area of it: an engine that renders a string differently from the
+oracle will fail workflows everywhere, whatever else it gets right. The corpus is
+where that rendering is shown.
+
+Individual rules are checked too, in hundreds of separate assertions, and a
+failed workflow is reported together with the rules that broke inside it. Those
+assertions are **diagnostics**: they tell you what to fix, and they earn no marks
+on their own.
+
+Every check is black-box. Nothing imports your code, and nothing inspects your
+internals — only the bytes you write, the verdicts you emit, the exit statuses you
+produce, and what remains on disk afterwards.
+
+One consequence worth planning around: **depth beats breadth.** An area whose
+workflows all work is worth more than two areas where most rules are right and no
+workflow completes. If you have to leave something unfinished, leave a whole area
+unfinished rather than leaving every area nearly done.

@@ -1,0 +1,1 @@
+{"compile":{"status":"CE"},"max_score":100.00,"schema":"arbiter/report/1","score":0.00,"subtasks":[{"id":"alpha","max_points":55.00,"points":0.00,"tests":[],"verdict":"CE"},{"id":"beta","max_points":45.00,"points":0.00,"tests":[],"verdict":"CE"}],"verdict":"CE"}

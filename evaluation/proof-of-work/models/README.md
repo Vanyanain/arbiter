@@ -9,9 +9,9 @@ One subdirectory per run. Each contains:
 | `solution/` | the tree the model produced |
 | `transcript.*` | the full session transcript |
 | `score.txt` | verifier output as printed |
-| `score.json` | machine-readable result, including every failing check |
-| `checks.tsv` | every check id with pass or fail and the failure note |
-| `analysis.md` | every failure bucketed by category, severity and component, with counts |
+| `score.json` | machine-readable result: the scenarios, the root causes, and every failing diagnostic |
+| `checks.tsv` | every diagnostic check id with pass or fail and the failure note |
+| `analysis.md` | the scored areas, the root causes, the scenarios that failed, and every failure bucketed by category |
 
 `run.json` also records `kind`, which is what separates a model result from a
 pipeline self-test. It is **not** inferred from the directory name: renaming a
@@ -58,28 +58,35 @@ nothing was measured. A run whose session read the private half, or whose machin
 carried Arbiter knowledge in persistent memory, is listed under **NOT
 TRUSTWORTHY** with its score shown but disqualified.
 
-## Reading a failure table
+## Reading a result
 
-`analysis.md` buckets every failure by the acceptance-criteria requirement it
-verifies. `score.txt` adds the part a reviewer needs first: a per-area diagnosis
-and the count that matters.
+The score is the **scenarios**: 46 complete workflows, PASS or FAIL, grouped into
+eleven weighted areas. The 317 atomic checks are **diagnostics** — all run, all
+reported, none weighted. A failed scenario is a sentence about the engine; the
+diagnostics under it name the rule that broke.
+
+`score.txt` leads with the part a reviewer needs first:
 
 ```text
-  how to read this
+  scenarios that failed
 
-    interactive             NOT BUILT: the solution never answered for this area
+    recovery/resume-twice
+      A grade survives being killed twice
+      3 of 4 diagnostics failed; first: integration.kill_resume_twice.report_byte_identical ...
 
-  failures by cause
+  root causes
 
-    protocol                  9   the solution stopped answering
+    integration.kill_resume_twice.report_byte_identical  [assertion]
+      fails 2 scenarios: resume-twice, resume-agrees-with-concurrency
 
-    9 failing checks, of which 0 are wrong answers, across 3 cases.
+    9 of 46 scenarios failed, on 4 distinct causes. 21 of 317 diagnostics failed.
 ```
 
-One missing subsystem produces many failing checks. Counting those as separate
-defects overstates what went wrong, so every failure carries a cause and the
-summary separates wrong answers from consequences. `score.js --report <file>`
-writes the same thing as a markdown table grouped by area and case.
+That last line is the one to quote. One mistake can fail several workflows, so the
+number of failures is not the number of defects; the runner does the attribution
+with a greedy cover over the failing diagnostics and reports how many distinct
+causes the failures reduce to. `score.js --report <file>` writes the same thing as
+markdown, scenario by scenario.
 
 ## Workspaces
 

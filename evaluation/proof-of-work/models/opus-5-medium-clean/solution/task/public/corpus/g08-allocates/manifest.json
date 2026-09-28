@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "language": "python",
+  "entry": "main.py",
+  "compare": {
+    "mode": "exact"
+  },
+  "limits": {
+    "cpu_ms": 20000,
+    "wall_ms": 20000,
+    "memory_kb": 65536,
+    "output_kb": 64
+  },
+  "interactor": null,
+  "subtasks": [
+    {
+      "id": "s1",
+      "weight": 100,
+      "requires": [],
+      "tests": [
+        "t1"
+      ]
+    }
+  ]
+}

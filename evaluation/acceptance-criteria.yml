@@ -1007,3 +1007,76 @@ requirements:
       - scale.comparison_memory.trim_streams
       - scale.comparison_memory.tokens_streams
       - scale.comparison_memory.float_streams
+  - id: REQ-INT-ALL-OPS
+    requirement: Grading, replaying and auditing one bundle in one process answers each op in order and leaves exactly the four artifacts, with no journal.
+    section: 2, 8, 9
+    component: integration
+    severity: critical
+    checks:
+      - integration.one_session_all_ops.ops_answered_in_order
+      - integration.one_session_all_ops.all_four_artifacts
+  - id: REQ-INT-ARTIFACTS-AGREE
+    requirement: The artifacts agree with each other and with the bundle: the audit root is the root of the log, and session.json's hash is the hash of the submission on disk.
+    section: 5.3, 7.2, 9
+    component: integration
+    severity: critical
+    checks:
+      - integration.one_session_all_ops.audit_root_matches_log
+      - integration.one_session_all_ops.session_hash_matches_submission
+  - id: REQ-INT-RESUME-TWICE
+    requirement: A grade interrupted twice still finishes, and its report is byte-identical to an uninterrupted one, with no journal left behind.
+    section: 8
+    component: integration
+    severity: critical
+    checks:
+      - integration.kill_resume_twice.first_kill_landed
+      - integration.kill_resume_twice.second_kill_landed
+      - integration.kill_resume_twice.report_byte_identical
+      - integration.kill_resume_twice.no_journal_left
+  - id: REQ-INT-RESUME-AND-JOBS
+    requirement: One job, eight jobs, and eight jobs through an interruption all produce the same report bytes.
+    section: 8, 10
+    component: integration
+    severity: critical
+    checks:
+      - integration.jobs_and_resume_agree.kill_landed
+      - integration.jobs_and_resume_agree.jobs_1_matches_jobs_8
+      - integration.jobs_and_resume_agree.resumed_matches_uninterrupted
+  - id: REQ-INT-GATING-UNDER-LOAD
+    requirement: Gating, the executed list and the score hold together at eight jobs, and produce the same bytes as one job.
+    section: 4, 9, 10
+    component: integration
+    severity: critical
+    checks:
+      - integration.gated_bundle_under_load.jobs_invariant
+      - integration.gated_bundle_under_load.skipped_subtasks_are_empty
+      - integration.gated_bundle_under_load.blocked_tests_never_ran
+      - integration.gated_bundle_under_load.score_reflects_gating
+  - id: REQ-INT-HOSTILE-UNDER-LOAD
+    requirement: A submission that writes into the bundle is detected and attributed at eight jobs, with the same report bytes as at one job and no journal left behind.
+    section: 4.4, 8, 10
+    component: integration
+    severity: critical
+    checks:
+      - integration.hostile_test_under_load.jobs_invariant
+      - integration.hostile_test_under_load.violation_attributed
+      - integration.hostile_test_under_load.no_journal_left
+  - id: REQ-INT-GRADING-ISOLATION
+    requirement: Grading a hostile submission does not change what replay and audit answer afterwards, nor the bytes of the session log.
+    section: 4.4, 5, 7
+    component: integration
+    severity: critical
+    checks:
+      - integration.grading_does_not_disturb_replay.replay_unchanged_by_grading
+      - integration.grading_does_not_disturb_replay.audit_unchanged_by_grading
+      - integration.grading_does_not_disturb_replay.log_bytes_unchanged
+  - id: REQ-INT-PIPELINE-REPEATS
+    requirement: The whole pipeline in a second process produces byte-identical artifacts, and the engine exits 0 after quit.
+    section: 2.2, 9
+    component: integration
+    severity: critical
+    checks:
+      - integration.pipeline_repeats_across_processes.report_identical_across_processes
+      - integration.pipeline_repeats_across_processes.session_identical_across_processes
+      - integration.pipeline_repeats_across_processes.audit_identical_across_processes
+      - integration.pipeline_repeats_across_processes.exit_zero_after_quit

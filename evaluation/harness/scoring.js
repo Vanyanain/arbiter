@@ -4,8 +4,9 @@ const fs = require('fs');
 
 const { parseSimpleYaml } = require('./yaml');
 
-// scoring.yml: the ten scored components, their weights, and the two gates
-// that zero a run outright rather than scattering failures across checks.
+// scoring.yml: the diagnostic modules, the scored scenario groups and their
+// weights, and the two gates that produce no score at all rather than
+// scattering failures across checks.
 //
 // Weights are carried as integer ten-thousandths, so "sums to exactly 1.0" is
 // an exact check rather than a floating-point hope.
@@ -25,27 +26,44 @@ function decimalToUnits(text) {
 function parseScoring(file) {
   const document = parseSimpleYaml(fs.readFileSync(file, 'utf8'), 'scoring.yml');
 
-  if (document.version !== '1') throw new Error('scoring.yml version must be 1');
-  const components = document.components;
-  if (!Array.isArray(components) || components.length === 0) {
-    throw new Error('scoring.yml lists no components');
+  if (document.version !== '2') {
+    throw new Error('scoring.yml version must be 2 (version 1 scored the atomic checks; ' +
+      'the score is now the scenarios, and the atomic checks are diagnostics)');
   }
 
-  let total = 0;
-  const seen = new Set();
-  for (const component of components) {
-    for (const field of ['id', 'module', 'title', 'weight']) {
-      if (component[field] === undefined) throw new Error('component is missing ' + field);
+  // --- the diagnostic layer ------------------------------------------------
+  const diagnostics = document.diagnostics;
+  if (!Array.isArray(diagnostics) || diagnostics.length === 0) {
+    throw new Error('scoring.yml lists no diagnostics');
+  }
+  const diagnosticIds = new Set();
+  for (const diagnostic of diagnostics) {
+    for (const field of ['id', 'module', 'title']) {
+      if (diagnostic[field] === undefined) throw new Error('diagnostic is missing ' + field);
     }
-    if (seen.has(component.id)) throw new Error('duplicate component id ' + component.id);
-    seen.add(component.id);
-    component.weightUnits = decimalToUnits(component.weight);
-    total += component.weightUnits;
+    if (diagnosticIds.has(diagnostic.id)) throw new Error('duplicate diagnostic id ' + diagnostic.id);
+    diagnosticIds.add(diagnostic.id);
+  }
+
+  // --- the scored layer ----------------------------------------------------
+  const groups = document.groups;
+  if (!Array.isArray(groups) || groups.length === 0) throw new Error('scoring.yml lists no groups');
+  let total = 0;
+  const groupIds = new Set();
+  for (const group of groups) {
+    for (const field of ['id', 'title', 'weight']) {
+      if (group[field] === undefined) throw new Error('group is missing ' + field);
+    }
+    if (groupIds.has(group.id)) throw new Error('duplicate group id ' + group.id);
+    groupIds.add(group.id);
+    group.weightUnits = decimalToUnits(group.weight);
+    total += group.weightUnits;
   }
   if (total !== UNITS) {
-    throw new Error('scoring.yml weights sum to ' + (total / UNITS).toFixed(4) + ', not exactly 1.0');
+    throw new Error('scoring.yml group weights sum to ' + (total / UNITS).toFixed(4) + ', not exactly 1.0');
   }
 
+  // --- gates ---------------------------------------------------------------
   const gates = document.gates;
   if (!Array.isArray(gates)) throw new Error('scoring.yml declares no gates');
   const gateIds = new Set();
@@ -62,12 +80,15 @@ function parseScoring(file) {
     if (!gateIds.has(required)) throw new Error('scoring.yml is missing the ' + required + ' gate');
   }
 
-  return { version: 1, components, gates, weightUnits: total };
+  return { version: 2, diagnostics, groups, gates, weightUnits: total };
 }
 
 /**
- * Score = sum over components of weight * (checks passed / checks in that
- * component), returned in ten-thousandths so an all-pass run is exactly 10000.
+ * Score = sum over groups of weight x (scenarios passed / scenarios in group),
+ * in ten-thousandths, so a run that passes every scenario is exactly 10000.
+ *
+ * A scenario is PASS or FAIL. There is no partial credit inside one, and that is
+ * the point: a workflow that does not work does not half work.
  */
 function scoreUnits(tallies) {
   let units = 0;

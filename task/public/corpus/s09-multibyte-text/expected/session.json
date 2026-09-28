@@ -1,0 +1,1 @@
+{"deleted_fragments":[{"seq":3,"text":"中文"}],"events_applied":5,"final_sha256":"28c99f6a9c9ed888371bbf2ff6607701a6fba7b241afa620bcbf787a04529d38","max_severity":null,"schema":"arbiter/session/1","signals":[],"stats":{"deleted_chars":2,"final_chars":15,"inserted_chars":17,"pasted_external_chars":0,"pasted_internal_chars":0,"run_count":1},"status":"OK","stopped_at_seq":null}

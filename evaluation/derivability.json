@@ -1,0 +1,24 @@
+{
+  "schema": "arbiter/derivability/1",
+  "corpus_examples": 60,
+  "held_out_bundles": 55,
+  "probes": 1,
+  "determined": 0,
+  "scored_but_not_taught": [],
+  "distinguished_by_nothing": [
+    {
+      "probe": "P20-memory-below-output",
+      "rule": "A memory-limit verdict outranks an output-limit verdict."
+    }
+  ],
+  "unstable_observations": 0,
+  "detail": [
+    {
+      "probe": "P20-memory-below-output",
+      "rule": "A memory-limit verdict outranks an output-limit verdict.",
+      "from_mutant": false,
+      "corpus": [],
+      "held_out": 0
+    }
+  ]
+}

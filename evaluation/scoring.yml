@@ -1,98 +1,135 @@
 # Scoring for the Arbiter RL Gym task.
 #
-# The eleven areas instruction.md section 13 says are scored. Each is scored
-# independently: a component contributes weight * (checks passed / checks in
-# that component), so a partly finished engine still scores for the areas it
-# did finish.
+# TWO LAYERS, and only one of them is the score.
 #
-# Weights are pointed at where the difficulty actually sits rather than at how
-# much text the specification spends. The three heaviest are the ones a
-# plausible implementation gets wrong without noticing: the audit chain, whose
-# root only matches if the canonical form is right to the byte; the grading
-# arithmetic, where round-half-to-even and per-subtask rounding both have to be
-# deliberate; and crash-safe resume, which cannot be bolted on afterwards.
-# Byte-determinism carries more than its size because the canonical output
-# rules are a trap at every turn. Output comparison carries the least: it is
-# the one area a careful reading gets right first time.
+#   DIAGNOSTICS  the atomic checks, one rule each. Every one is still run and
+#                still reported. None of them carries weight.
+#   SCENARIOS    one realistic workflow each, PASS or FAIL, passing only when
+#                every property the workflow needs holds at once. These carry
+#                all the weight, grouped, summing to exactly 1.0.
 #
-# ## The rebalance that added `scale`
+# ## Why the score is not the atomic checks
 #
-# `scale` is new, and its six points are taken one at a time from six existing
-# components: resource limits (10 to 9), integrity signals (10 to 9) and
-# determinism under concurrency (7 to 6), which are the three most
-# transcription-like areas in the suite; and grading (14 to 13), the audit chain
-# (14 to 13) and session reconstruction (11 to 10), which are the three widest
-# surfaces and so lose the least by being a point lighter. Crash-safe resume,
-# byte-determinism, output comparison and interactive problems are untouched:
-# the first two because they are where plausible implementations actually fail,
-# the last two because at 0.04 and 0.06 there is nothing to take.
+# It used to be, and the arithmetic of that was the problem. With 317
+# independent checks and per-area partial credit, an engine that builds eleven
+# areas out of fourteen scores about 79% by construction -- however hard those
+# areas are, and however badly the missing three are needed. The ceiling was set
+# by the independence of the checks, and that independence was a choice we made,
+# not a property of the task.
 #
-# It is deliberately NOT heavy, and the reason is measured rather than assumed.
-# Section 11 asks for ratios: replay close to linear in events, grading
-# independent of bundle size, memory independent of log size and of output size.
-# Observed model runs cleared every one of those unprompted -- a treap, an
-# on-disk index, an external merge sort and a streaming comparison in all four
-# modes, none of it asked for by name. Difficulty is what the weights are
-# supposed to track, so an area frontier models reach on their own earns a
-# modest weight. Weighting it heavily would raise scores without discriminating
-# between solutions, which is the opposite of what a weight is for.
+# The specification does not grant partial credit either. Section 9 says the
+# three compared artifacts are byte-identical or they are not. Section 10 says a
+# report is the same at one job and at eight. An engine that is right about
+# rounding and wrong about canonical form does not produce a report that is
+# 90% usable; it produces one nobody can compare. Scoring workflows rather than
+# rules is the model that matches what the artifacts are for.
 #
-# What `scale` does buy is a floor: an engine that slurps the log, copies the
-# bundle per test, or buffers the output can no longer score full marks by
-# being correct on small inputs. That is worth six points, not sixteen.
+# ## Why this is a better answer to "is the low score real?"
+#
+# A failed scenario is a sentence about the engine -- "it cannot resume a grade
+# it was killed in the middle of" -- and the diagnostics underneath it name the
+# property that broke. That is more legible than a percentage, not less. And
+# because one root cause can fail many scenarios, the runner attributes them:
+# it reports how many distinct causes the failures reduce to, so nobody counts
+# one defect fourteen times.
+#
+# ## Weights
+#
+# Pointed at where the difficulty sits, as before. The heaviest three are the
+# areas a plausible engine gets wrong without noticing: the audit chain, whose
+# root only matches if the canonical form is right to the byte; grading, where
+# round-half-to-even and per-subtask rounding both have to be deliberate; and
+# crash recovery, which cannot be bolted on afterwards. Determinism carries more
+# than its size because the canonical output rules are a trap at every turn.
+# Comparison carries least: it is the one area a careful reading gets right first
+# time.
+#
+# `scale` keeps the six points it was given when it was added, and for the same
+# measured reason: observed model runs cleared every section 11 ratio unprompted,
+# so it is a floor rather than a discriminator. `integration` carries six because
+# its four scenarios are the ones that cannot be satisfied one rule at a time.
 #
 # Weights sum to exactly 1.0. The verifier and the lint both refuse otherwise.
-version: 1
-components:
+version: 2
+
+# The atomic layer. Run for the failure table; never scored.
+diagnostics:
   - id: resource-limits
     module: limits
     title: Resource-limit verdicts
-    weight: 0.09
   - id: grading-scoring
     module: grading
     title: Grading DAG and scoring arithmetic
-    weight: 0.13
   - id: session-reconstruction
     module: session
     title: Session reconstruction
-    weight: 0.10
   - id: audit-chain
     module: audit
     title: The audit chain
-    weight: 0.13
   - id: crash-resume
     module: resume
     title: Crash-safe resume
-    weight: 0.13
   - id: integrity-signals
     module: signals
     title: Integrity signals
-    weight: 0.09
   - id: output-comparison
     module: comparison
     title: Output comparison
-    weight: 0.04
   - id: interactive
     module: interactive
     title: Interactive problems
-    weight: 0.06
   - id: byte-determinism
     module: determinism-bytes
     title: Byte-determinism of the artifacts
-    weight: 0.11
   - id: concurrency-determinism
     module: determinism-jobs
     title: Determinism under concurrency
-    weight: 0.06
   - id: scale
     module: scale
     title: Behaviour at scale
+  - id: integration
+    module: integration
+    title: End-to-end workflows
+
+# The scored layer.
+groups:
+  - id: grading
+    title: Grading a bundle end to end
+    weight: 0.13
+  - id: limits
+    title: Enforcing the limits
+    weight: 0.09
+  - id: session
+    title: Reconstructing a session
+    weight: 0.10
+  - id: audit
+    title: Auditing the chain
+    weight: 0.13
+  - id: recovery
+    title: Surviving a crash
+    weight: 0.13
+  - id: integrity
+    title: Reporting the integrity signals
+    weight: 0.09
+  - id: comparison
+    title: Comparing output
+    weight: 0.04
+  - id: interactive
+    title: Running an interactive problem
+    weight: 0.06
+  - id: determinism
+    title: Producing the same bytes every time
+    weight: 0.11
+  - id: scale
+    title: Working at the stated sizes
+    weight: 0.06
+  - id: integration
+    title: Holding together end to end
     weight: 0.06
 
 # Gates run before any check. A gate that fails ends the run with NO SCORE and
 # one named reason, because a solution that will not build or will not answer
-# produces a page of unrelated check failures that say nothing about what went
-# wrong.
+# produces a page of unrelated failures that say nothing about what went wrong.
 #
 # No score is not a score of zero, and the runner refuses to render it as one. A
 # gate stops the run before any requirement is examined, so the result carries

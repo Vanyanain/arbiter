@@ -1,17 +1,32 @@
-  component                  passed   total   weight   earned
-  -----------------------------------------------------------
-  resource-limits                28      28     0.09     9.00
-  grading-scoring                64      64     0.13    13.00
-  session-reconstruction         36      36     0.10    10.00
-  audit-chain                    40      40     0.13    13.00
-  crash-resume                   15      15     0.13    13.00
-  integrity-signals              23      23     0.09     9.00
-  output-comparison              29      29     0.04     4.00
-  interactive                     9       9     0.06     6.00
-  byte-determinism               14      14     0.11    11.00
-  concurrency-determinism        13      13     0.06     6.00
-  scale                          20      20     0.06     6.00
-  -----------------------------------------------------------
-  total                         291     291     1.00   100.00
+  scored area      passed   scenarios   weight   earned
+  -----------------------------------------------------
+  grading               6           6     0.13    13.00
+  limits                4           4     0.09     9.00
+  session               5           5     0.10    10.00
+  audit                 6           6     0.13    13.00
+  recovery              4           4     0.13    13.00
+  integrity             4           4     0.09     9.00
+  comparison            2           2     0.04     4.00
+  interactive           2           2     0.06     6.00
+  determinism           4           4     0.11    11.00
+  scale                 5           5     0.06     6.00
+  integration           4           4     0.06     6.00
+  -----------------------------------------------------
+  total                46          46     1.00   100.00
+
+  diagnostics (not scored)
+
+    resource-limits            28 /   28   complete
+    grading-scoring            64 /   64   complete
+    session-reconstruction     36 /   36   complete
+    audit-chain                40 /   40   complete
+    crash-resume               15 /   15   complete
+    integrity-signals          23 /   23   complete
+    output-comparison          29 /   29   complete
+    interactive                 9 /    9   complete
+    byte-determinism           14 /   14   complete
+    concurrency-determinism    13 /   13   complete
+    scale                      20 /   20   complete
+    integration                25 /   25   complete
 
 score 100.00%

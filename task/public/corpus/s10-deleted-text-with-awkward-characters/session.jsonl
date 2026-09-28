@@ -1,0 +1,6 @@
+{"id":"e1","seq":1,"t":1757980001000,"type":"insert","pos":0,"text":"head "}
+{"id":"e2","seq":2,"t":1757980002000,"type":"insert","pos":5,"text":"a\"b\\c/d\u0001e\u001ff\tg\nhéi中j😀k"}
+{"id":"e3","seq":3,"t":1757980003000,"type":"run"}
+{"id":"e4","seq":4,"t":1757980004000,"type":"delete","pos":5,"len":21}
+{"id":"e5","seq":5,"t":1757980005000,"type":"insert","pos":5,"text":"tail"}
+{"id":"e6","seq":6,"t":1757980006000,"type":"snapshot","sha256":"d260a42d48adc1549a339f9e9c1e4681a3f3e1faf6322406b11337abdb30b5db"}

@@ -1,0 +1,1 @@
+{"deleted_fragments":[{"seq":4,"text":"XYZZY"}],"events_applied":6,"final_sha256":"5dfb7ff6f2cff2e51ae0e7a0aaecfce1218721d9bb96ecc4e0be77985082f361","max_severity":null,"schema":"arbiter/session/1","signals":[],"stats":{"deleted_chars":5,"final_chars":46,"inserted_chars":51,"pasted_external_chars":0,"pasted_internal_chars":0,"run_count":1},"status":"OK","stopped_at_seq":null}

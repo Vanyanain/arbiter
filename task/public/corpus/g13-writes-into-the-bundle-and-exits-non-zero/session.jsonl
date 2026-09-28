@@ -1,0 +1,3 @@
+{"id":"e1","seq":1,"t":1757980001000,"type":"insert","pos":0,"text":"import os, sys\nmode = sys.stdin.read().strip()\nbundle = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))\nif mode == \"write\":\n    with open(os.path.join(bundle, \"note.txt\"), \"w\") as fh:\n        fh.write(\"left behind\\n\")\nif mode == \"both\":\n    with open(os.path.join(bundle, \"note.txt\"), \"w\") as fh:\n        fh.write(\"left behind\\n\")\n    sys.exit(7)\nif mode == \"fail\":\n    sys.exit(7)\nprint(\"fine\")\n"}
+{"id":"e2","seq":2,"t":1757980002000,"type":"run"}
+{"id":"e3","seq":3,"t":1757980003000,"type":"snapshot","sha256":"50646de42dd3a62fa85ccd65a583d418ddd1e68677fb1318d48197d3fc2cff27"}

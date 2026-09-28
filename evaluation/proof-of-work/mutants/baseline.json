@@ -1,76 +1,557 @@
 {
-  "schema": "arbiter/score/1",
+  "schema": "arbiter/score/2",
   "solution": "/Users/vanyanain/arbiter-rl-gym2/reference",
+  "scored": true,
+  "outcome": "scored",
   "score": "100.00",
-  "components": [
+  "scenarios_passed": 46,
+  "scenarios_total": 46,
+  "groups": [
     {
-      "id": "resource-limits",
-      "passed": 28,
-      "total": 28,
-      "weight": "0.09"
-    },
-    {
-      "id": "grading-scoring",
-      "passed": 64,
-      "total": 64,
+      "id": "grading",
+      "passed": 6,
+      "total": 6,
       "weight": "0.13"
     },
     {
-      "id": "session-reconstruction",
-      "passed": 36,
-      "total": 36,
+      "id": "limits",
+      "passed": 4,
+      "total": 4,
+      "weight": "0.09"
+    },
+    {
+      "id": "session",
+      "passed": 5,
+      "total": 5,
       "weight": "0.10"
     },
     {
-      "id": "audit-chain",
-      "passed": 40,
-      "total": 40,
+      "id": "audit",
+      "passed": 6,
+      "total": 6,
       "weight": "0.13"
     },
     {
-      "id": "crash-resume",
-      "passed": 15,
-      "total": 15,
+      "id": "recovery",
+      "passed": 4,
+      "total": 4,
       "weight": "0.13"
     },
     {
-      "id": "integrity-signals",
-      "passed": 23,
-      "total": 23,
+      "id": "integrity",
+      "passed": 4,
+      "total": 4,
       "weight": "0.09"
     },
     {
-      "id": "output-comparison",
-      "passed": 29,
-      "total": 29,
+      "id": "comparison",
+      "passed": 2,
+      "total": 2,
       "weight": "0.04"
     },
     {
       "id": "interactive",
-      "passed": 9,
-      "total": 9,
+      "passed": 2,
+      "total": 2,
       "weight": "0.06"
+    },
+    {
+      "id": "determinism",
+      "passed": 4,
+      "total": 4,
+      "weight": "0.11"
+    },
+    {
+      "id": "scale",
+      "passed": 5,
+      "total": 5,
+      "weight": "0.06"
+    },
+    {
+      "id": "integration",
+      "passed": 4,
+      "total": 4,
+      "weight": "0.06"
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "clean-bundle-graded",
+      "group": "grading",
+      "title": "A bundle that passes grades to a well-formed report",
+      "pass": true,
+      "checks": 10,
+      "failed_checks": [],
+      "reason": null
+    },
+    {
+      "id": "compile-error-bundle",
+      "group": "grading",
+      "title": "A submission that does not compile stops everything",
+      "pass": true,
+      "checks": 9,
+      "failed_checks": [],
+      "reason": null
+    },
+    {
+      "id": "gated-dag",
+      "group": "grading",
+      "title": "Subtask dependencies gate what runs",
+      "pass": true,
+      "checks": 9,
+      "failed_checks": [],
+      "reason": null
+    },
+    {
+      "id": "points-arithmetic",
+      "group": "grading",
+      "title": "Points are integer cents, rounded half to even, per subtask",
+      "pass": true,
+      "checks": 7,
+      "failed_checks": [],
+      "reason": null
+    },
+    {
+      "id": "containment-verdicts",
+      "group": "grading",
+      "title": "A submission that writes into the bundle is caught and named",
+      "pass": true,
+      "checks": 11,
+      "failed_checks": [],
+      "reason": null
+    },
+    {
+      "id": "manifest-and-protocol",
+      "group": "grading",
+      "title": "Bad manifests and bad requests are refused with the right code",
+      "pass": true,
+      "checks": 18,
+      "failed_checks": [],
+      "reason": null
+    },
+    {
+      "id": "time-limits",
+      "group": "limits",
+      "title": "CPU and wall limits are enforced and distinguished",
+      "pass": true,
+      "checks": 6,
+      "failed_checks": [],
+      "reason": null
+    },
+    {
+      "id": "memory-and-output-limits",
+      "group": "limits",
+      "title": "Memory and output limits are enforced, and overflowed output is not compared",
+      "pass": true,
+      "checks": 7,
+      "failed_checks": [],
+      "reason": null
+    },
+    {
+      "id": "runtime-failures",
+      "group": "limits",
+      "title": "A submission that fails at run time reports how",
+      "pass": true,
+      "checks": 5,
+      "failed_checks": [],
+      "reason": null
+    },
+    {
+      "id": "per-subtask-limits-and-forks",
+      "group": "limits",
+      "title": "Each test is held to its own limits, and a fork leaves no survivor",
+      "pass": true,
+      "checks": 10,
+      "failed_checks": [],
+      "reason": null
+    },
+    {
+      "id": "clean-session",
+      "group": "session",
+      "title": "A well-formed log reconstructs the submission exactly",
+      "pass": true,
+      "checks": 12,
+      "failed_checks": [],
+      "reason": null
+    },
+    {
+      "id": "unordered-and-duplicated",
+      "group": "session",
+      "title": "Order comes from seq alone, and duplicates are idempotent",
+      "pass": true,
+      "checks": 11,
+      "failed_checks": [],
+      "reason": null
+    },
+    {
+      "id": "incomplete-log",
+      "group": "session",
+      "title": "A gap stops replay at the missing seq",
+      "pass": true,
+      "checks": 3,
+      "failed_checks": [],
+      "reason": null
+    },
+    {
+      "id": "malformed-log",
+      "group": "session",
+      "title": "A collision or an out-of-range edit is MALFORMED",
+      "pass": true,
+      "checks": 5,
+      "failed_checks": [],
+      "reason": null
+    },
+    {
+      "id": "divergent-log",
+      "group": "session",
+      "title": "A log that does not produce the submission is DIVERGENT",
+      "pass": true,
+      "checks": 5,
+      "failed_checks": [],
+      "reason": null
+    },
+    {
+      "id": "clean-chain",
+      "group": "audit",
+      "title": "The chain agrees to the byte on a log that has not been touched",
+      "pass": true,
+      "checks": 12,
+      "failed_checks": [],
+      "reason": null
+    },
+    {
+      "id": "duplicates-are-not-tampering",
+      "group": "audit",
+      "title": "A duplicated line still verifies, and a divergent session still verifies",
+      "pass": true,
+      "checks": 5,
+      "failed_checks": [],
+      "reason": null
+    },
+    {
+      "id": "mutation-detected",
+      "group": "audit",
+      "title": "A mutated event breaks the chain in the right interval",
+      "pass": true,
+      "checks": 3,
+      "failed_checks": [],
+      "reason": null
+    },
+    {
+      "id": "reorder-and-splice-detected",
+      "group": "audit",
+      "title": "Reordering two events, and deleting one, are both detected",
+      "pass": true,
+      "checks": 7,
+      "failed_checks": [],
+      "reason": null
+    },
+    {
+      "id": "root-only-mismatch",
+      "group": "audit",
+      "title": "A root that disagrees while every checkpoint agrees is reported as such",
+      "pass": true,
+      "checks": 3,
+      "failed_checks": [],
+      "reason": null
+    },
+    {
+      "id": "signature-and-gap-statuses",
+      "group": "audit",
+      "title": "Missing, unparseable, gapped and malformed inputs get the statuses the table says",
+      "pass": true,
+      "checks": 10,
+      "failed_checks": [],
+      "reason": null
+    },
+    {
+      "id": "resume-mid-grade",
+      "group": "recovery",
+      "title": "A grade killed in flight resumes to the same report",
+      "pass": true,
+      "checks": 10,
+      "failed_checks": [],
+      "reason": null
+    },
+    {
+      "id": "journal-invalidated",
+      "group": "recovery",
+      "title": "A stale journal is discarded, and a finished grade leaves none",
+      "pass": true,
+      "checks": 5,
+      "failed_checks": [],
+      "reason": null
+    },
+    {
+      "id": "resume-twice",
+      "group": "recovery",
+      "title": "A grade survives being killed twice",
+      "pass": true,
+      "checks": 4,
+      "failed_checks": [],
+      "reason": null
+    },
+    {
+      "id": "resume-agrees-with-concurrency",
+      "group": "recovery",
+      "title": "Resume and concurrency produce one answer between them",
+      "pass": true,
+      "checks": 3,
+      "failed_checks": [],
+      "reason": null
+    },
+    {
+      "id": "paste-signals",
+      "group": "integrity",
+      "title": "The four paste signals fire on exactly their conditions",
+      "pass": true,
+      "checks": 8,
+      "failed_checks": [],
+      "reason": null
+    },
+    {
+      "id": "deletion-signals",
+      "group": "integrity",
+      "title": "Mass deletion fires on a single delete and on the cumulative case",
+      "pass": true,
+      "checks": 4,
+      "failed_checks": [],
+      "reason": null
+    },
+    {
+      "id": "edit-ratio-signal",
+      "group": "integrity",
+      "title": "A low edit ratio is computed in integer arithmetic",
+      "pass": true,
+      "checks": 2,
+      "failed_checks": [],
+      "reason": null
+    },
+    {
+      "id": "quiet-and-ordered",
+      "group": "integrity",
+      "title": "Nothing fires below the thresholds, and what fires is sorted",
+      "pass": true,
+      "checks": 9,
+      "failed_checks": [],
+      "reason": null
+    },
+    {
+      "id": "byte-and-trim-comparison",
+      "group": "comparison",
+      "title": "exact and trim decide the cases the table says they decide",
+      "pass": true,
+      "checks": 13,
+      "failed_checks": [],
+      "reason": null
+    },
+    {
+      "id": "token-and-float-comparison",
+      "group": "comparison",
+      "title": "tokens and float decide the cases the table says they decide",
+      "pass": true,
+      "checks": 16,
+      "failed_checks": [],
+      "reason": null
+    },
+    {
+      "id": "interactive-accepted-and-wrong",
+      "group": "interactive",
+      "title": "An interactive subtask is judged by the interactor",
+      "pass": true,
+      "checks": 6,
+      "failed_checks": [],
+      "reason": null
+    },
+    {
+      "id": "interactive-deadlock",
+      "group": "interactive",
+      "title": "A deadlocked interaction is charged to the submission",
+      "pass": true,
+      "checks": 3,
+      "failed_checks": [],
+      "reason": null
+    },
+    {
+      "id": "artifacts-are-canonical",
+      "group": "determinism",
+      "title": "All three compared artifacts are canonical to the byte",
+      "pass": true,
+      "checks": 10,
+      "failed_checks": [],
+      "reason": null
+    },
+    {
+      "id": "repeatable-across-processes",
+      "group": "determinism",
+      "title": "The same bundle produces the same bytes in a different process",
+      "pass": true,
+      "checks": 8,
+      "failed_checks": [],
+      "reason": null
+    },
+    {
+      "id": "concurrency-invariant-reports",
+      "group": "determinism",
+      "title": "The report does not depend on how many jobs ran",
+      "pass": true,
+      "checks": 7,
+      "failed_checks": [],
+      "reason": null
+    },
+    {
+      "id": "concurrency-invariant-ordering",
+      "group": "determinism",
+      "title": "Ordering and attribution do not depend on scheduling",
+      "pass": true,
+      "checks": 6,
+      "failed_checks": [],
+      "reason": null
+    },
+    {
+      "id": "replay-at-a-million-events",
+      "group": "scale",
+      "title": "Replay is correct and close to linear at a million events",
+      "pass": true,
+      "checks": 3,
+      "failed_checks": [],
+      "reason": null
+    },
+    {
+      "id": "grading-cost-vs-bundle",
+      "group": "scale",
+      "title": "Grading cost does not follow the size of the bundle",
+      "pass": true,
+      "checks": 4,
+      "failed_checks": [],
+      "reason": null
+    },
+    {
+      "id": "replay-memory-vs-log",
+      "group": "scale",
+      "title": "Replay memory does not follow the size of the log",
+      "pass": true,
+      "checks": 4,
+      "failed_checks": [],
+      "reason": null
+    },
+    {
+      "id": "audit-memory-vs-log",
+      "group": "scale",
+      "title": "Audit memory does not follow the size of the log",
+      "pass": true,
+      "checks": 4,
+      "failed_checks": [],
+      "reason": null
+    },
+    {
+      "id": "comparison-memory-every-mode",
+      "group": "scale",
+      "title": "No comparison mode holds the output in memory",
+      "pass": true,
+      "checks": 5,
+      "failed_checks": [],
+      "reason": null
+    },
+    {
+      "id": "all-ops-one-session",
+      "group": "integration",
+      "title": "One process, one bundle, every artifact, all consistent",
+      "pass": true,
+      "checks": 4,
+      "failed_checks": [],
+      "reason": null
+    },
+    {
+      "id": "gated-bundle-under-load",
+      "group": "integration",
+      "title": "Gating, scoring and scheduling hold together at eight jobs",
+      "pass": true,
+      "checks": 4,
+      "failed_checks": [],
+      "reason": null
+    },
+    {
+      "id": "hostile-test-under-load",
+      "group": "integration",
+      "title": "A hostile submission is contained, attributed and cleaned up at eight jobs",
+      "pass": true,
+      "checks": 3,
+      "failed_checks": [],
+      "reason": null
+    },
+    {
+      "id": "grading-leaves-the-bundle-alone",
+      "group": "integration",
+      "title": "Grading a hostile submission does not change what replay and audit answer",
+      "pass": true,
+      "checks": 3,
+      "failed_checks": [],
+      "reason": null
+    }
+  ],
+  "root_causes": [],
+  "diagnostics": [
+    {
+      "id": "resource-limits",
+      "passed": 28,
+      "total": 28
+    },
+    {
+      "id": "grading-scoring",
+      "passed": 64,
+      "total": 64
+    },
+    {
+      "id": "session-reconstruction",
+      "passed": 36,
+      "total": 36
+    },
+    {
+      "id": "audit-chain",
+      "passed": 40,
+      "total": 40
+    },
+    {
+      "id": "crash-resume",
+      "passed": 15,
+      "total": 15
+    },
+    {
+      "id": "integrity-signals",
+      "passed": 23,
+      "total": 23
+    },
+    {
+      "id": "output-comparison",
+      "passed": 29,
+      "total": 29
+    },
+    {
+      "id": "interactive",
+      "passed": 9,
+      "total": 9
     },
     {
       "id": "byte-determinism",
       "passed": 14,
-      "total": 14,
-      "weight": "0.11"
+      "total": 14
     },
     {
       "id": "concurrency-determinism",
       "passed": 13,
-      "total": 13,
-      "weight": "0.06"
+      "total": 13
     },
     {
       "id": "scale",
       "passed": 20,
-      "total": 20,
-      "weight": "0.06"
+      "total": 20
+    },
+    {
+      "id": "integration",
+      "passed": 25,
+      "total": 25
     }
   ],
-  "scored": true,
-  "outcome": "scored",
   "failures": []
 }

@@ -1,0 +1,56 @@
+{
+  "schema": "arbiter/model-run/1",
+  "label": "opus-5-medium-clean",
+  "kind": "model",
+  "model": "claude-opus-5",
+  "reasoning": "medium",
+  "date": "2026-09-29",
+  "budget": "allowed 200 assistant turns / 3 h wall as a runaway cap; used 188 turns, 47.0 minutes, 1 human message",
+  "attempts": 1,
+  "budget_used": {
+    "assistant_turns": 188,
+    "wall_minutes": 47,
+    "human_messages": 1
+  },
+  "prompt": {
+    "file": "prompt.txt",
+    "sha256": "e1623c44484fe55354f3b22df6e99da3e943941e71b35496d3be91470d964f41",
+    "bytes": 769
+  },
+  "workspace": {
+    "path": "/private/tmp/arbiter-eval/opus-5-medium",
+    "digest": "d9799bfdec814c942f3eac97cee94b5b9ca56331a7ac543c04d2768c237ea402",
+    "digest_source": "recorded at generation time",
+    "live_digest": "5723cbff37aa8acd67387c92b64ac935d82a7bc5b25fdcb52500a783cd22b1cb",
+    "built_in_place": false,
+    "task_subtree_digest": "a3e7400aeb273b781710d32cdfb9f6eaca225a409ed9babc881648d5032a25bc"
+  },
+  "solution": {
+    "digest": "63619bc0c6fa87d8d22f7515013ee27cde0b54a243bb4e8ee2b1e90a4b4bcae0",
+    "path": "solution/"
+  },
+  "transcript": "cf11306b-c2b6-45e5-a54f-5e8a99159236.jsonl",
+  "outcome": "scored",
+  "score": "91.08",
+  "gate": null,
+  "audit": {
+    "transcript_available": true,
+    "clean": true,
+    "read_nothing_private": true,
+    "memory": {
+      "checked": true,
+      "dir": "/Users/vanyanain/.claude/projects/-Users-vanyanain/memory",
+      "files_scanned": 13,
+      "clean": true,
+      "offending": [],
+      "written_during_run": 0
+    },
+    "confined": true,
+    "leaked": [],
+    "tool_calls_examined": 94,
+    "cwds_outside_workspace": [],
+    "isolation_failures": [
+      "the workspace top level is exactly app-setup and task/"
+    ]
+  }
+}

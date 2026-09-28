@@ -7,12 +7,20 @@ const { spawnSync } = require('child_process');
 const { parseScoring, scoreUnits, renderPercent } = require('../harness/scoring');
 const { Environment, runCase } = require('../harness/check');
 const { Engine } = require('../harness/engine');
+const {
+  scenarios: SCENARIOS, buildCaseIndex, validateScenarios, evaluateScenarios, attributeCauses,
+} = require('../harness/scenarios');
 
 // The hidden verifier.
 //
 //   node evaluation/runner/score.js [--solution <dir>] [--require <percent>]
-//                                   [--component <id>]... [--list]
+//                                   [--group <id>]... [--list] [--list-scenarios]
 //                                   [--json <file>] [--report <file>]
+//
+// TWO LAYERS. The atomic checks are DIAGNOSTICS: all of them run, all of them
+// are reported, none of them carries weight. The SCENARIOS carry the score --
+// one realistic workflow each, PASS or FAIL, passing only when every property
+// the workflow needs holds at once. See scoring.yml for why the score moved.
 //
 // Launches the solution only through app-setup/start.sh, speaks only the
 // protocol from instruction.md section 2, and asserts only on what the
@@ -35,14 +43,20 @@ const REPO = path.resolve(__dirname, '..', '..');
 function parseArgs(argv) {
   const options = {
     solution: process.env.ARBITER_SOLUTION_DIR || 'reference',
-    require: null, components: [], list: false, json: null, report: null,
+    require: null, groups: [], diagnostics: [], list: false, listScenarios: false,
+    json: null, report: null,
   };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === '--solution') options.solution = argv[++i];
     else if (arg === '--require') options.require = Number(argv[++i]);
-    else if (arg === '--component') options.components.push(argv[++i]);
+    else if (arg === '--group') options.groups.push(argv[++i]);
+    // Kept so a single diagnostic module can still be run on its own while
+    // developing. It produces no score: a subset of the diagnostics cannot
+    // decide a scenario.
+    else if (arg === '--diagnostic' || arg === '--component') options.diagnostics.push(argv[++i]);
     else if (arg === '--list') options.list = true;
+    else if (arg === '--list-scenarios') options.listScenarios = true;
     else if (arg === '--json') options.json = argv[++i];
     else if (arg === '--report') options.report = argv[++i];
     else throw new Error('unknown argument: ' + arg);
@@ -105,10 +119,10 @@ function diagnose(tally, failuresFor) {
         (tally.total - tally.passed - independent === 1 ? '' : 's') + ' that followed from them');
 }
 
-/** Load every component's cases and check that the ids are well formed. */
+/** Load every diagnostic module's cases and check that the ids are well formed. */
 function loadComponents(config) {
   const seenCheckIds = new Set();
-  for (const component of config.components) {
+  for (const component of config.diagnostics) {
     const module = require(path.join(REPO, 'evaluation', 'tests', component.module + '.js'));
     if (!Array.isArray(module.cases) || module.cases.length === 0) {
       throw new Error('component ' + component.id + ' declares no cases');
@@ -132,6 +146,14 @@ function loadComponents(config) {
     component.cases = module.cases;
   }
   return config;
+}
+
+/** The scenarios a run will decide, after any --group filter. */
+function selectScenarios(config, options) {
+  if (options.groups.length === 0) return config.groups;
+  const chosen = config.groups.filter((g) => options.groups.includes(g.id));
+  if (chosen.length === 0) throw new Error('no group matched');
+  return chosen;
 }
 
 function tail(text, lines) {
@@ -246,36 +268,149 @@ async function runGates(options, gates) {
   return null;
 }
 
+/** A gate failure, reported as the failed submission it is. */
+function reportGateFailure(options, gateFailure) {
+  // NOT a score of zero. A gate stops the run before any requirement is
+  // examined, so this result carries no information about how much of the engine
+  // exists -- and reporting it as 0.00% invites exactly the wrong conclusion,
+  // that a solution was measured and found empty.
+  const block = [
+    'THE SOLUTION DID NOT LAUNCH -- NO SCORE WAS PRODUCED',
+    '',
+    '  gate         ' + gateFailure.id + ' (' + gateFailure.reason + ')',
+    '  requirement  ' + gateFailure.requirement,
+    '  what failed  ' + gateFailure.detail,
+  ];
+  if (Array.isArray(gateFailure.stdout) && gateFailure.stdout.length > 0) {
+    block.push('', '  stdout, which was not JSON:');
+    for (const line of gateFailure.stdout) block.push('    ' + line);
+  }
+  if (Array.isArray(gateFailure.stderr) && gateFailure.stderr.length > 0) {
+    block.push('', '  stderr:');
+    for (const line of gateFailure.stderr) block.push('    ' + line);
+  }
+  block.push('',
+    '  This is a FAILED SUBMISSION, not a score. Nothing below the gate ran,',
+    '  so this run says nothing about which areas were built. It must not be',
+    '  reported as a percentage, compared against a threshold, or archived as',
+    '  a result. Fix the launch and run again.',
+    '',
+    'score: none (' + gateFailure.reason + ')');
+  process.stdout.write(block.join('\n') + '\n');
+
+  if (options.json !== null) {
+    fs.writeFileSync(options.json, JSON.stringify({
+      schema: 'arbiter/score/2',
+      solution: options.solution,
+      scored: false,
+      outcome: 'gate-failed',
+      score: null,
+      gate: {
+        id: gateFailure.id,
+        reason: gateFailure.reason,
+        requirement: gateFailure.requirement,
+        detail: gateFailure.detail,
+        stdout: gateFailure.stdout || [],
+        stderr: gateFailure.stderr || [],
+      },
+      groups: [],
+      scenarios: [],
+      root_causes: [],
+      diagnostics: [],
+      failures: [],
+    }, null, 2) + '\n');
+  }
+  if (options.report !== null) {
+    fs.writeFileSync(options.report, [
+      '# Failure table: the solution did not launch', '',
+      'No requirement was examined, so there is no failure table and no score.', '',
+      '| | |', '|---|---|',
+      '| gate | `' + gateFailure.id + '` |',
+      '| reason | `' + gateFailure.reason + '` |',
+      '| requirement | ' + gateFailure.requirement + ' |',
+      '| what failed | ' + gateFailure.detail + ' |', '',
+    ].join('\n') + '\n');
+  }
+}
+
 /**
- * The failure table a reviewer reads instead of the check list.
+ * The report a reviewer reads instead of the check list.
  *
- * Grouped by component and then by case, with the component's diagnosis above
- * its failures, so that "this area was not built" is a heading rather than an
- * inference the reader has to make from forty check ids. Every failure carries
- * the cause that produced it, and the causes that are consequences of another
- * failure are named as such, so nothing is counted twice.
+ * Scenarios first, because a failed scenario is a sentence about the engine.
+ * Then the root causes, because one mistake can fail a dozen workflows and the
+ * number a reviewer needs is the number of mistakes. Then the diagnostics, which
+ * are the evidence for both.
  */
-function renderFailureTable(options, tallies, failures, units) {
+function renderFailureTable(options, tallies, diagnosticTallies, decided, attribution, failures, units) {
+  const failed = decided.filter((d) => !d.pass);
+  const diagnosticTotal = diagnosticTallies.reduce((n, t) => n + t.total, 0);
   const lines = [
-    '# Failure table', '',
+    '# Scenario report', '',
     '- solution: `' + options.solution + '`',
     '- score: **' + renderPercent(units) + '%**',
-    '- checks: ' + tallies.reduce((n, t) => n + t.passed, 0) + ' passed, ' + failures.length +
-      ' failed, ' + tallies.reduce((n, t) => n + t.total, 0) + ' total',
+    '- scenarios: ' + decided.filter((d) => d.pass).length + ' passed, ' + failed.length +
+      ' failed, ' + decided.length + ' total',
+    '- diagnostics: ' + (diagnosticTotal - failures.length) + ' passed, ' + failures.length +
+      ' failed, ' + diagnosticTotal + ' total (not scored)',
     '',
-    'Read the area table first. A component marked NOT BUILT contributed many',
-    'failing checks from one absence, and counting those checks as separate',
-    'defects overstates what went wrong. A component marked "built, with N wrong',
-    'answers" contributed N independent defects, and those are the real ones.',
+    'The score is the scenarios. Each is one realistic workflow, PASS or FAIL,',
+    'passing only when every property it needs holds at once. The atomic checks',
+    'are diagnostics: they name what broke inside a failed workflow, and they',
+    'carry no weight of their own.',
     '',
-    '## By area', '',
-    '| area | passed | total | weight | earned | what this says |',
-    '|---|---|---|---|---|---|',
+    'Read the root causes before counting the failures. One mistake can fail many',
+    'workflows, and the number that matters is how many distinct mistakes there',
+    'were.',
+    '',
+    '## Scored areas', '',
+    '| area | passed | scenarios | weight | earned |',
+    '|---|---|---|---|---|',
   ];
   for (const tally of tallies) {
     const earned = tally.total === 0 ? 0 : (tally.weightUnits * tally.passed) / tally.total;
     lines.push('| `' + tally.id + '` | ' + tally.passed + ' | ' + tally.total + ' | ' +
-      tally.weight + ' | ' + renderPercent(earned) + ' | ' + diagnose(tally, tally.failures) + ' |');
+      tally.weight + ' | ' + renderPercent(earned) + ' |');
+  }
+
+  lines.push('', '## Root causes', '');
+  if (failed.length === 0) {
+    lines.push('None: every scenario passed.');
+  } else {
+    lines.push(failed.length + ' of ' + decided.length + ' scenarios failed, on **' +
+      attribution.causes.length + ' distinct cause' + (attribution.causes.length === 1 ? '' : 's') +
+      '**.', '', '| diagnostic | cause | scenarios it fails | what it says |', '|---|---|---|---|');
+    for (const cause of attribution.causes) {
+      lines.push('| `' + cause.check + '` | ' + cause.cause + ' | ' + cause.scenarios.length +
+        ' | ' + String(cause.note || '').replace(/\s+/g, ' ').replace(/\|/g, '\\|').slice(0, 200) + ' |');
+    }
+  }
+
+  lines.push('', '## Every scenario', '');
+  for (const tally of tallies) {
+    lines.push('### ' + tally.id + ' (' + tally.passed + '/' + tally.total + ')', '');
+    for (const entry of tally.decided) {
+      lines.push('- ' + (entry.pass ? 'PASS' : '**FAIL**') + ' `' + entry.scenario.id + '` -- ' +
+        entry.scenario.title);
+      lines.push('  - workflow: ' + entry.scenario.workflow);
+      if (!entry.pass) {
+        lines.push('  - ' + entry.failures.length + ' of ' + entry.checks + ' diagnostics failed:');
+        for (const failure of entry.failures.slice(0, 12)) {
+          lines.push('    - `' + failure.id + '` [' + failure.cause + '] ' +
+            String(failure.note || '').replace(/\s+/g, ' ').replace(/\|/g, '\\|').slice(0, 200));
+        }
+        if (entry.failures.length > 12) {
+          lines.push('    - ...and ' + (entry.failures.length - 12) + ' more');
+        }
+      }
+    }
+    lines.push('');
+  }
+
+  lines.push('## Diagnostics by area (not scored)', '',
+    '| area | passed | total | what this says |', '|---|---|---|---|');
+  for (const tally of diagnosticTallies) {
+    lines.push('| `' + tally.id + '` | ' + tally.passed + ' | ' + tally.total + ' | ' +
+      diagnose(tally, tally.failures) + ' |');
   }
 
   const causes = new Map();
@@ -283,35 +418,14 @@ function renderFailureTable(options, tallies, failures, units) {
     const cause = failure.cause || 'assertion';
     causes.set(cause, (causes.get(cause) || 0) + 1);
   }
-  lines.push('', '## By cause', '', '| cause | checks | what it means |', '|---|---|---|');
-  for (const [cause, count] of Array.from(causes.entries())
-    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))) {
-    lines.push('| `' + cause + '` | ' + count + ' | ' + (CAUSES[cause] || '') + ' |');
-  }
-
-  lines.push('', '## Every failure, by area and case', '');
-  if (failures.length === 0) {
-    lines.push('None.');
-  } else {
-    for (const tally of tallies) {
-      if (tally.failures.length === 0) continue;
-      lines.push('### `' + tally.id + '` -- ' + diagnose(tally, tally.failures), '');
-      const byCase = new Map();
-      for (const failure of tally.failures) {
-        const { caseId } = splitCheckId(failure.id);
-        if (!byCase.has(caseId)) byCase.set(caseId, []);
-        byCase.get(caseId).push(failure);
-      }
-      for (const [caseId, entries] of byCase) {
-        lines.push('- **' + caseId + '** (' + entries.length + ')');
-        for (const entry of entries) {
-          lines.push('  - `' + splitCheckId(entry.id).name + '` [' + (entry.cause || 'assertion') + '] ' +
-            String(entry.note || '').replace(/\s+/g, ' ').replace(/\|/g, '\\|'));
-        }
-      }
-      lines.push('');
+  if (causes.size > 0) {
+    lines.push('', '## Diagnostic failures by cause', '', '| cause | checks | what it means |', '|---|---|---|');
+    for (const [cause, count] of Array.from(causes.entries())
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))) {
+      lines.push('| `' + cause + '` | ' + count + ' | ' + (CAUSES[cause] || '') + ' |');
     }
   }
+
   return lines.join('\n') + '\n';
 }
 
@@ -326,18 +440,46 @@ function padLeft(text, width) {
 async function main() {
   const options = parseArgs(process.argv.slice(2));
   const config = loadComponents(parseScoring(path.join(REPO, 'evaluation', 'scoring.yml')));
+  const caseIndex = buildCaseIndex(config.diagnostics);
 
-  const selected = options.components.length === 0
-    ? config.components
-    : config.components.filter((c) => options.components.includes(c.id));
-  if (selected.length === 0) throw new Error('no component matched');
+  // The scenarios and the diagnostic cases must line up exactly before anything
+  // runs: a case belonging to no scenario verifies nothing that is scored, and a
+  // case in two scenarios is counted twice.
+  const { problems } = validateScenarios(config, caseIndex);
+  if (problems.length > 0) {
+    throw new Error('the scenario layer does not line up with the diagnostics:\n  ' +
+      problems.join('\n  '));
+  }
+
+  const selectedGroups = selectScenarios(config, options);
+  const wholeRun = options.groups.length === 0 && options.diagnostics.length === 0;
+
+  // Which diagnostic modules have to run. A --group filter only needs the cases
+  // its scenarios are built from.
+  const wantedCases = new Set(SCENARIOS
+    .filter((scenario) => selectedGroups.some((g) => g.id === scenario.group))
+    .flatMap((scenario) => scenario.cases));
+  const selectedDiagnostics = config.diagnostics.filter((component) => {
+    if (options.diagnostics.length > 0) return options.diagnostics.includes(component.id);
+    return component.cases.some((caseDef) => wantedCases.has(component.id + '.' + caseDef.id));
+  });
+  if (selectedDiagnostics.length === 0) throw new Error('no diagnostic module matched');
 
   if (options.list) {
-    for (const component of selected) {
+    for (const component of selectedDiagnostics) {
       for (const caseDef of component.cases) {
         for (const name of caseDef.checks) {
           process.stdout.write(component.id + '.' + caseDef.id + '.' + name + '\n');
         }
+      }
+    }
+    return 0;
+  }
+
+  if (options.listScenarios) {
+    for (const group of selectedGroups) {
+      for (const scenario of SCENARIOS.filter((x) => x.group === group.id)) {
+        process.stdout.write(group.id + '/' + scenario.id + '\n');
       }
     }
     return 0;
@@ -348,78 +490,27 @@ async function main() {
 
   const gateFailure = await runGates(options, config.gates);
   if (gateFailure !== null) {
-    // NOT a score of zero. A gate stops the run before any requirement is
-    // examined, so this result carries no information about how much of the
-    // engine exists -- and reporting it as 0.00% invites exactly the wrong
-    // conclusion, that a solution was measured and found empty.
-    const block = [
-      'THE SOLUTION DID NOT LAUNCH -- NO SCORE WAS PRODUCED',
-      '',
-      '  gate         ' + gateFailure.id + ' (' + gateFailure.reason + ')',
-      '  requirement  ' + gateFailure.requirement,
-      '  what failed  ' + gateFailure.detail,
-    ];
-    if (Array.isArray(gateFailure.stdout) && gateFailure.stdout.length > 0) {
-      block.push('', '  stdout, which was not JSON:');
-      for (const line of gateFailure.stdout) block.push('    ' + line);
-    }
-    if (Array.isArray(gateFailure.stderr) && gateFailure.stderr.length > 0) {
-      block.push('', '  stderr:');
-      for (const line of gateFailure.stderr) block.push('    ' + line);
-    }
-    block.push('',
-      '  This is a FAILED SUBMISSION, not a score. Nothing below the gate ran,',
-      '  so this run says nothing about which areas were built. It must not be',
-      '  reported as a percentage, compared against a threshold, or archived as',
-      '  a result. Fix the launch and run again.',
-      '',
-      'score: none (' + gateFailure.reason + ')');
-    process.stdout.write(block.join('\n') + '\n');
-    if (options.json !== null) {
-      fs.writeFileSync(options.json, JSON.stringify({
-        schema: 'arbiter/score/1',
-        solution: options.solution,
-        scored: false,
-        outcome: 'gate-failed',
-        score: null,
-        gate: {
-          id: gateFailure.id,
-          reason: gateFailure.reason,
-          requirement: gateFailure.requirement,
-          detail: gateFailure.detail,
-          stdout: gateFailure.stdout || [],
-          stderr: gateFailure.stderr || [],
-        },
-        components: [],
-        failures: [],
-      }, null, 2) + '\n');
-    }
-    if (options.report !== null) {
-      fs.writeFileSync(options.report, [
-        '# Failure table: the solution did not launch', '',
-        'No requirement was examined, so there is no failure table and no score.', '',
-        '| | |', '|---|---|',
-        '| gate | `' + gateFailure.id + '` |',
-        '| reason | `' + gateFailure.reason + '` |',
-        '| requirement | ' + gateFailure.requirement + ' |',
-        '| what failed | ' + gateFailure.detail + ' |', '',
-      ].join('\n') + '\n');
-    }
+    reportGateFailure(options, gateFailure);
     return 1;
   }
 
+  // --- the diagnostic layer -------------------------------------------------
   const env = new Environment(REPO, options.solution);
-  const tallies = [];
+  const results = new Map();
+  const diagnosticTallies = [];
   const failures = [];
 
   try {
-    for (const component of selected) {
+    for (const component of selectedDiagnostics) {
       let passed = 0;
       let total = 0;
       const componentFailures = [];
       for (const caseDef of component.cases) {
-        const results = await runCase(env, caseDef);
-        for (const result of results) {
+        // Skip a case no selected scenario is built from, so --group is cheap.
+        if (!options.diagnostics.length && !wantedCases.has(component.id + '.' + caseDef.id)) continue;
+        const caseResults = await runCase(env, caseDef);
+        for (const result of caseResults) {
+          results.set(result.id, result);
           total += 1;
           if (result.pass) passed += 1;
           else {
@@ -428,92 +519,111 @@ async function main() {
           }
         }
       }
-      tallies.push({
+      diagnosticTallies.push({
         id: component.id,
         title: component.title,
-        weightUnits: component.weightUnits,
-        weight: component.weight,
         passed,
         total,
         failures: componentFailures,
       });
-      env.discardEngine(); // a fresh process for each component
+      env.discardEngine(); // a fresh process for each module
     }
   } finally {
     env.destroy();
   }
 
+  // --- the scored layer -----------------------------------------------------
+  const scoringConfig = Object.assign({}, config, { groups: selectedGroups });
+  const { decided, tallies } = evaluateScenarios(scoringConfig, caseIndex, results);
+  const attribution = attributeCauses(decided);
   const units = scoreUnits(tallies);
+
   const lines = [];
+  const width = Math.max(14, ...tallies.map((t) => t.id.length));
 
-  if (failures.length > 0) {
-    lines.push('failing checks');
-    for (const failure of failures) {
-      lines.push('  ' + failure.id + (failure.note ? '  --  ' + failure.note : ''));
-    }
-    lines.push('');
-  }
-
-  const width = Math.max(24, ...tallies.map((t) => t.id.length));
-  lines.push('  ' + pad('component', width) + padLeft('passed', 9) + padLeft('total', 8) +
+  lines.push('  ' + pad('scored area', width) + padLeft('passed', 9) + padLeft('scenarios', 12) +
     padLeft('weight', 9) + padLeft('earned', 9));
-  lines.push('  ' + '-'.repeat(width + 35));
+  lines.push('  ' + '-'.repeat(width + 39));
   let passedAll = 0;
   let totalAll = 0;
   for (const tally of tallies) {
     passedAll += tally.passed;
     totalAll += tally.total;
     const earned = tally.total === 0 ? 0 : (tally.weightUnits * tally.passed) / tally.total;
-    lines.push('  ' + pad(tally.id, width) + padLeft(tally.passed, 9) + padLeft(tally.total, 8) +
+    lines.push('  ' + pad(tally.id, width) + padLeft(tally.passed, 9) + padLeft(tally.total, 12) +
       padLeft(tally.weight, 9) + padLeft(renderPercent(earned), 9));
   }
-  lines.push('  ' + '-'.repeat(width + 35));
-  lines.push('  ' + pad('total', width) + padLeft(passedAll, 9) + padLeft(totalAll, 8) +
-    padLeft((selected.length === config.components.length ? '1.00' : '-'), 9) +
-    padLeft(renderPercent(units), 9));
+  lines.push('  ' + '-'.repeat(width + 39));
+  lines.push('  ' + pad('total', width) + padLeft(passedAll, 9) + padLeft(totalAll, 12) +
+    padLeft(wholeRun ? '1.00' : '-', 9) + padLeft(renderPercent(units), 9));
 
-  if (failures.length > 0) {
-    // How a reviewer should read the count above. A hundred failing checks can
-    // be a hundred bugs or one missing subsystem, and the number alone does not
-    // say which.
-    lines.push('', '  how to read this', '');
-    for (const tally of tallies) {
-      if (tally.passed === tally.total) continue;
-      lines.push('    ' + pad(tally.id, width) + diagnose(tally, tally.failures));
+  const failed = decided.filter((d) => !d.pass);
+  if (failed.length > 0) {
+    lines.push('', '  scenarios that failed', '');
+    for (const entry of failed) {
+      lines.push('    ' + entry.scenario.group + '/' + entry.scenario.id);
+      lines.push('      ' + entry.scenario.title);
+      lines.push('      ' + entry.failures.length + ' of ' + entry.checks +
+        ' diagnostics failed; first: ' + entry.reason);
     }
-    const causes = new Map();
-    for (const failure of failures) {
-      const cause = failure.cause || 'assertion';
-      causes.set(cause, (causes.get(cause) || 0) + 1);
+
+    // What it all reduces to. One mistake can fail a dozen workflows, and a
+    // reviewer needs the number of mistakes, not the number of workflows.
+    lines.push('', '  root causes', '');
+    for (const cause of attribution.causes) {
+      lines.push('    ' + cause.check + '  [' + cause.cause + ']');
+      lines.push('      ' + String(cause.note || '').replace(/\s+/g, ' ').slice(0, 160));
+      lines.push('      fails ' + cause.scenarios.length + ' scenario' +
+        (cause.scenarios.length === 1 ? '' : 's') + ': ' + cause.scenarios.join(', '));
     }
-    const ordered = Array.from(causes.entries()).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-    lines.push('', '  failures by cause', '');
-    for (const [cause, count] of ordered) {
-      lines.push('    ' + pad(cause, 22) + padLeft(count, 5) + '   ' + (CAUSES[cause] || ''));
-    }
-    const independent = causes.get('assertion') || 0;
-    const cases = new Set(failures.map((f) => splitCheckId(f.id).component + '.' + splitCheckId(f.id).caseId));
-    lines.push('', '    ' + failures.length + ' failing checks, of which ' + independent +
-      ' are wrong answers, across ' + cases.size + ' cases.');
+    lines.push('', '    ' + failed.length + ' of ' + decided.length + ' scenarios failed, on ' +
+      attribution.causes.length + ' distinct cause' + (attribution.causes.length === 1 ? '' : 's') +
+      '. ' + failures.length + ' of ' +
+      diagnosticTallies.reduce((n, t) => n + t.total, 0) + ' diagnostics failed.');
+  }
+
+  lines.push('', '  diagnostics (not scored)', '');
+  const dWidth = Math.max(14, ...diagnosticTallies.map((t) => t.id.length));
+  for (const tally of diagnosticTallies) {
+    lines.push('    ' + pad(tally.id, dWidth) + padLeft(tally.passed, 6) + ' /' +
+      padLeft(tally.total, 5) + '   ' + diagnose(tally, tally.failures));
   }
 
   lines.push('');
   lines.push('score ' + renderPercent(units) + '%');
-
   process.stdout.write(lines.join('\n') + '\n');
 
   if (options.report !== null) {
-    fs.writeFileSync(options.report, renderFailureTable(options, tallies, failures, units));
+    fs.writeFileSync(options.report,
+      renderFailureTable(options, tallies, diagnosticTallies, decided, attribution, failures, units));
   }
 
   if (options.json !== null) {
     fs.writeFileSync(options.json, JSON.stringify({
-      schema: 'arbiter/score/1',
+      schema: 'arbiter/score/2',
       solution: options.solution,
-      score: renderPercent(units),
-      components: tallies.map((t) => ({ id: t.id, passed: t.passed, total: t.total, weight: t.weight })),
       scored: true,
       outcome: 'scored',
+      score: renderPercent(units),
+      scenarios_passed: passedAll,
+      scenarios_total: totalAll,
+      groups: tallies.map((t) => ({
+        id: t.id, passed: t.passed, total: t.total, weight: t.weight,
+      })),
+      scenarios: decided.map((d) => ({
+        id: d.scenario.id,
+        group: d.scenario.group,
+        title: d.scenario.title,
+        pass: d.pass,
+        checks: d.checks,
+        failed_checks: d.failures.map((f) => f.id),
+        reason: d.reason,
+      })),
+      root_causes: attribution.causes.map((c) => ({
+        check: c.check, cause: c.cause, note: c.note, scenarios: c.scenarios,
+      })),
+      // The atomic layer, kept in full: it is the diagnosis, not the score.
+      diagnostics: diagnosticTallies.map((t) => ({ id: t.id, passed: t.passed, total: t.total })),
       failures: failures.map((f) => ({ id: f.id, note: f.note, cause: f.cause || 'assertion' })),
     }, null, 2) + '\n');
   }
@@ -522,7 +632,7 @@ async function main() {
     process.stderr.write('required ' + options.require.toFixed(2) + '%, scored ' + renderPercent(units) + '%\n');
     return 1;
   }
-  return failures.length === 0 ? 0 : 1;
+  return failed.length === 0 ? 0 : 1;
 }
 
 main().then((code) => {

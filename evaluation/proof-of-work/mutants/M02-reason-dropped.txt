@@ -10,47 +10,71 @@
 #   +     entry.reason = null;
 #
 # score before: 100.00
-# score after:  96.44
+# score after:  90.25
 # threshold:    below 99.00
 # killed:       yes
 
-failing checks
-  resource-limits.cpu.test  --  got {"exit_code":null,"reason":null,"signal":"SIGKILL","verdict":"TLE"}, expected {"exit_code":null,"reason":"cpu","signal":"SIGKILL","verdict":"TLE"}
-  resource-limits.wall.test  --  got {"exit_code":null,"reason":null,"signal":"SIGKILL","verdict":"TLE"}, expected {"exit_code":null,"reason":"wall","signal":"SIGKILL","verdict":"TLE"}
-  resource-limits.memory.test  --  got {"exit_code":null,"reason":null,"signal":"SIGKILL","verdict":"MLE"}, expected {"exit_code":null,"reason":"rss","signal":"SIGKILL","verdict":"MLE"}
-  resource-limits.output.test  --  got {"exit_code":null,"reason":null,"signal":"SIGKILL","verdict":"OLE"}, expected {"exit_code":null,"reason":"stdout","signal":"SIGKILL","verdict":"OLE"}
-  resource-limits.output_not_compared.test  --  got {"exit_code":null,"reason":null,"signal":"SIGKILL","verdict":"OLE"}, expected {"exit_code":null,"reason":"stdout","signal":"SIGKILL","verdict":"OLE"}
-  resource-limits.subtask_overrides.cpu_override  --  got {"reason":null,"verdict":"TLE"}, expected {"reason":"cpu","verdict":"TLE"}
-  resource-limits.subtask_overrides.output_override  --  got {"reason":null,"verdict":"OLE"}, expected {"reason":"stdout","verdict":"OLE"}
-  resource-limits.subtask_overrides.wall_override  --  got {"reason":null,"verdict":"TLE"}, expected {"reason":"wall","verdict":"TLE"}
-  resource-limits.subtask_overrides.memory_override  --  got {"reason":null,"verdict":"MLE"}, expected {"reason":"rss","verdict":"MLE"}
-  interactive.deadlock.test  --  got {"exit_code":null,"reason":null,"signal":"SIGKILL","verdict":"TLE"}, expected {"exit_code":null,"reason":"wall","signal":"SIGKILL","verdict":"TLE"}
+  scored area      passed   scenarios   weight   earned
+  -----------------------------------------------------
+  grading               6           6     0.13    13.00
+  limits                1           4     0.09     2.25
+  session               5           5     0.10    10.00
+  audit                 6           6     0.13    13.00
+  recovery              4           4     0.13    13.00
+  integrity             4           4     0.09     9.00
+  comparison            2           2     0.04     4.00
+  interactive           1           2     0.06     3.00
+  determinism           4           4     0.11    11.00
+  scale                 5           5     0.06     6.00
+  integration           4           4     0.06     6.00
+  -----------------------------------------------------
+  total                42          46     1.00    90.25
 
-  component                  passed   total   weight   earned
-  -----------------------------------------------------------
-  resource-limits                19      28     0.09     6.11
-  grading-scoring                64      64     0.13    13.00
-  session-reconstruction         36      36     0.10    10.00
-  audit-chain                    40      40     0.13    13.00
-  crash-resume                   15      15     0.13    13.00
-  integrity-signals              23      23     0.09     9.00
-  output-comparison              29      29     0.04     4.00
-  interactive                     8       9     0.06     5.33
-  byte-determinism               14      14     0.11    11.00
-  concurrency-determinism        13      13     0.06     6.00
-  scale                          20      20     0.06     6.00
-  -----------------------------------------------------------
-  total                         281     291     1.00    96.44
+  scenarios that failed
 
-  how to read this
+    limits/time-limits
+      CPU and wall limits are enforced and distinguished
+      2 of 6 diagnostics failed; first: resource-limits.cpu.test -- got {"exit_code":null,"reason":null,"signal":"SIGKILL","verdict":"TLE"}, expected {"exit_code":null,"reason":"cpu","signal":"SIGKILL","verdict":"TLE"}
+    limits/memory-and-output-limits
+      Memory and output limits are enforced, and overflowed output is not compared
+      3 of 7 diagnostics failed; first: resource-limits.memory.test -- got {"exit_code":null,"reason":null,"signal":"SIGKILL","verdict":"MLE"}, expected {"exit_code":null,"reason":"rss","signal":"SIGKILL","verdict":"MLE"}
+    limits/per-subtask-limits-and-forks
+      Each test is held to its own limits, and a fork leaves no survivor
+      4 of 10 diagnostics failed; first: resource-limits.subtask_overrides.cpu_override -- got {"reason":null,"verdict":"TLE"}, expected {"reason":"cpu","verdict":"TLE"}
+    interactive/interactive-deadlock
+      A deadlocked interaction is charged to the submission
+      1 of 3 diagnostics failed; first: interactive.deadlock.test -- got {"exit_code":null,"reason":null,"signal":"SIGKILL","verdict":"TLE"}, expected {"exit_code":null,"reason":"wall","signal":"SIGKILL","verdict":"TLE"}
 
-    resource-limits         built, with 9 wrong answers
-    interactive             built, with 1 wrong answer
+  root causes
 
-  failures by cause
+    resource-limits.cpu.test  [assertion]
+      got {"exit_code":null,"reason":null,"signal":"SIGKILL","verdict":"TLE"}, expected {"exit_code":null,"reason":"cpu","signal":"SIGKILL","verdict":"TLE"}
+      fails 1 scenario: time-limits
+    resource-limits.memory.test  [assertion]
+      got {"exit_code":null,"reason":null,"signal":"SIGKILL","verdict":"MLE"}, expected {"exit_code":null,"reason":"rss","signal":"SIGKILL","verdict":"MLE"}
+      fails 1 scenario: memory-and-output-limits
+    resource-limits.subtask_overrides.cpu_override  [assertion]
+      got {"reason":null,"verdict":"TLE"}, expected {"reason":"cpu","verdict":"TLE"}
+      fails 1 scenario: per-subtask-limits-and-forks
+    interactive.deadlock.test  [assertion]
+      got {"exit_code":null,"reason":null,"signal":"SIGKILL","verdict":"TLE"}, expected {"exit_code":null,"reason":"wall","signal":"SIGKILL","verdict":"TLE"}
+      fails 1 scenario: interactive-deadlock
 
-    assertion                10   a rule was applied and the answer was wrong
+    4 of 46 scenarios failed, on 4 distinct causes. 10 of 316 diagnostics failed.
 
-    10 failing checks, of which 10 are wrong answers, across 7 cases.
+  diagnostics (not scored)
 
-score 96.44%
+    resource-limits            19 /   28   built, with 9 wrong answers
+    grading-scoring            64 /   64   complete
+    session-reconstruction     36 /   36   complete
+    audit-chain                40 /   40   complete
+    crash-resume               15 /   15   complete
+    integrity-signals          23 /   23   complete
+    output-comparison          29 /   29   complete
+    interactive                 8 /    9   built, with 1 wrong answer
+    byte-determinism           14 /   14   complete
+    concurrency-determinism    13 /   13   complete
+    scale                      20 /   20   complete
+    integration                25 /   25   complete
+
+score 90.25%

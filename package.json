@@ -18,6 +18,9 @@
     "lint": "node evaluation/runner/lint.js",
     "score:model": "node evaluation/runner/score-model.js",
     "compare:models": "node evaluation/runner/score-model.js --compare",
-    "check:memory": "node evaluation/runner/check-memory.js"
+    "check:memory": "node evaluation/runner/check-memory.js",
+    "list:scenarios": "node evaluation/runner/score.js --list-scenarios",
+    "build:corpus": "node evaluation/runner/build-corpus.js",
+    "check:derivability": "node evaluation/runner/derivability.js"
   }
 }

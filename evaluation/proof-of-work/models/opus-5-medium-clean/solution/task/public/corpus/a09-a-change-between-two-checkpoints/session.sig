@@ -1,0 +1,1 @@
+{"schema":"arbiter/sig/1","interval":5,"checkpoints":[{"seq":5,"h":"eb8d0d09bde92e6ed2d2a8903d61663eee0b2fd6cc8df48255d044b9d2062b41"},{"seq":10,"h":"bb413b5a4e2d70651dfc76d3a105e31d2551a5de16c15b91cf01ab4bb03506ef"}],"root":"0d41ddecdf4803d49f73bd413ea28c36ef98c3ca507e059aba0bea6bfdb292b6"}

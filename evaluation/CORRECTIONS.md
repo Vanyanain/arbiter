@@ -189,3 +189,96 @@ diagnosis (`NOT BUILT: the solution never answered for this area`; `built, with 
 wrong answers`), a table of causes, and the line that matters: *N failing checks,
 of which M are wrong answers*. `--report` writes the same thing as a markdown
 table grouped by area and case.
+
+---
+
+## C10. I invented a requirement, and a model was right to fail it
+
+**Added.** An integration scenario asserted `bundle_left_clean`: after grading a
+submission that writes into the bundle, the planted file must be gone.
+
+**Measured.** An Opus build failed it, and my first reading of the result reported
+it as a containment defect that concurrency had exposed.
+
+**Actually.** Section 4.4 requires the change to be **detected** and the path
+**reported**. It says nothing about restoring the bundle. That engine grades in
+place, detects the write, reports `SEC` with the right path list, and grades the
+same bundle twice to byte-identical reports — measured, at jobs 1, 4 and 8, and
+across two consecutive grades. It satisfies the section as written. The reference
+grades in a private per-test copy and so never has anything to restore, and I had
+turned that implementation detail into a scored requirement.
+
+**Changed.** The check is deleted, not promoted into the specification. Adding the
+rule after watching a model fail it would be engineering a failure, which is
+precisely what a reviewer asking "does this low score reflect genuine
+incompleteness" is looking for. The consequences that *are* spec-backed — the
+report is reproducible, and replay and audit answer the same after a hostile grade
+— are tested elsewhere, and that engine passes them.
+
+The lesson is about the direction of a check, not this check. One turn earlier I
+had argued against chasing a target with weights. This was the same mistake in
+different clothes, and it survived about an hour.
+
+---
+
+## C11. A verdict that had been under-specified since Phase 4
+
+**Found.** `grading-scoring.compile_error.tests_empty` requires a subtask with
+verdict `CE` to carry an empty `tests` array. The reference does. An Opus build
+emitted the test entry with verdict `CE` instead.
+
+**Actually.** Section 4.1 said "no test is executed" and "`trace.json` lists no
+tests"; section 9 gave the empty-array rule for `SKIPPED` only. Both renderings
+were defensible, and the check had been asserting one of them since the suite was
+written.
+
+**Changed.** Section 9 now says a subtask whose verdict is `SKIPPED` **or** `CE`
+carries an empty `tests` array, because no test ran and there is no entry to
+report. That is a clarification of a rule the suite already enforced — but it was
+made after a model read it the other way, so every number below is given twice:
+with the failure standing, and with it discounted.
+
+---
+
+## C12. Scenario scoring amplifies a defect about tenfold, and that is not enough
+
+**Believed.** Scoring complete workflows instead of individual rules would cap
+what a frontier model can score, because an engine that builds eleven areas out of
+fourteen cannot pass the workflows in the other three.
+
+**Measured**, on an essentially independent Opus build (2,491 lines of Python, 11
+modules, its own rope and on-disk log index):
+
+| | scenarios | diagnostics | score |
+|---|---|---|---|
+| reference | 46 / 46 | 316 / 316 | **100.00%** |
+| Opus build, as scored | 45 / 46 | 315 / 316 | **97.83%** |
+| Opus build, CE ambiguity discounted | 46 / 46 | 316 / 316 | **100.00%** |
+
+**The mechanism is not at fault, and here is the control.** The same suite scored
+`_selftest-partial` -- the reference with one injected canonical-form bug, on a tree
+that predates the scale work -- at **70.25%, 30 of 46 scenarios**, against
+**86.53%** under the old per-rule scoring. The same defects cost sixteen more
+points, and two areas went to zero: `audit` 0/6, because a wrong canonical form
+breaks every chain, and `scale` 0/5, because that tree has none of the scale work.
+Conjunction punishes a real defect hard. It has nothing to punish in the Opus
+build.
+
+That run also gave the scale thresholds a third, independent confirmation, on an
+implementation that was never written to satisfy them: grading cost 7.9x against a
+1.5x bar, replay memory 7.5x against a 2x bar, and a million-event replay that
+never finished inside the 240-second guard.
+
+**The amplification is real.** Two failing checks out of 317 cost about 0.2 points
+under per-rule partial credit and 3.67 under scenario scoring — a factor of about
+ten, exactly the mechanism the change was made for.
+
+**It multiplies a number that is already almost zero.** Reaching 30% needs about 32
+of 46 workflows to fail. The root-cause attribution measured one distinct defect
+failing one scenario, so a defect costs one to two workflows; thirty-two failed
+workflows therefore needs something like twenty distinct defects. This build has
+one, and it is arguably a specification defect rather than an engine defect.
+
+So the gap is not a scoring-model gap of three times. It is a **defect-count gap of
+about twenty times**. No scoring model closes that, because scoring cannot
+manufacture defects an engine does not have.

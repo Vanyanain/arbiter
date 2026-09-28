@@ -1,0 +1,4 @@
+{"id":"e1","seq":1,"t":1757980001000,"type":"insert","pos":0,"text":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+{"id":"e2","seq":2,"t":1757980002000,"type":"run"}
+{"id":"e3","seq":3,"t":1757980003000,"type":"paste","pos":0,"text":"xxxxxxxxxxxxxxxxxxxx","origin":"external"}
+{"id":"e4","seq":4,"t":1757980004000,"type":"snapshot","sha256":"09ecb6ebc8bcefc733f6f2ec44f791abeed6a99edf0cc31519637898aebd52d8"}
