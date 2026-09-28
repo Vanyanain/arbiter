@@ -57,6 +57,29 @@ class Workspace {
   }
 }
 
+/**
+ * One word for why a case died.
+ *
+ * The distinction that matters to a reviewer is between a solution that
+ * answered and got a rule wrong, and a solution that never answered at all.
+ * The second produces a great many failing checks from a single cause, and a
+ * table that cannot tell them apart invites the reader to count one defect
+ * many times.
+ */
+const PROTOCOL_PHRASES = [
+  'no response within', 'exited before responding', 'no longer running',
+  'was not JSON', 'not a JSON object', 'response out of order',
+  'could not write to the solution',
+];
+
+function classifyError(err) {
+  const message = (err && err.message) || String(err);
+  if (PROTOCOL_PHRASES.some((phrase) => message.includes(phrase))) return 'protocol';
+  if (/ENOENT|no such file|could not be read/.test(message)) return 'missing-artifact';
+  if (/Unexpected token|JSON|Unexpected end of/.test(message)) return 'unparseable-artifact';
+  return 'case-error';
+}
+
 /** Deep equality that does not care about key order. */
 function stable(value) {
   if (value === undefined) return 'undefined';
@@ -113,14 +136,24 @@ class Context {
 
   // --- recording ----------------------------------------------------------
 
-  _record(name, pass, note) {
+  _record(name, pass, note, cause) {
     if (this.closed) return pass;
     const id = this.caseDef.component + '.' + this.caseDef.id + '.' + name;
     if (!this.caseDef.checks.includes(name)) {
       throw new Error('undeclared check ' + id);
     }
     if (this.results.has(name)) return pass;
-    this.results.set(name, { id, pass, note: pass ? '' : this.env.sanitise(note || '') });
+    this.results.set(name, {
+      id,
+      pass,
+      note: pass ? '' : this.env.sanitise(note || ''),
+      // Why it failed, in one word, so a reviewer can tell "this area was
+      // never built" from "this area was built and gets one rule wrong". A
+      // page of assertions reads as many bugs; a page of unreached checks
+      // reads as one missing subsystem, and the two deserve different
+      // conclusions.
+      cause: pass ? null : (cause || 'assertion'),
+    });
     return pass;
   }
 
@@ -141,6 +174,15 @@ class Context {
 
   fail(name, note) {
     return this._record(name, false, note);
+  }
+
+  /**
+   * A check this case deliberately did not attempt, because something it
+   * depends on already failed. Recorded as a failure -- the requirement is
+   * still unmet -- but never as an independent defect.
+   */
+  skip(name, why) {
+    return this._record(name, false, 'not attempted: ' + why, 'not-attempted');
   }
 
   // --- talking to the solution --------------------------------------------
@@ -255,10 +297,12 @@ async function runCase(env, caseDef) {
 
   let timer = null;
   let failureNote = null;
+  let failureCause = null;
 
   const capped = new Promise((resolve) => {
     timer = setTimeout(() => {
       failureNote = 'the case exceeded its ' + budget + ' ms budget';
+      failureCause = 'timeout';
       env.discardEngine();
       resolve();
     }, budget);
@@ -266,10 +310,14 @@ async function runCase(env, caseDef) {
 
   const body = (async () => {
     try {
-      ctx.bundle = ctx.copyFixture();
+      // A case with no fixture builds its own input. The scale cases do: a
+      // million-event log is a workload, not test data, and a repository is
+      // the wrong place to keep one.
+      ctx.bundle = caseDef.fixture === null ? null : ctx.copyFixture();
       await caseDef.run(ctx);
     } catch (err) {
       failureNote = env.sanitise(err && err.message ? err.message : String(err));
+      failureCause = classifyError(err);
       env.discardEngine();
     }
   })();
@@ -286,6 +334,7 @@ async function runCase(env, caseDef) {
       id: caseDef.component + '.' + caseDef.id + '.' + name,
       pass: false,
       note: failureNote || 'the case ended without reporting this check',
+      cause: failureCause || 'not-reached',
     };
   });
 }
@@ -338,5 +387,5 @@ class Environment {
 
 module.exports = {
   Environment, runCase, testEntry, subtaskEntry, moneyLiterals, stable,
-  DEFAULT_CASE_TIMEOUT_MS,
+  classifyError, DEFAULT_CASE_TIMEOUT_MS,
 };

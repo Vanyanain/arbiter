@@ -19,7 +19,7 @@
 #       const nonSkipped = subtaskEntries.filter((s) => s.verdict !== 'SKIPPED').map((s) => s.verdict);
 #
 # score before: 100.00
-# score after:  99.00
+# score after:  99.01
 # threshold:    below 99.90
 # killed:       yes
 
@@ -29,17 +29,29 @@ failing checks
 
   component                  passed   total   weight   earned
   -----------------------------------------------------------
-  resource-limits                28      28     0.10    10.00
-  grading-scoring                63      64     0.14    13.78
-  session-reconstruction         36      36     0.11    11.00
-  audit-chain                    40      40     0.14    14.00
+  resource-limits                28      28     0.09     9.00
+  grading-scoring                63      64     0.13    12.80
+  session-reconstruction         36      36     0.10    10.00
+  audit-chain                    40      40     0.13    13.00
   crash-resume                   15      15     0.13    13.00
-  integrity-signals              23      23     0.10    10.00
+  integrity-signals              23      23     0.09     9.00
   output-comparison              29      29     0.04     4.00
   interactive                     9       9     0.06     6.00
   byte-determinism               13      14     0.11    10.21
-  concurrency-determinism        13      13     0.07     7.00
+  concurrency-determinism        13      13     0.06     6.00
+  scale                          20      20     0.06     6.00
   -----------------------------------------------------------
-  total                         269     271     1.00    99.00
+  total                         289     291     1.00    99.01
 
-score 99.00%
+  how to read this
+
+    grading-scoring         built, with 1 wrong answer
+    byte-determinism        built, with 1 wrong answer
+
+  failures by cause
+
+    assertion                 2   a rule was applied and the answer was wrong
+
+    2 failing checks, of which 2 are wrong answers, across 2 cases.
+
+score 99.01%

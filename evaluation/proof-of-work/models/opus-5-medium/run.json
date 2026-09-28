@@ -35,7 +35,13 @@
   "audit": {
     "transcript_available": true,
     "clean": true,
+    "confined": false,
     "leaked": [],
+    "tool_calls_examined": 51,
+    "cwds_outside_workspace": [
+      "/Users/vanyanain",
+      "/Users/vanyanain/eval-runs"
+    ],
     "isolation_failures": [
       "the workspace top level is exactly app-setup and task/",
       "no ancestor of the workspace reaches a checkout of this project"

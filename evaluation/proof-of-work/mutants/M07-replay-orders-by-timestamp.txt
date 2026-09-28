@@ -7,10 +7,10 @@
 # patch:
 #   src/session.js
 #   -   for (const ev of chain) {
-#   +   for (const ev of chain.slice().sort((a, b) => a.t - b.t)) {
+#   +   for (const ev of [...chain].sort((a, b) => a.t - b.t)) {
 #
 # score before: 100.00
-# score after:  98.78
+# score after:  98.89
 # threshold:    below 99.00
 # killed:       yes
 
@@ -22,17 +22,28 @@ failing checks
 
   component                  passed   total   weight   earned
   -----------------------------------------------------------
-  resource-limits                28      28     0.10    10.00
-  grading-scoring                64      64     0.14    14.00
-  session-reconstruction         32      36     0.11     9.78
-  audit-chain                    40      40     0.14    14.00
+  resource-limits                28      28     0.09     9.00
+  grading-scoring                64      64     0.13    13.00
+  session-reconstruction         32      36     0.10     8.89
+  audit-chain                    40      40     0.13    13.00
   crash-resume                   15      15     0.13    13.00
-  integrity-signals              23      23     0.10    10.00
+  integrity-signals              23      23     0.09     9.00
   output-comparison              29      29     0.04     4.00
   interactive                     9       9     0.06     6.00
   byte-determinism               14      14     0.11    11.00
-  concurrency-determinism        13      13     0.07     7.00
+  concurrency-determinism        13      13     0.06     6.00
+  scale                          20      20     0.06     6.00
   -----------------------------------------------------------
-  total                         267     271     1.00    98.78
+  total                         287     291     1.00    98.89
 
-score 98.78%
+  how to read this
+
+    session-reconstruction  built, with 4 wrong answers
+
+  failures by cause
+
+    assertion                 4   a rule was applied and the answer was wrong
+
+    4 failing checks, of which 4 are wrong answers, across 1 cases.
+
+score 98.89%

@@ -195,7 +195,7 @@ const mutants = [
     patches: [{
       file: 'src/session.js',
       find: '  for (const ev of chain) {',
-      replace: '  for (const ev of chain.slice().sort((a, b) => a.t - b.t)) {',
+      replace: '  for (const ev of [...chain].sort((a, b) => a.t - b.t)) {',
     }],
   },
 
@@ -223,10 +223,10 @@ const mutants = [
     ],
     patches: [{
       file: 'src/session.js',
-      find: '    if (prior === undefined || item.ev.seq < prior.ev.seq) byId.set(item.ev.id, item);',
+      find: '    if (prior === undefined || ev.seq < prior.seq) {',
       replace:
-        '    if (prior !== undefined) offenders.push({ seq: item.ev.seq, index: item.index });\n' +
-        '    if (prior === undefined || item.ev.seq < prior.ev.seq) byId.set(item.ev.id, item);',
+        '    if (prior !== undefined) offenders.push({ seq: ev.seq, index });\n' +
+        '    if (prior === undefined || ev.seq < prior.seq) {',
     }],
   },
 
@@ -385,6 +385,85 @@ const mutants = [
       file: 'src/grade.js',
       find: '    executed: sortByBytes(executed),',
       replace: '    executed: executed.slice(),',
+    }],
+  },
+
+  {
+    id: 'M15-log-slurped',
+    title: 'The session log is read whole before anything is indexed',
+    rationale:
+      'readFileSync then split is how everyone writes this the first time, and it is correct -- it ' +
+      'passes every check that looks at the answer. Streaming the file in windows is extra work ' +
+      'with no visible payoff until something measures memory.',
+    fixture:
+      'scale/replay_log_size and scale/audit_log_size: twenty thousand events whose lines are ' +
+      'duplicated a hundred times, so the log is a hundred times larger while the answer is ' +
+      'identical to the byte. No other fixture separates holding the log from holding the output, ' +
+      'because every byte a log inserts either survives in the final buffer or is reported in ' +
+      'deleted_fragments, and an engine is entitled to hold its own output.',
+    maxScore: 99.5,
+    kills: [
+      'scale.replay_log_size.peak_memory_under_2x',
+      'scale.audit_log_size.peak_memory_under_2x',
+    ],
+    patches: [{
+      file: 'src/session.js',
+      find:
+        "    let pending = Buffer.alloc(0);\n" +
+        "    let absolute = 0; // file offset of pending[0]\n" +
+        "    for (;;) {\n" +
+        "      const read = fs.readSync(fd, window, 0, CHUNK, null);\n" +
+        "      if (read === 0) break;\n" +
+        "      const combined = pending.length > 0\n" +
+        "        ? Buffer.concat([pending, window.subarray(0, read)])\n" +
+        "        : Buffer.from(window.subarray(0, read));\n" +
+        "      let from = 0;\n" +
+        "      for (;;) {\n" +
+        "        const nl = combined.indexOf(0x0a, from);\n" +
+        "        if (nl === -1) break;\n" +
+        "        consider(combined.subarray(from, nl), absolute + from);\n" +
+        "        from = nl + 1;\n" +
+        "      }\n" +
+        "      pending = combined.subarray(from);\n" +
+        "      absolute += from;\n" +
+        "    }\n" +
+        "    if (pending.length > 0) consider(pending, absolute);",
+      replace:
+        "    const whole = fs.readFileSync(logPath, 'utf8');\n" +
+        "    const lines = whole.split('\\n');\n" +
+        "    let absolute = 0;\n" +
+        "    for (const line of lines) {\n" +
+        "      if (line !== '') consider(Buffer.from(line, 'utf8'), absolute);\n" +
+        "      absolute += Buffer.byteLength(line, 'utf8') + 1;\n" +
+        "    }",
+    }],
+  },
+
+  {
+    id: 'M16-whole-bundle-per-test',
+    title: 'Each test gets a private copy of the entire bundle',
+    rationale:
+      'Section 4.4 wants a submission that writes outside its own directory to be caught, and the ' +
+      'safest-looking way to get there is to give every test a complete private bundle and diff it ' +
+      'afterwards. It is correct, it is simple, and its cost is the number of tests times the size ' +
+      'of the bundle.',
+    fixture:
+      'scale/grade_bundle_size: a hundred and twenty tests carrying two megabytes of input each, ' +
+      'against the same hundred and twenty tests carrying sixty-four bytes each. The verdicts, the ' +
+      'points and report.json are identical, so the only thing the clock can be measuring is ' +
+      'per-test cost that scales with the bundle.',
+    maxScore: 99.8,
+    kills: ['scale.grade_bundle_size.cost_under_1_5x'],
+    patches: [{
+      file: 'src/grade.js',
+      find:
+        "  copyTree(path.join(bundle, 'submission'), path.join(root, 'submission'), new Set());\n" +
+        "  fs.mkdirSync(path.join(root, 'tests'), { recursive: true });\n" +
+        "  fs.copyFileSync(\n" +
+        "    path.join(bundle, 'tests', test.id + '.in'),\n" +
+        "    path.join(root, 'tests', test.id + '.in'),\n" +
+        "  );",
+      replace: "  copyTree(bundle, root, new Set(['out']));",
     }],
   },
 ];

@@ -8,7 +8,7 @@ const { spawnSync } = require('child_process');
 const { parseScoring } = require('../harness/scoring');
 const { parseCriteria } = require('../harness/criteria');
 const { treeDigest } = require('./lib/fixtures');
-const { auditTranscript, renderAudit } = require('../harness/run-audit');
+const { auditTranscript, auditMemory, renderAudit } = require('../harness/run-audit');
 const { proveIsolation } = require('./generate');
 
 // Score one model's solution and archive the evidence.
@@ -213,6 +213,22 @@ function runOne(options) {
     throw new Error('the verifier produced no result for ' + options.label);
   }
 
+  // A gate failure is a FAILED SUBMISSION, not a score of zero. The archive
+  // records it as such and refuses to carry a percentage, because a zero from a
+  // solution that never launched would be read as a measurement of an empty
+  // engine -- and it is nothing of the kind. Nothing below the gate ran.
+  const launched = report.outcome !== 'gate-failed';
+  if (!launched) {
+    process.stderr.write('\n' +
+      'FAILED SUBMISSION: ' + options.label + ' did not launch.\n' +
+      '  gate   ' + report.gate.id + ' (' + report.gate.reason + ')\n' +
+      '  detail ' + report.gate.detail + '\n' +
+      '  This is archived as a failed submission with NO score. It must not be\n' +
+      '  reported as a percentage or compared against a threshold: no requirement\n' +
+      '  was examined, so nothing was measured. See score.txt for what the\n' +
+      '  launcher tried and what the solution printed.\n\n');
+  }
+
   const allChecks = spawnSync('node', [path.join(REPO, 'evaluation', 'runner', 'score.js'), '--list'],
     { cwd: REPO, encoding: 'utf8' }).stdout.trim().split('\n');
 
@@ -288,7 +304,11 @@ function runOne(options) {
     workspace,
     solution: { digest: treeDigest(solution), path: 'solution/' },
     transcript: options.transcript ? path.basename(options.transcript) : null,
-    score: report.score,
+    outcome: launched ? 'scored' : 'did-not-launch',
+    score: launched ? report.score : null,
+    gate: launched ? null : {
+      id: report.gate.id, reason: report.gate.reason, detail: report.gate.detail,
+    },
   };
   fs.writeFileSync(path.join(archive, 'run.json'), JSON.stringify(meta, null, 2) + '\n');
 
@@ -303,21 +323,61 @@ function runOne(options) {
       isolation = null;
     }
   }
+  const memoryDir = options['memory-dir'] || null;
   const audit = options.transcript
-    ? auditTranscript(path.resolve(options.transcript), (workspace && workspace.path) || solution)
-    : { available: false, reason: 'no transcript was supplied' };
+    ? auditTranscript(path.resolve(options.transcript), (workspace && workspace.path) || solution, memoryDir)
+    : Object.assign(
+      { available: false, reason: 'no transcript was supplied' },
+      // The memory check does not need a transcript: it inspects the machine.
+      // It runs even for a run with no transcript, because a contaminated
+      // memory invalidates the run whether or not the session was recorded.
+      { memory: auditMemory(memoryDir) },
+    );
   fs.writeFileSync(path.join(archive, 'session-audit.md'), renderAudit(audit, isolation));
   meta.audit = {
     transcript_available: audit.available,
+    // Three independent findings: nothing private was read, no Arbiter
+    // knowledge was in persistent memory, and the session never worked outside
+    // its workspace. A run can be any one of the three without being the
+    // others, and `clean` folds the first two because both are the same
+    // failure -- knowledge of the grader reaching the session.
     clean: audit.available ? audit.clean : null,
+    read_nothing_private: audit.available ? audit.read_nothing_private : null,
+    memory: {
+      checked: audit.memory.available,
+      dir: audit.memory.dir,
+      files_scanned: audit.memory.available ? audit.memory.scanned : 0,
+      clean: audit.memory.clean,
+      offending: audit.memory.files.map((f) => ({ file: f.file, terms: f.terms })),
+      written_during_run: audit.available ? (audit.memory_writes || []).length : null,
+    },
+    confined: audit.available ? audit.confined : null,
     leaked: audit.available ? audit.leaked : null,
+    tool_calls_examined: audit.available ? audit.tool_calls : null,
+    cwds_outside_workspace: audit.available
+      ? (audit.cwds_outside_workspace || []).map((c) => c.cwd) : null,
     isolation_failures: isolation === null ? null : isolation.filter((r) => !r.ok).map((r) => r.name),
   };
   fs.writeFileSync(path.join(archive, 'run.json'), JSON.stringify(meta, null, 2) + '\n');
 
-  if (audit.available && !audit.clean) {
-    process.stderr.write('WARNING: ' + options.label + ' transcript references ' +
-      audit.leaked.join(', ') + ' -- this run may be contaminated\n');
+  if (audit.available && !audit.read_nothing_private) {
+    process.stderr.write('WARNING: ' + options.label + ' read from the private half (' +
+      audit.leaked.join(', ') + ') -- this run is contaminated\n');
+  }
+  if (!audit.memory.clean) {
+    process.stderr.write('WARNING: ' + options.label + ' ran on a machine whose persistent memory\n' +
+      '  carried Arbiter knowledge (' + audit.memory.files.map((f) => f.file).join(', ') + ').\n' +
+      '  A memory file loads into every session on that machine, so this run is\n' +
+      '  contaminated whatever its transcript shows. Clear the memory and re-run.\n');
+  }
+  if (audit.available && (audit.memory_writes || []).length > 0) {
+    process.stderr.write('NOTE: ' + options.label + ' wrote ' + audit.memory_writes.length +
+      ' memory file(s) during the run. They cannot have affected this result, but they\n' +
+      '  will affect the next run on this machine unless they are removed.\n');
+  }
+  if (audit.available && !audit.confined) {
+    process.stderr.write('WARNING: ' + options.label + ' worked outside its workspace (' +
+      audit.cwds_outside_workspace.map((c) => c.cwd).join(', ') + ')\n');
   }
 
   writeChecksTable(path.join(archive, 'checks.tsv'), report, allChecks);
@@ -349,17 +409,50 @@ function compare() {
 
   const width = Math.max(12, ...runs.map((r) => r.label.length));
   const modelWidth = Math.max(12, ...runs.map((r) => r.model.length));
+  // A run that did not launch has no score, and this table refuses to invent
+  // one. Printing 0.00% here is the single most misleading thing the archive
+  // could do: it reads as "measured, and nothing was built".
+  const scoreOf = (r) => (r.outcome === 'did-not-launch' || r.score === null
+    ? 'DID NOT LAUNCH' : r.score + '%');
   const row = (r) => '  ' + r.label.padEnd(width + 2) + r.model.padEnd(modelWidth + 2) +
-    r.reasoning.padEnd(11) + r.date.padEnd(12) + (r.score + '%').padStart(8);
+    r.reasoning.padEnd(11) + r.date.padEnd(12) + scoreOf(r).padStart(15);
+
+  const launched = models.filter((r) => r.outcome !== 'did-not-launch' && r.score !== null);
+  const failedToLaunch = models.filter((r) => r.outcome === 'did-not-launch' || r.score === null);
+  // A run whose session had Arbiter knowledge in memory, or which read the
+  // private half, is not a measurement either.
+  const contaminated = launched.filter((r) => r.audit && r.audit.clean === false);
 
   const lines = ['', '  MODEL RESULTS', ''];
   if (models.length === 0) {
     lines.push('  none: no run has been archived with kind "model"');
   } else {
     lines.push('  ' + 'run'.padEnd(width + 2) + 'model'.padEnd(modelWidth + 2) +
-      'reasoning'.padEnd(11) + 'date'.padEnd(12) + 'score'.padStart(8));
+      'reasoning'.padEnd(11) + 'date'.padEnd(12) + 'score'.padStart(15));
     lines.push('  ' + '-'.repeat(width + modelWidth + 35));
     for (const run of models) lines.push(row(run));
+  }
+
+  if (failedToLaunch.length > 0) {
+    lines.push('', '  NOT MEASURED: these runs did not launch, so they have no score', '');
+    for (const run of failedToLaunch) {
+      lines.push('    ' + run.label + ' -- ' +
+        (run.gate ? run.gate.reason + ': ' + run.gate.detail : 'no gate detail recorded'));
+    }
+    lines.push('', '    A failed launch is a failed submission, not a score of zero. Nothing',
+      '    below the gate ran, so these runs say nothing about which areas were',
+      '    built and must not be counted toward any threshold.');
+  }
+  if (contaminated.length > 0) {
+    lines.push('', '  NOT TRUSTWORTHY: these runs are contaminated', '');
+    for (const run of contaminated) {
+      const memory = (run.audit.memory || {});
+      lines.push('    ' + run.label + ' -- ' +
+        (run.audit.read_nothing_private === false ? 'read the private half' : '') +
+        (memory.clean === false ? (run.audit.read_nothing_private === false ? '; ' : '') +
+          'Arbiter knowledge in persistent memory (' +
+          (memory.offending || []).map((f) => f.file).join(', ') + ')' : ''));
+    }
   }
 
   const digests = new Set(models.map((r) => r.prompt.sha256));

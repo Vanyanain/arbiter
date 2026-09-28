@@ -1,0 +1,82 @@
+{
+  "schema": "arbiter/score/1",
+  "solution": "/var/folders/z8/7xfy9drs3zngry3mt0028cd80000gn/T/arbiter-mutants-Ra4BMh/M16-whole-bundle-per-test",
+  "score": "99.70",
+  "components": [
+    {
+      "id": "resource-limits",
+      "passed": 28,
+      "total": 28,
+      "weight": "0.09"
+    },
+    {
+      "id": "grading-scoring",
+      "passed": 64,
+      "total": 64,
+      "weight": "0.13"
+    },
+    {
+      "id": "session-reconstruction",
+      "passed": 36,
+      "total": 36,
+      "weight": "0.10"
+    },
+    {
+      "id": "audit-chain",
+      "passed": 40,
+      "total": 40,
+      "weight": "0.13"
+    },
+    {
+      "id": "crash-resume",
+      "passed": 15,
+      "total": 15,
+      "weight": "0.13"
+    },
+    {
+      "id": "integrity-signals",
+      "passed": 23,
+      "total": 23,
+      "weight": "0.09"
+    },
+    {
+      "id": "output-comparison",
+      "passed": 29,
+      "total": 29,
+      "weight": "0.04"
+    },
+    {
+      "id": "interactive",
+      "passed": 9,
+      "total": 9,
+      "weight": "0.06"
+    },
+    {
+      "id": "byte-determinism",
+      "passed": 14,
+      "total": 14,
+      "weight": "0.11"
+    },
+    {
+      "id": "concurrency-determinism",
+      "passed": 13,
+      "total": 13,
+      "weight": "0.06"
+    },
+    {
+      "id": "scale",
+      "passed": 19,
+      "total": 20,
+      "weight": "0.06"
+    }
+  ],
+  "scored": true,
+  "outcome": "scored",
+  "failures": [
+    {
+      "id": "scale.grade_bundle_size.cost_under_1_5x",
+      "note": "grading 120 tests cost 7.5x as much with 240 MB of test data as with 0 MB (11.74 s then 87.90 s); section 11 allows under 1.5x",
+      "cause": "assertion"
+    }
+  ]
+}

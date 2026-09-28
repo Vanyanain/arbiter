@@ -1,31 +1,31 @@
 {
   "schema": "arbiter/score/1",
-  "solution": "/var/folders/z8/7xfy9drs3zngry3mt0028cd80000gn/T/arbiter-mutants-0PeULB/M05-round-sum-once",
-  "score": "99.00",
+  "solution": "/var/folders/z8/7xfy9drs3zngry3mt0028cd80000gn/T/arbiter-mutants-Ra4BMh/M05-round-sum-once",
+  "score": "99.01",
   "components": [
     {
       "id": "resource-limits",
       "passed": 28,
       "total": 28,
-      "weight": "0.10"
+      "weight": "0.09"
     },
     {
       "id": "grading-scoring",
       "passed": 63,
       "total": 64,
-      "weight": "0.14"
+      "weight": "0.13"
     },
     {
       "id": "session-reconstruction",
       "passed": 36,
       "total": 36,
-      "weight": "0.11"
+      "weight": "0.10"
     },
     {
       "id": "audit-chain",
       "passed": 40,
       "total": 40,
-      "weight": "0.14"
+      "weight": "0.13"
     },
     {
       "id": "crash-resume",
@@ -37,7 +37,7 @@
       "id": "integrity-signals",
       "passed": 23,
       "total": 23,
-      "weight": "0.10"
+      "weight": "0.09"
     },
     {
       "id": "output-comparison",
@@ -61,17 +61,27 @@
       "id": "concurrency-determinism",
       "passed": 13,
       "total": 13,
-      "weight": "0.07"
+      "weight": "0.06"
+    },
+    {
+      "id": "scale",
+      "passed": 20,
+      "total": 20,
+      "weight": "0.06"
     }
   ],
+  "scored": true,
+  "outcome": "scored",
   "failures": [
     {
       "id": "grading-scoring.rounding_sum_order.score",
-      "note": "got 40.00, expected 39.99"
+      "note": "got 40.00, expected 39.99",
+      "cause": "assertion"
     },
     {
       "id": "byte-determinism.canonical_report.two_decimal_points",
-      "note": "got [\"40.00\",\"100.00\",\"11.33\"], expected [\"39.99\",\"100.00\",\"11.33\"]"
+      "note": "got [\"40.00\",\"100.00\",\"11.33\"], expected [\"39.99\",\"100.00\",\"11.33\"]",
+      "cause": "assertion"
     }
   ]
 }

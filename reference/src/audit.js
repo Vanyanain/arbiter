@@ -63,7 +63,7 @@ function auditSession(bundle, session) {
   const { head, bySeq } = chainHashes(events);
   const count = events.length;
   const root = count > 0 ? head : null;
-  const lastSeq = count > 0 ? events[count - 1].seq : null;
+  const lastSeq = count > 0 ? events.lastSeq : null;
 
   const sig = readSignature(bundle);
 

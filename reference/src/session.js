@@ -55,45 +55,77 @@ function shapeError(ev) {
  * {seq: number|null} describing the offending event.
  */
 function parseLog(logPath) {
-  const raw = fs.readFileSync(logPath, 'utf8');
-  const lines = raw.split('\n');
+  // Pass one: stream the file, and remember only where each event lives.
+  //
+  // Slurping the file and keeping a parsed object per line costs the whole log
+  // several times over -- the file as a string, a string per line, then an
+  // object per event with its text payload still attached. At a million events
+  // that measured over 600 MB. Here nothing but an offset, a length, a seq and
+  // an id survives pass one, so memory tracks the NUMBER of events, which
+  // de-duplication genuinely requires, and not the SIZE of what they carry.
+  const fd = fs.openSync(logPath, 'r');
+  const CHUNK = 1 << 20;
+  const window = Buffer.allocUnsafe(CHUNK);
 
   const offenders = [];
-  const parsed = [];
+  const byId = new Map();
+  let lineIndex = 0;
 
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i];
-    if (line.trim() === '') continue; // blank padding is not an event
+  const consider = (bytes, offset) => {
+    const index = lineIndex++;
+    const text = bytes.toString('utf8');
+    if (text.trim() === '') return; // blank padding is not an event
     let ev;
     try {
-      ev = JSON.parse(line);
+      ev = JSON.parse(text);
     } catch (err) {
-      offenders.push({ seq: null, index: i });
-      continue;
+      offenders.push({ seq: null, index });
+      return;
     }
     if (shapeError(ev)) {
-      offenders.push({ seq: isInt(ev && ev.seq) && ev.seq >= 1 ? ev.seq : null, index: i });
-      continue;
+      offenders.push({ seq: isInt(ev && ev.seq) && ev.seq >= 1 ? ev.seq : null, index });
+      return;
     }
-    parsed.push({ ev, index: i });
-  }
+    // Same id means the same event: keep the first in seq order, ties broken by
+    // file position, which is fixed and so deterministic.
+    const prior = byId.get(ev.id);
+    if (prior === undefined || ev.seq < prior.seq) {
+      byId.set(ev.id, { id: ev.id, seq: ev.seq, offset, length: bytes.length, index });
+    }
+  };
 
-  // De-duplicate by id: same id means the same event, keep the first in seq
-  // order (ties broken by file position, which is fixed and so deterministic).
-  const byId = new Map();
-  for (const item of parsed) {
-    const prior = byId.get(item.ev.id);
-    if (prior === undefined || item.ev.seq < prior.ev.seq) byId.set(item.ev.id, item);
+  try {
+    let pending = Buffer.alloc(0);
+    let absolute = 0; // file offset of pending[0]
+    for (;;) {
+      const read = fs.readSync(fd, window, 0, CHUNK, null);
+      if (read === 0) break;
+      const combined = pending.length > 0
+        ? Buffer.concat([pending, window.subarray(0, read)])
+        : Buffer.from(window.subarray(0, read));
+      let from = 0;
+      for (;;) {
+        const nl = combined.indexOf(0x0a, from);
+        if (nl === -1) break;
+        consider(combined.subarray(from, nl), absolute + from);
+        from = nl + 1;
+      }
+      pending = combined.subarray(from);
+      absolute += from;
+    }
+    if (pending.length > 0) consider(pending, absolute);
+  } finally {
+    fs.closeSync(fd);
   }
 
   const bySeq = new Map();
-  for (const item of Array.from(byId.values()).sort((a, b) => a.ev.seq - b.ev.seq || a.index - b.index)) {
-    const prior = bySeq.get(item.ev.seq);
+  for (const item of Array.from(byId.values()).sort((a, b) => a.seq - b.seq || a.index - b.index)) {
+    const prior = bySeq.get(item.seq);
     if (prior === undefined) {
-      bySeq.set(item.ev.seq, item);
-    } else if (prior.ev.id !== item.ev.id) {
+      bySeq.set(item.seq, item);
+    } else if (prior.id !== item.id) {
       // Same seq, different id: a malformed log (§5.1).
-      offenders.push({ seq: item.ev.seq, index: item.index });
+      offenders.push({ seq: item.seq, index: item.index });
     }
   }
 
@@ -108,7 +140,7 @@ function parseLog(logPath) {
   // The chain: contiguous from seq 1, stopping before a gap or before the
   // offending seq of a structural error.
   const stopBefore = structural !== null && structural.seq !== null ? structural.seq : Infinity;
-  const chain = [];
+  const entries = [];
   let gapAt = null;
   for (let seq = 1; ; seq++) {
     if (seq >= stopBefore) break;
@@ -118,11 +150,59 @@ function parseLog(logPath) {
       else if (bySeq.size > 0) gapAt = null;
       break;
     }
-    chain.push(item.ev);
+    entries.push(item);
   }
-  if (chain.length === 0 && bySeq.size > 0 && !bySeq.has(1) && stopBefore > 1) gapAt = 1;
+  if (entries.length === 0 && bySeq.size > 0 && !bySeq.has(1) && stopBefore > 1) gapAt = 1;
 
-  return { structural, chain, gapAt };
+  return { structural, chain: lazyChain(logPath, entries), gapAt };
+}
+
+/**
+ * The chain as an iterable that re-reads each event from the log on demand.
+ *
+ * Pass two. Both replay and audit walk the chain once, so re-reading a line
+ * costs one pread and keeps no payload alive afterwards. `length` is exposed
+ * because callers ask how many events chained without wanting the events.
+ */
+function lazyChain(logPath, entries) {
+  return {
+    length: entries.length,
+    // The last chained seq, taken from the index rather than by indexing the
+    // chain: a lazy walk has no random access, and this is the only position
+    // any caller needs.
+    lastSeq: entries.length > 0 ? entries[entries.length - 1].seq : null,
+    [Symbol.iterator]() {
+      let fd = null;
+      let at = 0;
+      const close = () => {
+        if (fd !== null) {
+          try {
+            fs.closeSync(fd);
+          } catch (err) { /* already gone */ }
+          fd = null;
+        }
+      };
+      return {
+        next() {
+          if (at >= entries.length) {
+            close();
+            return { done: true, value: undefined };
+          }
+          if (fd === null) fd = fs.openSync(logPath, 'r');
+          const entry = entries[at++];
+          const bytes = Buffer.allocUnsafe(entry.length);
+          fs.readSync(fd, bytes, 0, entry.length, entry.offset);
+          return { done: false, value: JSON.parse(bytes.toString('utf8')) };
+        },
+        // Replay breaks out of the walk on the first bad event; the descriptor
+        // has to close on that path too.
+        return() {
+          close();
+          return { done: true, value: undefined };
+        },
+      };
+    },
+  };
 }
 
 function maxSeq(bySeq) {
@@ -159,8 +239,10 @@ function replaySession(bundle, manifest) {
   let snapshotMismatchSeq = null;
 
   for (const ev of chain) {
+    let size = 0;
     if (ev.type === 'insert' || ev.type === 'paste') {
       const length = codepointLength(ev.text);
+      size = length;
       if (ev.pos > buffer.length) {
         pastEndSeq = ev.seq;
         break;
@@ -190,7 +272,18 @@ function replaySession(bundle, manifest) {
         break;
       }
     }
-    applied.push(ev);
+    // Only what the signals need, never the payload. Keeping whole events here
+    // reintroduced the cost the offset index removed: a million of them with
+    // their text attached is hundreds of megabytes, and it made memory grow
+    // with the SIZE of the log rather than with the number of events in it.
+    applied.push({
+      seq: ev.seq,
+      type: ev.type,
+      origin: ev.origin,
+      state: ev.state,
+      len: ev.len,
+      size,
+    });
   }
 
   const finalText = buffer.toString();
@@ -292,7 +385,7 @@ function computeSignals(applied, totals) {
     if (ev.type === 'run') {
       sawRun = true;
     } else if (!sawRun && ev.type === 'paste' && ev.origin === 'external') {
-      const size = Array.from(ev.text).length;
+      const size = ev.size;
       if (size >= 200) {
         signals.push({ code: 'PRE_RUN_PASTE', severity: 'high', from_seq: ev.seq, to_seq: ev.seq, value: size });
       }
@@ -304,7 +397,7 @@ function computeSignals(applied, totals) {
   for (const ev of applied) {
     if (ev.type === 'paste' && ev.origin === 'external') {
       if (previousNonSnapshot !== null && previousNonSnapshot.type === 'focus' && previousNonSnapshot.state === 'gained') {
-        const size = Array.from(ev.text).length;
+        const size = ev.size;
         signals.push({ code: 'PASTE_AFTER_FOCUS', severity: 'high', from_seq: ev.seq, to_seq: ev.seq, value: size });
       }
     }

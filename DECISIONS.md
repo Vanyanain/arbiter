@@ -254,3 +254,83 @@ chose to write to the bundle, so counting them would report a violation nobody
 committed. Any path segment named `__pycache__` and any `.pyc`/`.pyo` file is
 skipped by the digest. The reference additionally keeps the interpreter from
 writing them at all (D15); the exclusion is the belt to that pair of braces.
+
+---
+
+## Behaviour at scale
+
+**D34 — Section 11 is measured as ratios between two runs, never as seconds.**
+A number of seconds is a statement about the machine the number was taken on. Every
+scale check compares one run against another of the same shape on the same
+machine, so a faster or slower machine moves both sides and decides nothing.
+Absolute timeouts exist only as runaway guards, and each is at least fifty times
+what the reference measures.
+
+**D35 — Memory independent of the log is measured by duplicating lines, not by
+growing payloads.**
+Every byte a session inserts either survives in the final buffer or is reported in
+`deleted_fragments` (§5.4), and both are output an engine is entitled to hold. A
+log carrying larger payloads therefore *must* cost more memory, and an earlier
+requirement that said otherwise was unsatisfiable. Duplicate lines are the only
+extra bytes in a log that cannot legitimately be resident: §5.1 makes them
+idempotent, so the answer is identical to the byte while the file is a hundred
+times larger. The pair is deliberately small in unique events and large in
+duplicates — 20,000 events, 100 copies — because a legitimate index over 200,000
+events puts the floor high enough to hide a whole log inside a factor of two.
+
+**D36 — The scale thresholds were each validated against a deliberately naive
+implementation before they counted.**
+A slurped log measures 5.9x on `replay` and 4.6x on `audit` against a 2x bar; a
+whole-bundle copy per test measures over 3x against a 1.5x bar; a buffered
+comparison measures 5.5x to 14.5x against a 3x bar; a flat codepoint array
+measures 16.1x against an 8x bar where both runs complete, and exceeds the guard
+where they do not. The reference measures 1.1x, 1.1x, 1.8x and 3.5x. A threshold
+that nothing fails is decoration, and a threshold a correct engine fails is a
+trap; both are found this way rather than after a model run.
+
+**D37 — A scale case with no fixture builds its own workload.**
+A million-event log and a 128 MB expected output are workloads, not test data, and
+a repository is the wrong place to keep them. `runCase` therefore allows
+`fixture: null`, and the builders in `evaluation/harness/perfbundles.js` are
+deterministic: the same arguments produce the same bytes, so a measurement can be
+repeated exactly.
+
+---
+
+## Reporting
+
+**D38 — A gate failure produces no score, not a score of zero.**
+A gate stops the run before any requirement is examined, so the result carries no
+information about how much of the engine exists. `score.json` records
+`score: null` and `outcome: gate-failed`; `compare:models` lists the run under
+*NOT MEASURED*. Reporting a failed launch as 0.00% would assert that a solution
+was measured and found empty, which is the most misleading number this suite could
+produce. The gates are correspondingly the most forgiving code in the suite —
+three attempts, a fresh process each, a minute of patience, a startup banner read
+past, any JSON object accepted — while the checks stay strict.
+
+**D39 — Every failure carries a cause, and dependent checks are failed explicitly.**
+One missing subsystem produces dozens of failing checks, and a list of check ids
+cannot be told from dozens of independent bugs. Each failure is therefore tagged
+`assertion`, `not-attempted`, `not-reached`, `protocol`, `missing-artifact`,
+`unparseable-artifact`, `case-error` or `timeout`; a case that cannot proceed fails
+its dependent checks with `not attempted: <why>` rather than going quiet; and the
+verifier prints a per-area diagnosis and the count that matters — *N failing
+checks, of which M are wrong answers*.
+
+**D40 — Persistent memory is audited, before a run and after it.**
+A memory file naming the harness or the reference loads into every later session on
+the machine and leaves no tool call to audit. `npm run check:memory` is step zero
+of the pre-run procedure and exits non-zero if anything is found; the post-hoc
+audit re-scans the directory and also scans the transcript for writes into it, so a
+memory created during a run is recorded even though it cannot have affected that
+run. A memory finding folds into `clean`, because it is the same failure as reading
+the private half: knowledge of the grader reaching the session.
+
+**D41 — Not implemented, and recorded as such: `audit` does not need the buffer.**
+§7.3 draws `MALFORMED` from §5.3, whose range errors need only `pos` and `len`
+against a running length, and nothing in `audit.json` depends on event text. An
+engine could audit with O(1) buffer state, and one that did would distinguish an
+engine holding de-duplicated payloads from one holding only its output — the single
+naive shape the scale checks do not catch. The reference replays fully instead.
+This is a known lever, written down rather than quietly dropped.

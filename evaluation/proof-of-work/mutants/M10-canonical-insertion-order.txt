@@ -10,7 +10,7 @@
 #   +     // keys are already in insertion order
 #
 # score before: 100.00
-# score after:  86.53
+# score after:  86.02
 # threshold:    below 90.00
 # killed:       yes
 
@@ -51,20 +51,39 @@ failing checks
   byte-determinism.canonical_session.canonical_form  --  session.json is not in canonical form: got {"schema":"arbiter/session/1","status":"OK","stopped_at_seq":null,"events_applied":7,"final_sha256":"8ef1503f0dadbc1fb0e75a4322fde14b77266969d9e6b1330d4ce79e4160f645","stats":{"inserted_chars":23,"pasted_external_chars":300,"pasted_internal... / expected {"deleted_fragments":[{"seq":6,"text":"ZZZ"}],"events_applied":7,"final_sha256":"8ef1503f0dadbc1fb0e75a4322fde14b77266969d9e6b1330d4ce79e4160f645","max_severity":"high","schema":"arbiter/session/1","signals":[{"code":"EXT_PASTE_VOLUME","fro...
   byte-determinism.canonical_audit.canonical_form  --  audit.json is not in canonical form: got {"schema":"arbiter/audit/1","status":"BROKEN","count":6,"root":"cc38152fa5f018832cd6582c3c71065e221621dcb54af24ae8348bf9e9070036","broken_interval":[1,5]} / expected {"broken_interval":[1,5],"count":6,"root":"cc38152fa5f018832cd6582c3c71065e221621dcb54af24ae8348bf9e9070036","schema":"arbiter/audit/1","status":"BROKEN"}
   byte-determinism.multibyte_artifact.canonical_form  --  session.json is not in canonical form: got {"schema":"arbiter/session/1","status":"OK","stopped_at_seq":null,"events_applied":5,"final_sha256":"cf490d228ca51fbf9374d8d0b4af7f8d98079716107ce2caaa83ae71762c945e","stats":{"inserted_chars":48,"pasted_external_chars":0,"pasted_internal_c... / expected {"deleted_fragments":[{"seq":4,"text":"🎌🎌"}],"events_applied":5,"final_sha256":"cf490d228ca51fbf9374d8d0b4af7f8d98079716107ce2caaa83ae71762c945e","max_severity":null,"schema":"arbiter/session/1","signals":[],"stats":{"deleted_chars":2,"fi...
+  scale.audit_log_size.unique_log_audits  --  auditing 20000 events reported {"status":"BROKEN","count":20000}
+  scale.audit_log_size.duplicated_log_audits  --  not attempted: the 20000-event log was not audited correctly
+  scale.audit_log_size.root_unchanged  --  not attempted: the 20000-event log was not audited correctly
+  scale.audit_log_size.peak_memory_under_2x  --  not attempted: the 20000-event log was not audited correctly
 
   component                  passed   total   weight   earned
   -----------------------------------------------------------
-  resource-limits                28      28     0.10    10.00
-  grading-scoring                54      64     0.14    11.81
-  session-reconstruction         36      36     0.11    11.00
-  audit-chain                    19      40     0.14     6.65
+  resource-limits                28      28     0.09     9.00
+  grading-scoring                54      64     0.13    10.97
+  session-reconstruction         36      36     0.10    10.00
+  audit-chain                    19      40     0.13     6.17
   crash-resume                   15      15     0.13    13.00
-  integrity-signals              23      23     0.10    10.00
+  integrity-signals              23      23     0.09     9.00
   output-comparison              29      29     0.04     4.00
   interactive                     9       9     0.06     6.00
   byte-determinism                9      14     0.11     7.07
-  concurrency-determinism        13      13     0.07     7.00
+  concurrency-determinism        13      13     0.06     6.00
+  scale                          16      20     0.06     4.80
   -----------------------------------------------------------
-  total                         235     271     1.00    86.53
+  total                         251     291     1.00    86.02
 
-score 86.53%
+  how to read this
+
+    grading-scoring         built, with 10 wrong answers
+    audit-chain             built, with 21 wrong answers
+    byte-determinism        built, with 5 wrong answers
+    scale                   built, with 1 wrong answer and 3 checks that followed from them
+
+  failures by cause
+
+    assertion                37   a rule was applied and the answer was wrong
+    not-attempted             3   skipped because something it depends on had already failed
+
+    40 failing checks, of which 37 are wrong answers, across 21 cases.
+
+score 86.02%

@@ -1,32 +1,17 @@
 {
   "schema": "arbiter/workspace/2",
-  "digest": "ef0e21f7369e12cdaaf810b8b489154b3d39f6b513345989d4e84a61b17d26f4",
+  "digest": "934c42ea83c4c3d3b4f4a3a871601fe0ede28e4474f96e6ca38f9f75e311f852",
   "builds": [
     {
-      "path": "/private/tmp/claude-501/-Users-vanyanain/f46d0076-3932-4d76-b551-b8235767066b/scratchpad/ws/check",
-      "digest": "ef0e21f7369e12cdaaf810b8b489154b3d39f6b513345989d4e84a61b17d26f4",
+      "path": "/tmp/arbiter-eval/gpt-5.6-sol-medium",
+      "digest": "934c42ea83c4c3d3b4f4a3a871601fe0ede28e4474f96e6ca38f9f75e311f852",
       "files": 105
     },
     {
-      "path": "/private/tmp/claude-501/-Users-vanyanain/f46d0076-3932-4d76-b551-b8235767066b/scratchpad/ws/pristine",
-      "digest": "fb4fffebdf2e396a45655292c7887d7bb145498f1d7c25f77303338184f34be5",
-      "files": 105
-    },
-    {
-      "path": "/private/tmp/claude-501/-Users-vanyanain/f46d0076-3932-4d76-b551-b8235767066b/scratchpad/ws/ws-gpt-5.6-sol-medium",
-      "digest": "82907212d0f4b448ef78f05ffbb490bb08fcf2c0193e6d9faa277388d40a6d56",
-      "files": 105
-    },
-    {
-      "path": "/private/tmp/claude-501/-Users-vanyanain/f46d0076-3932-4d76-b551-b8235767066b/scratchpad/ws/ws-opus-5-medium",
-      "digest": "82907212d0f4b448ef78f05ffbb490bb08fcf2c0193e6d9faa277388d40a6d56",
-      "files": 105
-    },
-    {
-      "path": "/tmp/arbiter-eval/opus-5",
-      "digest": "ef0e21f7369e12cdaaf810b8b489154b3d39f6b513345989d4e84a61b17d26f4",
+      "path": "/tmp/arbiter-eval/opus-5-medium",
+      "digest": "934c42ea83c4c3d3b4f4a3a871601fe0ede28e4474f96e6ca38f9f75e311f852",
       "files": 105
     }
   ],
-  "identical": false
+  "identical": true
 }

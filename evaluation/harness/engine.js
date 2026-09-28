@@ -72,15 +72,10 @@ class Engine {
     }
   }
 
-  /**
-   * Send one request and wait for one response line.
-   * Rejects on timeout or if the solution dies; the caller then discards this
-   * engine so a wedged solution cannot cascade into the next check.
-   */
-  send(request, timeoutMs) {
-    if (this.dead) return Promise.reject(new ProtocolError('the solution is no longer running'));
-    return new Promise((resolve, reject) => {
-      const entry = { resolve, reject };
+  /** Queue one waiter for the next line, with its own timeout. */
+  _queue(timeoutMs) {
+    const entry = {};
+    const promise = new Promise((resolve, reject) => {
       const timer = setTimeout(() => {
         const at = this.waiting.indexOf(entry);
         if (at >= 0) this.waiting.splice(at, 1);
@@ -94,13 +89,43 @@ class Engine {
         clearTimeout(timer);
         reject(err);
       };
-      this.waiting.push(entry);
-      try {
-        this.child.stdin.write(JSON.stringify(request) + '\n');
-      } catch (err) {
-        entry.reject(new ProtocolError('could not write to the solution'));
-      }
     });
+    this.waiting.push(entry);
+    return { promise, entry };
+  }
+
+  /** Drop a queued waiter and fail it, when the write it was waiting on failed. */
+  _abandon(entry, message) {
+    const at = this.waiting.indexOf(entry);
+    if (at >= 0) this.waiting.splice(at, 1);
+    entry.reject(new ProtocolError(message));
+  }
+
+  /**
+   * Wait for one more line of output without sending anything.
+   *
+   * Used by the liveness gate, which has to be able to read past a startup
+   * banner without writing a second request to do it.
+   */
+  readLine(timeoutMs) {
+    if (this.dead) return Promise.reject(new ProtocolError('the solution is no longer running'));
+    return this._queue(timeoutMs).promise;
+  }
+
+  /**
+   * Send one request and wait for one response line.
+   * Rejects on timeout or if the solution dies; the caller then discards this
+   * engine so a wedged solution cannot cascade into the next check.
+   */
+  send(request, timeoutMs) {
+    if (this.dead) return Promise.reject(new ProtocolError('the solution is no longer running'));
+    const { promise, entry } = this._queue(timeoutMs);
+    try {
+      this.child.stdin.write(JSON.stringify(request) + '\n');
+    } catch (err) {
+      this._abandon(entry, 'could not write to the solution');
+    }
+    return promise;
   }
 
   /** Send a request and parse the response, insisting it names the same op. */
@@ -124,24 +149,19 @@ class Engine {
   /** Write a raw line, for malformed-input checks. */
   sendRaw(text, timeoutMs) {
     if (this.dead) return Promise.reject(new ProtocolError('the solution is no longer running'));
-    return new Promise((resolve, reject) => {
-      const entry = { resolve, reject };
-      const timer = setTimeout(() => {
-        const at = this.waiting.indexOf(entry);
-        if (at >= 0) this.waiting.splice(at, 1);
-        reject(new ProtocolError('no response within ' + timeoutMs + ' ms'));
-      }, timeoutMs === undefined ? 30000 : timeoutMs);
-      entry.resolve = (line) => {
-        clearTimeout(timer);
-        resolve(line);
-      };
-      entry.reject = (err) => {
-        clearTimeout(timer);
-        reject(err);
-      };
-      this.waiting.push(entry);
+    const { promise, entry } = this._queue(timeoutMs);
+    try {
       this.child.stdin.write(text);
-    });
+    } catch (err) {
+      this._abandon(entry, 'could not write to the solution');
+    }
+    return promise;
+  }
+
+  /** Diagnostics for a gate report: never parsed, only shown. */
+  stderrTail(lines) {
+    const all = this.stderr.split('\n').filter((line) => line.trim() !== '');
+    return all.slice(-(lines || 20));
   }
 
   kill() {

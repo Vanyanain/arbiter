@@ -420,28 +420,41 @@ that is correct only on small ones is not correct.
 | bytes a submission writes to stdout | up to `output_kb`, which may be `262144` |
 | bytes in `tests/<id>.out` | the same |
 
-Three properties are measured. Each is measured by comparing one run against
-another on the same machine, never against a fixed number of seconds, so that
-the result does not depend on the hardware it is taken on.
+Four properties are measured. Each is measured by comparing one run against
+another on the same machine, never against a fixed number of seconds or
+megabytes, so that no result depends on the hardware it is taken on.
 
 **Replay cost grows close to linearly with events.** Given a log of `4N` events
 and a log of `N` events built the same way, the time to answer `replay` must
 grow by a factor of less than 8.
 
-**Grading cost does not depend on bundle size.** Given two bundles with the
-same number of tests, one carrying test data many times larger than the other,
-the time to answer `grade` must differ by a factor of less than 1.5.
+**Grading cost does not depend on bundle size.** Given two bundles with the same
+number of tests, the same verdicts and the same points, one carrying test data
+many times larger than the other, the time to answer `grade` must differ by a
+factor of less than 1.5.
 
-**Memory does not grow with the size of the input.** Given an input of `8N` and
-an input of `N`, peak resident memory must grow by a factor of less than 2.
-This is measured over `audit` for a long log, and over `grade` for a large
-stdout. It applies in **every** comparison mode: a mode that holds the output
-in memory fails this whether or not the others stream.
+**Memory does not grow with the size of the log.** An engine may hold what its
+own output requires — the buffer it reconstructs, and the fragments section 5.4
+asks it to report — and an index whose size is the *number* of events, which
+de-duplication genuinely needs. It may not hold the log. Given two logs that
+produce identical output, one a hundred times the size of the other because its
+lines are duplicated, peak resident memory must grow by a factor of less than 2.
+This holds for `replay` and for `audit`.
 
-Each ratio is the median of three measurements, and `N` is chosen so that both
-runs take over a second, so that noise cannot decide the outcome. A single
-absolute wall-clock limit applies only as a runaway guard, and is set far above
-any plausible implementation.
+**Memory does not grow with the size of a submission's output.** Given one test
+whose output matches its expected file exactly, peak resident memory for 128 MB
+of output must be less than three times peak resident memory for 2 MB. This
+applies in **every** comparison mode: a mode that holds the output in memory
+fails whether or not the others stream. Memory proportional to the longest
+single token or line is expected and allowed — `float` cannot decide a token it
+has not seen whole — but memory proportional to the whole output is not.
+
+Ratios are repeated and reduced to a median where repetition is affordable, and
+`N` is chosen so that a correct engine spends over a second on each timed run,
+so that noise cannot decide an outcome. Every threshold above sits well clear of
+what a careful implementation measures, in both directions. A single absolute
+wall-clock limit applies only as a runaway guard, and an engine that trips it was
+not close.
 
 ## 12. What you are given
 

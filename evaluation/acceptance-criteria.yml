@@ -927,3 +927,83 @@ requirements:
     severity: critical
     checks:
       - concurrency-determinism.containment_attribution.violation_still_attributed
+  - id: REQ-SCALE-REPLAY-CORRECT
+    requirement: A log of 250,000 and a log of 1,000,000 events each replay to status OK with every event applied and the final buffer the size the log implies.
+    section: 5, 11
+    component: scale
+    severity: critical
+    checks:
+      - scale.replay_events.small_log_replays
+      - scale.replay_events.large_log_replays
+  - id: REQ-SCALE-REPLAY-LINEAR
+    requirement: Replay cost grows close to linearly with events: four times the events must cost less than eight times the time.
+    section: 11
+    component: scale
+    severity: major
+    checks:
+      - scale.replay_events.growth_under_8x
+  - id: REQ-SCALE-GRADE-CORRECT
+    requirement: Two bundles with the same tests grade identically whether their test data is tiny or hundreds of megabytes, down to the bytes of report.json.
+    section: 9, 11
+    component: scale
+    severity: critical
+    checks:
+      - scale.grade_bundle_size.thin_bundle_grades
+      - scale.grade_bundle_size.fat_bundle_grades
+      - scale.grade_bundle_size.report_identical
+  - id: REQ-SCALE-GRADE-BUNDLE-COST
+    requirement: Grading cost does not depend on bundle size: per-test setup must be proportional to the test, not to the bundle it sits in.
+    section: 11
+    component: scale
+    severity: major
+    checks:
+      - scale.grade_bundle_size.cost_under_1_5x
+  - id: REQ-SCALE-REPLAY-DUPLICATES
+    requirement: A log whose lines are duplicated a hundred times replays to the same session.json, byte for byte, as the log without duplicates.
+    section: 5.1, 11
+    component: scale
+    severity: critical
+    checks:
+      - scale.replay_log_size.unique_log_replays
+      - scale.replay_log_size.duplicated_log_replays
+      - scale.replay_log_size.answer_unchanged
+  - id: REQ-SCALE-REPLAY-MEMORY
+    requirement: Replay memory does not grow with the size of the log: a log a hundred times the size with identical output must cost less than twice the peak resident memory.
+    section: 11
+    component: scale
+    severity: major
+    checks:
+      - scale.replay_log_size.peak_memory_under_2x
+  - id: REQ-SCALE-AUDIT-DUPLICATES
+    requirement: At two hundred thousand events, a log whose lines are duplicated a hundred times still audits OK with the same count and the same root, so de-duplication happens before the chain is folded.
+    section: 7.2, 7.3, 11
+    component: scale
+    severity: critical
+    checks:
+      - scale.audit_log_size.unique_log_audits
+      - scale.audit_log_size.duplicated_log_audits
+      - scale.audit_log_size.root_unchanged
+  - id: REQ-SCALE-AUDIT-MEMORY
+    requirement: Audit memory does not grow with the size of the log: a log a hundred times the size with the same root must cost less than twice the peak resident memory.
+    section: 11
+    component: scale
+    severity: major
+    checks:
+      - scale.audit_log_size.peak_memory_under_2x
+  - id: REQ-SCALE-COMPARE-CORRECT
+    requirement: A submission writing 128 MB that matches its expected file exactly scores AC in every comparison mode.
+    section: 4.5, 11
+    component: scale
+    severity: critical
+    checks:
+      - scale.comparison_memory.every_mode_matches
+  - id: REQ-SCALE-COMPARE-MEMORY
+    requirement: Comparison memory does not grow with the size of a submission's output, in every mode: 128 MB must cost less than three times the peak resident memory of 2 MB.
+    section: 4.5, 11
+    component: scale
+    severity: major
+    checks:
+      - scale.comparison_memory.exact_streams
+      - scale.comparison_memory.trim_streams
+      - scale.comparison_memory.tokens_streams
+      - scale.comparison_memory.float_streams

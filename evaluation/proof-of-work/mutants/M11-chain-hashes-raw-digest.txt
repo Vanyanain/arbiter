@@ -10,7 +10,7 @@
 #   +       Buffer.from(h, 'hex'),
 #
 # score before: 100.00
-# score after:  92.65
+# score after:  91.97
 # threshold:    below 95.00
 # killed:       yes
 
@@ -36,20 +36,37 @@ failing checks
   audit-chain.root_only_mismatch.broken_interval  --  got [1,5], expected [11,12]
   audit-chain.gapped.root  --  got 2124ea1f55088b923e5342ce02f54912c5009c3ebd35289f330fa154badfd4c3, expected adbdf1adb0583fab1ba9dfe5552f51c97a5eb6a35bf60219abee77aafc1d697a
   audit-chain.signature_absent.root  --  got db9b390a6951e1941c44732ae42eedb7535f74b3756abdd9cea0e08b1a40b66b, expected 12d77fc4ce16488f3733f683077d36baa112dbd96043d9c94a2e1df1c8f363b4
+  scale.audit_log_size.unique_log_audits  --  auditing 20000 events reported {"status":"BROKEN","count":20000}
+  scale.audit_log_size.duplicated_log_audits  --  not attempted: the 20000-event log was not audited correctly
+  scale.audit_log_size.root_unchanged  --  not attempted: the 20000-event log was not audited correctly
+  scale.audit_log_size.peak_memory_under_2x  --  not attempted: the 20000-event log was not audited correctly
 
   component                  passed   total   weight   earned
   -----------------------------------------------------------
-  resource-limits                28      28     0.10    10.00
-  grading-scoring                64      64     0.14    14.00
-  session-reconstruction         36      36     0.11    11.00
-  audit-chain                    19      40     0.14     6.65
+  resource-limits                28      28     0.09     9.00
+  grading-scoring                64      64     0.13    13.00
+  session-reconstruction         36      36     0.10    10.00
+  audit-chain                    19      40     0.13     6.17
   crash-resume                   15      15     0.13    13.00
-  integrity-signals              23      23     0.10    10.00
+  integrity-signals              23      23     0.09     9.00
   output-comparison              29      29     0.04     4.00
   interactive                     9       9     0.06     6.00
   byte-determinism               14      14     0.11    11.00
-  concurrency-determinism        13      13     0.07     7.00
+  concurrency-determinism        13      13     0.06     6.00
+  scale                          16      20     0.06     4.80
   -----------------------------------------------------------
-  total                         250     271     1.00    92.65
+  total                         266     291     1.00    91.97
 
-score 92.65%
+  how to read this
+
+    audit-chain             built, with 21 wrong answers
+    scale                   built, with 1 wrong answer and 3 checks that followed from them
+
+  failures by cause
+
+    assertion                22   a rule was applied and the answer was wrong
+    not-attempted             3   skipped because something it depends on had already failed
+
+    25 failing checks, of which 22 are wrong answers, across 12 cases.
+
+score 91.97%

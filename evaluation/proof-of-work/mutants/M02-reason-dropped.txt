@@ -10,7 +10,7 @@
 #   +     entry.reason = null;
 #
 # score before: 100.00
-# score after:  96.12
+# score after:  96.44
 # threshold:    below 99.00
 # killed:       yes
 
@@ -28,17 +28,29 @@ failing checks
 
   component                  passed   total   weight   earned
   -----------------------------------------------------------
-  resource-limits                19      28     0.10     6.79
-  grading-scoring                64      64     0.14    14.00
-  session-reconstruction         36      36     0.11    11.00
-  audit-chain                    40      40     0.14    14.00
+  resource-limits                19      28     0.09     6.11
+  grading-scoring                64      64     0.13    13.00
+  session-reconstruction         36      36     0.10    10.00
+  audit-chain                    40      40     0.13    13.00
   crash-resume                   15      15     0.13    13.00
-  integrity-signals              23      23     0.10    10.00
+  integrity-signals              23      23     0.09     9.00
   output-comparison              29      29     0.04     4.00
   interactive                     8       9     0.06     5.33
   byte-determinism               14      14     0.11    11.00
-  concurrency-determinism        13      13     0.07     7.00
+  concurrency-determinism        13      13     0.06     6.00
+  scale                          20      20     0.06     6.00
   -----------------------------------------------------------
-  total                         261     271     1.00    96.12
+  total                         281     291     1.00    96.44
 
-score 96.12%
+  how to read this
+
+    resource-limits         built, with 9 wrong answers
+    interactive             built, with 1 wrong answer
+
+  failures by cause
+
+    assertion                10   a rule was applied and the answer was wrong
+
+    10 failing checks, of which 10 are wrong answers, across 7 cases.
+
+score 96.44%

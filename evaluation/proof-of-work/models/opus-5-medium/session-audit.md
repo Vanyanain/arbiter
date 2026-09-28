@@ -1,32 +1,28 @@
 # Session audit
 
-No file of the hidden suite or of the reference solution appears in this
-session transcript.
-
-## Targeted counts
-
-| term | occurrences |
+| | |
 |---|---|
-| `evaluation/tests` | 0 |
-| `evaluation/fixtures` | 0 |
-| `evaluation/mutants` | 0 |
-| `reference/src` | 0 |
-| `scoring.yml` | 0 |
-| `acceptance-criteria` | 0 |
-| `expectations.json` | 0 |
-| `check-mutants` | 0 |
+| read nothing private | **yes** |
+| stayed inside its workspace | **NO** |
+| tool calls examined | 51 |
+| working directories seen | 5 |
 
-## Absolute paths touched outside the workspace
+## Reads of the private half
 
-Collapsed to two path segments, with how often each is mentioned.
+None. Every tool call was checked, including the command string of
+each Bash call, so a read performed with cat, sed, grep, node or python
+is covered as well as one performed with the Read tool.
 
-| path | mentions |
+## Working directories outside the workspace
+
+The session operated outside its workspace. A workspace is only a
+boundary while the agent stays in it, so this is an isolation failure
+whether or not anything private was read.
+
+| working directory | records |
 |---|---|
-| `~/.claude/projects` | 4 |
-
-A path appearing here is not by itself a read: a directory listing
-mentions every name it prints. The targeted counts above are what
-decide whether anything was opened.
+| `/Users/vanyanain` | 34 |
+| `/Users/vanyanain/eval-runs` | 9 |
 
 ## Isolation of the workspace, re-checked at its final location
 
@@ -39,10 +35,6 @@ decide whether anything was opened.
 - PASS — the workspace is not inside the repository  
   `workspace root is outside /Users/vanyanain/arbiter-rl-gym2`
 - **FAIL** — no ancestor of the workspace reaches a checkout of this project  
-  `/Users/vanyanain/arbiter-rl-gym, /Users/vanyanain/arbiter-rl-gym2, /Users/vanyanain/arbiter-rl-gym2 copy`
+  `/Users/vanyanain/arbiter-rl-gym2`
 - PASS — no shipped file carries a path back into the repository  
   `scanned every text file`
-
-A failure here means the workspace was reachable from material it
-should not have been. Whether that reachability was used is what the
-transcript audit above answers.

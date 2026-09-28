@@ -17,6 +17,7 @@
     "check:reference": "ARBITER_SOLUTION_DIR=reference node evaluation/runner/score.js --solution reference --require 100",
     "lint": "node evaluation/runner/lint.js",
     "score:model": "node evaluation/runner/score-model.js",
-    "compare:models": "node evaluation/runner/score-model.js --compare"
+    "compare:models": "node evaluation/runner/score-model.js --compare",
+    "check:memory": "node evaluation/runner/check-memory.js"
   }
 }

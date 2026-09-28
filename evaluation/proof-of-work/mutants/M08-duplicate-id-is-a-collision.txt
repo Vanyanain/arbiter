@@ -8,12 +8,12 @@
 #
 # patch:
 #   src/session.js
-#   -     if (prior === undefined || item.ev.seq < prior.ev.seq) byId.set(item.ev.id, item);
-#   +     if (prior !== undefined) offenders.push({ seq: item.ev.seq, index: item.index });
-#         if (prior === undefined || item.ev.seq < prior.ev.seq) byId.set(item.ev.id, item);
+#   -     if (prior === undefined || ev.seq < prior.seq) {
+#   +     if (prior !== undefined) offenders.push({ seq: ev.seq, index });
+#         if (prior === undefined || ev.seq < prior.seq) {
 #
 # score before: 100.00
-# score after:  98.03
+# score after:  96.39
 # threshold:    below 98.50
 # killed:       yes
 
@@ -24,20 +24,40 @@ failing checks
   audit-chain.duplicates_still_verify.status  --  got MALFORMED, expected OK
   audit-chain.duplicates_still_verify.count  --  got 0, expected 12
   audit-chain.duplicates_still_verify.root  --  got null, expected 12d77fc4ce16488f3733f683077d36baa112dbd96043d9c94a2e1df1c8f363b4
+  scale.replay_log_size.duplicated_log_replays  --  the same events written 100 times over reported {"status":"MALFORMED","events_applied":0}, expected OK over 20000 de-duplicated events
+  scale.replay_log_size.answer_unchanged  --  not attempted: the 100x log was not replayed
+  scale.replay_log_size.peak_memory_under_2x  --  not attempted: the 100x log was not replayed
+  scale.audit_log_size.duplicated_log_audits  --  the same events written 100 times over reported {"status":"MALFORMED","count":0}, expected OK over 20000 de-duplicated events
+  scale.audit_log_size.root_unchanged  --  not attempted: the 100x log was not audited
+  scale.audit_log_size.peak_memory_under_2x  --  not attempted: the 100x log was not audited
 
   component                  passed   total   weight   earned
   -----------------------------------------------------------
-  resource-limits                28      28     0.10    10.00
-  grading-scoring                64      64     0.14    14.00
-  session-reconstruction         33      36     0.11    10.08
-  audit-chain                    37      40     0.14    12.95
+  resource-limits                28      28     0.09     9.00
+  grading-scoring                64      64     0.13    13.00
+  session-reconstruction         33      36     0.10     9.17
+  audit-chain                    37      40     0.13    12.03
   crash-resume                   15      15     0.13    13.00
-  integrity-signals              23      23     0.10    10.00
+  integrity-signals              23      23     0.09     9.00
   output-comparison              29      29     0.04     4.00
   interactive                     9       9     0.06     6.00
   byte-determinism               14      14     0.11    11.00
-  concurrency-determinism        13      13     0.07     7.00
+  concurrency-determinism        13      13     0.06     6.00
+  scale                          14      20     0.06     4.20
   -----------------------------------------------------------
-  total                         265     271     1.00    98.03
+  total                         279     291     1.00    96.39
 
-score 98.03%
+  how to read this
+
+    session-reconstruction  built, with 3 wrong answers
+    audit-chain             built, with 3 wrong answers
+    scale                   built, with 2 wrong answers and 4 checks that followed from them
+
+  failures by cause
+
+    assertion                 8   a rule was applied and the answer was wrong
+    not-attempted             4   skipped because something it depends on had already failed
+
+    12 failing checks, of which 8 are wrong answers, across 4 cases.
+
+score 96.39%

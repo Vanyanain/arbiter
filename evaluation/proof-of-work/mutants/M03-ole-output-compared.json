@@ -1,31 +1,31 @@
 {
   "schema": "arbiter/score/1",
-  "solution": "/var/folders/z8/7xfy9drs3zngry3mt0028cd80000gn/T/arbiter-mutants-0PeULB/M03-ole-output-compared",
-  "score": "97.86",
+  "solution": "/var/folders/z8/7xfy9drs3zngry3mt0028cd80000gn/T/arbiter-mutants-Ra4BMh/M03-ole-output-compared",
+  "score": "98.07",
   "components": [
     {
       "id": "resource-limits",
       "passed": 22,
       "total": 28,
-      "weight": "0.10"
+      "weight": "0.09"
     },
     {
       "id": "grading-scoring",
       "passed": 64,
       "total": 64,
-      "weight": "0.14"
+      "weight": "0.13"
     },
     {
       "id": "session-reconstruction",
       "passed": 36,
       "total": 36,
-      "weight": "0.11"
+      "weight": "0.10"
     },
     {
       "id": "audit-chain",
       "passed": 40,
       "total": 40,
-      "weight": "0.14"
+      "weight": "0.13"
     },
     {
       "id": "crash-resume",
@@ -37,7 +37,7 @@
       "id": "integrity-signals",
       "passed": 23,
       "total": 23,
-      "weight": "0.10"
+      "weight": "0.09"
     },
     {
       "id": "output-comparison",
@@ -61,33 +61,47 @@
       "id": "concurrency-determinism",
       "passed": 13,
       "total": 13,
-      "weight": "0.07"
+      "weight": "0.06"
+    },
+    {
+      "id": "scale",
+      "passed": 20,
+      "total": 20,
+      "weight": "0.06"
     }
   ],
+  "scored": true,
+  "outcome": "scored",
   "failures": [
     {
       "id": "resource-limits.output.overall",
-      "note": "got RE, expected OLE"
+      "note": "got RE, expected OLE",
+      "cause": "assertion"
     },
     {
       "id": "resource-limits.output.test",
-      "note": "got {\"exit_code\":null,\"reason\":null,\"signal\":\"SIGKILL\",\"verdict\":\"RE\"}, expected {\"exit_code\":null,\"reason\":\"stdout\",\"signal\":\"SIGKILL\",\"verdict\":\"OLE\"}"
+      "note": "got {\"exit_code\":null,\"reason\":null,\"signal\":\"SIGKILL\",\"verdict\":\"RE\"}, expected {\"exit_code\":null,\"reason\":\"stdout\",\"signal\":\"SIGKILL\",\"verdict\":\"OLE\"}",
+      "cause": "assertion"
     },
     {
       "id": "resource-limits.output_not_compared.overall",
-      "note": "got RE, expected OLE"
+      "note": "got RE, expected OLE",
+      "cause": "assertion"
     },
     {
       "id": "resource-limits.output_not_compared.test",
-      "note": "got {\"exit_code\":null,\"reason\":null,\"signal\":\"SIGKILL\",\"verdict\":\"RE\"}, expected {\"exit_code\":null,\"reason\":\"stdout\",\"signal\":\"SIGKILL\",\"verdict\":\"OLE\"}"
+      "note": "got {\"exit_code\":null,\"reason\":null,\"signal\":\"SIGKILL\",\"verdict\":\"RE\"}, expected {\"exit_code\":null,\"reason\":\"stdout\",\"signal\":\"SIGKILL\",\"verdict\":\"OLE\"}",
+      "cause": "assertion"
     },
     {
       "id": "resource-limits.subtask_overrides.output_override",
-      "note": "got {\"reason\":null,\"verdict\":\"RE\"}, expected {\"reason\":\"stdout\",\"verdict\":\"OLE\"}"
+      "note": "got {\"reason\":null,\"verdict\":\"RE\"}, expected {\"reason\":\"stdout\",\"verdict\":\"OLE\"}",
+      "cause": "assertion"
     },
     {
       "id": "resource-limits.subtask_overrides.overall",
-      "note": "got RE, expected MLE"
+      "note": "got RE, expected MLE",
+      "cause": "assertion"
     }
   ]
 }
