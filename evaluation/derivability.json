@@ -1,30 +1,10 @@
 {
   "schema": "arbiter/derivability/1",
-  "corpus_examples": 60,
+  "corpus_examples": 62,
   "held_out_bundles": 55,
   "probes": 36,
-  "determined": 29,
-  "scored_but_not_taught": [
-    {
-      "probe": "P19-pre-run-paste-any-size",
-      "rule": "A pre-run paste fires only from two hundred codepoints.",
-      "held_out": [
-        "signal-ext-paste-volume-fires",
-        "signal-ext-paste-volume-high",
-        "signal-ext-paste-volume-quiet",
-        "signal-paste-after-focus-fires",
-        "signal-paste-after-focus-quiet",
-        "signal-pre-run-paste-quiet"
-      ]
-    },
-    {
-      "probe": "P20-memory-below-output",
-      "rule": "A memory-limit verdict outranks an output-limit verdict.",
-      "held_out": [
-        "limit-override"
-      ]
-    }
-  ],
+  "determined": 31,
+  "scored_but_not_taught": [],
   "distinguished_by_nothing": [
     {
       "probe": "M06-gated-tests-run",
@@ -64,6 +44,7 @@
         "g08-allocates",
         "g09-writes-too-much",
         "g10-overflow-whose-prefix-matches",
+        "g22-one-bundle-two-different-limits",
         "g11-writes-into-the-bundle",
         "g12-rewrites-its-own-expected-file",
         "g13-writes-into-the-bundle-and-exits-non-zero",
@@ -95,6 +76,7 @@
         "n02-external-paste-just-over",
         "n03-external-paste-twice-over",
         "n04-large-paste-before-any-run",
+        "n15-small-paste-with-no-run",
         "n05-large-paste-after-a-run",
         "n06-paste-after-focus-returns",
         "n07-paste-after-focus-leaves",
@@ -179,6 +161,7 @@
         "g08-allocates",
         "g09-writes-too-much",
         "g10-overflow-whose-prefix-matches",
+        "g22-one-bundle-two-different-limits",
         "g11-writes-into-the-bundle",
         "g12-rewrites-its-own-expected-file",
         "g13-writes-into-the-bundle-and-exits-non-zero",
@@ -337,14 +320,18 @@
       "probe": "P19-pre-run-paste-any-size",
       "rule": "A pre-run paste fires only from two hundred codepoints.",
       "from_mutant": false,
-      "corpus": [],
+      "corpus": [
+        "n15-small-paste-with-no-run"
+      ],
       "held_out": 6
     },
     {
       "probe": "P20-memory-below-output",
       "rule": "A memory-limit verdict outranks an output-limit verdict.",
       "from_mutant": false,
-      "corpus": [],
+      "corpus": [
+        "g22-one-bundle-two-different-limits"
+      ],
       "held_out": 1
     },
     {
@@ -354,7 +341,8 @@
       "corpus": [
         "g08-allocates",
         "g09-writes-too-much",
-        "g10-overflow-whose-prefix-matches"
+        "g10-overflow-whose-prefix-matches",
+        "g22-one-bundle-two-different-limits"
       ],
       "held_out": 2
     },
@@ -368,6 +356,7 @@
         "g08-allocates",
         "g09-writes-too-much",
         "g10-overflow-whose-prefix-matches",
+        "g22-one-bundle-two-different-limits",
         "g20-subtask-carries-its-own-limits"
       ],
       "held_out": 4
@@ -378,7 +367,8 @@
       "from_mutant": true,
       "corpus": [
         "g09-writes-too-much",
-        "g10-overflow-whose-prefix-matches"
+        "g10-overflow-whose-prefix-matches",
+        "g22-one-bundle-two-different-limits"
       ],
       "held_out": 2
     },
@@ -453,6 +443,7 @@
         "g08-allocates",
         "g09-writes-too-much",
         "g10-overflow-whose-prefix-matches",
+        "g22-one-bundle-two-different-limits",
         "g11-writes-into-the-bundle",
         "g12-rewrites-its-own-expected-file",
         "g13-writes-into-the-bundle-and-exits-non-zero",
@@ -484,6 +475,7 @@
         "n02-external-paste-just-over",
         "n03-external-paste-twice-over",
         "n04-large-paste-before-any-run",
+        "n15-small-paste-with-no-run",
         "n05-large-paste-after-a-run",
         "n06-paste-after-focus-returns",
         "n07-paste-after-focus-leaves",

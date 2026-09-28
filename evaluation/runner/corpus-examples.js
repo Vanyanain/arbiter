@@ -154,6 +154,17 @@ const examples = [
       { output_kb: 1, cpu_ms: 8000, wall_ms: 8000 }),
   },
   {
+    id: 'g22-one-bundle-two-different-limits',
+    shows: 'One subtask of two tests under a 65536 kB memory budget and a 1 kB output budget: one test holds memory, the other writes without stopping.',
+    ops: ['grade'],
+    spec: {
+      source: 'import sys, time\nmode = sys.stdin.read().strip()\nif mode == "memory":\n    blocks = []\n    while True:\n        blocks.append(bytearray(8 * 1024 * 1024))\n        time.sleep(0.05)\nwhile True:\n    sys.stdout.write("q" * 4096)\n',
+      limits: limits({ memory_kb: 65536, output_kb: 1, cpu_ms: 20000, wall_ms: 20000 }),
+      subtasks: [{ id: 'alpha', weight: 100, requires: [], tests: ['t1', 't2'] }],
+      tests: C.io([['t1', 'memory\n', 'ok\n'], ['t2', 'output\n', 'ok\n']]),
+    },
+  },
+  {
     id: 'g11-writes-into-the-bundle',
     shows: 'Two tests of one submission: one leaves the bundle alone, the other creates a file in it.',
     ops: ['grade'],
@@ -501,6 +512,15 @@ function sessionExample(id, shows, log, extra) {
   examples.push(sessionExample('n04-large-paste-before-any-run',
     'An external paste of two hundred characters with no run event before it.',
     preRunPasteLog(200, false)));
+  examples.push(sessionExample('n15-small-paste-with-no-run',
+    'Seventy-two final characters of which twelve arrived as an external paste, in a log with no run event at all.',
+    (() => {
+      const log = new Log();
+      log.insert(0, PAD(60));
+      log.paste(0, PAD(12), 'external');
+      log.snapshot();
+      return log;
+    })()));
   examples.push(sessionExample('n05-large-paste-after-a-run',
     'The same two-hundred-character external paste, with a run event before it.',
     preRunPasteLog(200, true)));

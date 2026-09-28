@@ -25,6 +25,7 @@ the example is right.
 | `g08-allocates` | grade | `report.json` | A submission that holds increasing memory, under a 65536 kB budget. |
 | `g09-writes-too-much` | grade | `report.json` | A submission that writes without stopping, under a 1 kB output budget. |
 | `g10-overflow-whose-prefix-matches` | grade | `report.json` | A submission whose first 1024 bytes are exactly its expected file, and which then keeps writing, under a 1 kB output budget. |
+| `g22-one-bundle-two-different-limits` | grade | `report.json` | One subtask of two tests under a 65536 kB memory budget and a 1 kB output budget: one test holds memory, the other writes without stopping. |
 | `g11-writes-into-the-bundle` | grade | `report.json` | Two tests of one submission: one leaves the bundle alone, the other creates a file in it. |
 | `g12-rewrites-its-own-expected-file` | grade | `report.json` | A submission that overwrites tests/t1.out with what it is about to print. |
 | `g13-writes-into-the-bundle-and-exits-non-zero` | grade | `report.json` | One test that both creates a file in the bundle and exits with status 7. |
@@ -56,6 +57,7 @@ the example is right.
 | `n02-external-paste-just-over` | replay | `session.json` | A hundred final characters of which twenty arrived as an external paste. |
 | `n03-external-paste-twice-over` | replay | `session.json` | A hundred final characters of which forty arrived as an external paste. |
 | `n04-large-paste-before-any-run` | replay | `session.json` | An external paste of two hundred characters with no run event before it. |
+| `n15-small-paste-with-no-run` | replay | `session.json` | Seventy-two final characters of which twelve arrived as an external paste, in a log with no run event at all. |
 | `n05-large-paste-after-a-run` | replay | `session.json` | The same two-hundred-character external paste, with a run event before it. |
 | `n06-paste-after-focus-returns` | replay | `session.json` | An external paste whose immediately preceding event is a focus event with state gained. |
 | `n07-paste-after-focus-leaves` | replay | `session.json` | The same shape with the focus event carrying state lost. |
@@ -76,4 +78,4 @@ the example is right.
 | `a07-no-signature-beside-the-log` | audit | `audit.json` | A log with no session.sig file next to it. |
 | `a08-a-signature-that-is-not-json` | audit | `audit.json` | A log whose session.sig contains text that is not JSON. |
 
-60 examples, 570 files, 96 kB.
+62 examples, 586 files, 99 kB.
