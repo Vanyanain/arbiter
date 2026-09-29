@@ -272,6 +272,20 @@ class Context {
     return fs.existsSync(path.join(bundle || this.bundle, relative));
   }
 
+  /**
+   * The oracle's artifacts for a bundle, for checks that would otherwise compare
+   * a solution against itself.
+   *
+   * `report_byte_identical` used to compare a resumed report against the same
+   * engine's uninterrupted report, which tests determinism and not correctness:
+   * an engine whose every artifact is wrong but internally consistent passed it.
+   * Anchoring costs a correct engine nothing -- its bytes already match -- and
+   * removes a false pass.
+   */
+  oracle(bundle, ops) {
+    return this.env.oracleArtifacts(bundle || this.bundle, ops);
+  }
+
   copyFixture(label) {
     return this.env.workspace.copy(this.env.fixturePath(this.caseDef.set, this.caseDef.fixture), label || this.caseDef.fixture);
   }
@@ -347,6 +361,28 @@ class Environment {
     this.workspace = Workspace.create();
     this.shared = null;
     this.engines = [];
+    this.oracleCache = new Map();
+  }
+
+  /** Run the oracle over a pristine copy of a bundle and keep what it wrote. */
+  async oracleArtifacts(bundlePath, ops) {
+    const key = bundlePath + '|' + ops.join(',');
+    if (this.oracleCache.has(key)) return this.oracleCache.get(key);
+    const copy = this.workspace.copy(bundlePath, 'oracle');
+    fs.rmSync(path.join(copy, 'out'), { recursive: true, force: true });
+    const engine = Engine.start(this.repo, 'reference', 'oracle');
+    try {
+      for (const op of ops) await engine.call({ op, bundle: copy, jobs: 1 }, 180000);
+    } finally {
+      engine.kill();
+    }
+    const written = {};
+    for (const name of ['report.json', 'session.json', 'audit.json']) {
+      const file = path.join(copy, 'out', name);
+      written[name] = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null;
+    }
+    this.oracleCache.set(key, written);
+    return written;
   }
 
   fixturePath(set, name) {

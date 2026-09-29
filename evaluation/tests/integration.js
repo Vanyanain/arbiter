@@ -138,8 +138,12 @@ const cases = [
         'the resumed grade never reached a test, so it was not interrupted a second time');
 
       const finalRun = await graded(ctx, { bundle: ctx.bundle, jobs: 1 });
-      ctx.bytes('report_byte_identical', finalRun.reportText, cleanRun.reportText,
-        'a report resumed through two interruptions differs from an uninterrupted one');
+      // Anchored to the oracle rather than to this engine's own uninterrupted
+      // run: surviving two interruptions and producing a wrong report is not
+      // crash-safety.
+      const oracle = await ctx.oracle(ctx.bundle, ['grade']);
+      ctx.bytes('report_byte_identical', finalRun.reportText, oracle['report.json'],
+        'a report resumed through two interruptions does not match the oracle');
       ctx.eq('no_journal_left', ctx.outEntries(), ['report.json', 'trace.json']);
     },
   },
@@ -172,8 +176,9 @@ const cases = [
 
       ctx.bytes('jobs_1_matches_jobs_8', parallelRun.reportText, serialRun.reportText,
         'eight jobs produced different bytes from one');
-      ctx.bytes('resumed_matches_uninterrupted', resumedRun.reportText, serialRun.reportText,
-        'a report resumed at eight jobs differs from an uninterrupted serial one');
+      const oracle = await ctx.oracle(ctx.bundle, ['grade']);
+      ctx.bytes('resumed_matches_uninterrupted', resumedRun.reportText, oracle['report.json'],
+        'a report resumed at eight jobs does not match the oracle');
     },
   },
 

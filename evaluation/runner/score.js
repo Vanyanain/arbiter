@@ -1,6 +1,7 @@
 'use strict';
 
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
 
@@ -536,13 +537,41 @@ async function main() {
   const scoringConfig = Object.assign({}, config, { groups: selectedGroups });
   const { decided, tallies } = evaluateScenarios(scoringConfig, caseIndex, results);
   const attribution = attributeCauses(decided);
-  const units = scoreUnits(tallies);
+  // --- strict instances ----------------------------------------------------
+  // The dominant share. The oracle's answers are cached, so this is one sweep.
+  const baselinePath = path.join(REPO, config.strict.baseline);
+  let strictResult = null;
+  if (!fs.existsSync(baselinePath)) {
+    throw new Error('the instance baseline is missing at ' + config.strict.baseline +
+      '; build it with: node evaluation/runner/strict.js --count ' + config.strict.count +
+      ' --seed ' + config.strict.seed + ' --baseline ' + config.strict.baseline);
+  }
+  const strictJson = path.join(os.tmpdir(), 'arbiter-strict-' + process.pid + '.json');
+  const strictRun = spawnSync('node', [
+    path.join(REPO, 'evaluation', 'runner', 'strict.js'),
+    '--count', String(config.strict.count), '--seed', String(config.strict.seed),
+    '--use-baseline', baselinePath, '--solution', solutionPath, '--json', strictJson,
+  ], { cwd: REPO, encoding: 'utf8', timeout: 3600000 });
+  try {
+    strictResult = JSON.parse(fs.readFileSync(strictJson, 'utf8')).results[0];
+  } catch (err) {
+    throw new Error('the strict runner produced no result: ' +
+      (strictRun.stderr || '').split('\n').slice(-4).join(' '));
+  }
+  fs.rmSync(strictJson, { force: true });
+
+  const strictUnits = strictResult.scored === 0 ? 0
+    : (config.strict.weightUnits * strictResult.passed) / strictResult.scored;
+  const units = scoreUnits(tallies) + strictUnits;
 
   const lines = [];
   const width = Math.max(14, ...tallies.map((t) => t.id.length));
 
-  lines.push('  ' + pad('scored area', width) + padLeft('passed', 9) + padLeft('scenarios', 12) +
+  lines.push('  ' + pad('scored area', width) + padLeft('passed', 9) + padLeft('of', 12) +
     padLeft('weight', 9) + padLeft('earned', 9));
+  lines.push('  ' + pad('strict instances', width) + padLeft(strictResult.passed, 9) +
+    padLeft(strictResult.scored, 12) + padLeft(config.strict.weight, 9) +
+    padLeft(renderPercent(strictUnits), 9));
   lines.push('  ' + '-'.repeat(width + 39));
   let passedAll = 0;
   let totalAll = 0;
@@ -554,8 +583,27 @@ async function main() {
       padLeft(tally.weight, 9) + padLeft(renderPercent(earned), 9));
   }
   lines.push('  ' + '-'.repeat(width + 39));
-  lines.push('  ' + pad('total', width) + padLeft(passedAll, 9) + padLeft(totalAll, 12) +
+  lines.push('  ' + pad('total', width) + padLeft(passedAll + strictResult.passed, 9) +
+    padLeft(totalAll + strictResult.scored, 12) +
     padLeft(wholeRun ? '1.00' : '-', 9) + padLeft(renderPercent(units), 9));
+
+  if (strictResult.defects.length > 0) {
+    lines.push('', '  instance defects, by what differs', '');
+    for (const defect of strictResult.defects.slice(0, 12)) {
+      lines.push('    ' + String(defect.instances.length).padStart(4) + '  ' +
+        defect.signature.join(' | '));
+    }
+    if (strictResult.defects.length > 12) {
+      lines.push('    ...and ' + (strictResult.defects.length - 12) + ' more signatures');
+    }
+    lines.push('', '  instance failures by density', '');
+    for (const row of strictResult.histogram) {
+      if (row.scored === 0) continue;
+      lines.push('    ' + String(row.density).padStart(4) + ' features  ' +
+        String(row.failed).padStart(4) + ' / ' + String(row.scored).padStart(4) +
+        (100 * row.failed / row.scored).toFixed(0).padStart(7) + '%');
+    }
+  }
 
   const failed = decided.filter((d) => !d.pass);
   if (failed.length > 0) {
@@ -607,6 +655,13 @@ async function main() {
       score: renderPercent(units),
       scenarios_passed: passedAll,
       scenarios_total: totalAll,
+      strict: {
+        weight: config.strict.weight,
+        passed: strictResult.passed,
+        scored: strictResult.scored,
+        defects: strictResult.defects,
+        histogram: strictResult.histogram,
+      },
       groups: tallies.map((t) => ({
         id: t.id, passed: t.passed, total: t.total, weight: t.weight,
       })),

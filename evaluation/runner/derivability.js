@@ -9,6 +9,8 @@ const { Engine } = require('../harness/engine');
 const { probes } = require('../probes');
 const { mutants } = require('../mutants');
 const { examples } = require('./corpus-examples');
+const { makeInstances } = require('./instances');
+const { writeBundle } = require('./lib/fixtures');
 
 // The derivability proof, run rather than argued.
 //
@@ -44,10 +46,16 @@ const ARTIFACTS = ['report.json', 'session.json', 'audit.json'];
 const REQUEST_MS = 120000;
 
 function parseArgs(argv) {
-  const options = { only: null, quiet: false };
+  const options = { only: null, quiet: false, instances: 0, seed: 20260929 };
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === '--only') options.only = argv[++i];
     else if (argv[i] === '--quiet') options.quiet = true;
+    // Strict scoring scores generated instances, not the fixture set, so
+    // direction (b) has to cover them too: a rule an instance exercises and the
+    // corpus never shows is scored without being taught, whatever the fixtures
+    // happen to contain.
+    else if (argv[i] === '--instances') options.instances = Number(argv[++i]);
+    else if (argv[i] === '--seed') options.seed = Number(argv[++i]);
     else throw new Error('unknown argument: ' + argv[i]);
   }
   return options;
@@ -55,14 +63,41 @@ function parseArgs(argv) {
 
 const sha = (buf) => crypto.createHash('sha256').update(buf).digest('hex');
 
+function stableJson(value) {
+  if (value === null || typeof value !== 'object') return JSON.stringify(value);
+  if (Array.isArray(value)) return '[' + value.map(stableJson).join(',') + ']';
+  return '{' + Object.keys(value).sort()
+    .map((k) => JSON.stringify(k) + ':' + stableJson(value[k])).join(',') + '}';
+}
+
+/** trace.json without the timings: what an example could legitimately pin. */
+function traceProjection(file) {
+  let parsed;
+  try {
+    parsed = JSON.parse(fs.readFileSync(file, 'utf8'));
+  } catch (err) {
+    return 'absent';
+  }
+  return stableJson({ schema: parsed.schema, jobs: parsed.jobs, executed: parsed.executed });
+}
+
 /** Which requests are worth asking of a held-out bundle, by its family. */
 function hiddenOps(name) {
   if (/^(session|audit|signal)-/.test(name)) return ['replay', 'audit'];
   return ['grade'];
 }
 
-function inventory() {
+function inventory(options, work) {
   const bundles = [];
+  if (options !== undefined && options.instances > 0) {
+    const dir = path.join(work, 'instances');
+    fs.mkdirSync(dir, { recursive: true });
+    for (const instance of makeInstances(options.seed, options.instances)) {
+      writeBundle(dir, instance.id, instance.spec);
+      bundles.push({ id: 'instance-' + instance.id, set: 'hidden',
+        dir: path.join(dir, instance.id), ops: instance.ops });
+    }
+  }
   for (const example of examples) {
     bundles.push({ id: example.id, set: 'corpus', dir: path.join(CORPUS, example.id), ops: example.ops });
   }
@@ -97,6 +132,11 @@ async function sweep(solutionDir, bundles, work, label) {
         const file = path.join(copy, 'out', name);
         result.set(bundle.id + '/' + name, fs.existsSync(file) ? sha(fs.readFileSync(file)) : 'absent');
       }
+      // trace.json's stable projection is compared too. Its timings are not
+      // reproducible and are excluded, but `executed` and `jobs` are scored, and
+      // a sweep that ignored them reported two rules as untested that the strict
+      // runner catches.
+      result.set(bundle.id + '/trace', traceProjection(path.join(copy, 'out', 'trace.json')));
       fs.rmSync(copy, { recursive: true, force: true });
     }
   } finally {
@@ -117,8 +157,8 @@ function applyPatch(root, patch, id) {
 
 async function main() {
   const options = parseArgs(process.argv.slice(2));
-  const bundles = inventory();
   const work = fs.mkdtempSync(path.join(os.tmpdir(), 'arbiter-deriv-'));
+  const bundles = inventory(options, work);
 
   // Every probe, including the mutants: each is one alternative reading.
   const all = probes.concat(mutants.map((m) => ({
@@ -151,7 +191,7 @@ async function main() {
       const hiddenHits = [];
       for (const bundle of bundles) {
         let differs = false;
-        for (const name of ARTIFACTS) {
+        for (const name of ARTIFACTS.concat(['trace'])) {
           const key = bundle.id + '/' + name;
           if (unstable.has(key)) continue;
           if (seen.get(key) !== first.get(key)) differs = true;
@@ -204,6 +244,8 @@ async function main() {
       '| corpus examples | ' + bundles.filter((b) => b.set === 'corpus').length + ' |',
       '| held-out bundles | ' + bundles.filter((b) => b.set === 'hidden').length + ' |',
       '| determined by the corpus | **' + determined.length + '** |',
+      '| taught by the specification instead | ' + bySpec.length + ' |',
+      '| specification claims that do not check out | ' + brokenClaims.length + ' |',
       '| scored but not taught | **' + undetermined.length + '** |',
       '| distinguished by nothing | ' + inert.length + ' |',
       '| unstable observations excluded | ' + unstable.size + ' |',
@@ -269,6 +311,8 @@ async function main() {
       held_out_bundles: bundles.filter((b) => b.set === 'hidden').length,
       probes: rows.length,
       determined: determined.length,
+      taught_by_spec: bySpec.map((r) => ({ probe: r.probe.id, sentence: r.probe.taughtBySpec })),
+      broken_spec_claims: brokenClaims.map((p) => ({ probe: p.id, sentence: p.taughtBySpec })),
       scored_but_not_taught: undetermined.map((r) => ({
         probe: r.probe.id, rule: r.probe.rule, held_out: r.hiddenHits,
       })),
@@ -286,6 +330,10 @@ async function main() {
     process.stdout.write('\n  derivability\n');
     process.stdout.write('    probes                    ' + rows.length + '\n');
     process.stdout.write('    determined by the corpus  ' + determined.length + '\n');
+    process.stdout.write('    taught by the spec        ' + bySpec.length + '\n');
+    for (const p of brokenClaims) {
+      process.stdout.write('      BROKEN CLAIM  ' + p.id + ' names a sentence the spec does not contain\n');
+    }
     process.stdout.write('    scored but not taught     ' + undetermined.length +
       (undetermined.length === 0 ? '  ok' : '  FAIL') + '\n');
     process.stdout.write('    distinguished by nothing  ' + inert.length + '\n');
@@ -293,7 +341,7 @@ async function main() {
       process.stdout.write('      NOT TAUGHT  ' + row.probe.id + ' -- ' + row.probe.rule + '\n');
     }
     process.stdout.write('    written to evaluation/DERIVABILITY.md\n');
-    return undetermined.length === 0 ? 0 : 1;
+    return undetermined.length === 0 && brokenClaims.length === 0 ? 0 : 1;
   } finally {
     fs.rmSync(work, { recursive: true, force: true });
   }

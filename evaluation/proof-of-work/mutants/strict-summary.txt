@@ -1,0 +1,24 @@
+
+  mutants under strict instance scoring
+
+  mutant                             strict score   instances failed   killed
+  ----------------------------------------------------------------------------
+  M01-limit-verdicts-collapse              70.00%            12 / 40   yes
+  M02-reason-dropped                       60.00%            16 / 40   yes
+  M03-ole-output-compared                  85.00%             6 / 40   yes
+  M04-round-half-up                        92.50%             3 / 40   yes
+  M05-round-sum-once                       85.00%             6 / 40   yes
+  M06-gated-tests-run                      82.50%             7 / 40   yes
+  M07-replay-orders-by-timestamp           75.00%            10 / 40   yes
+  M08-duplicate-id-is-a-collision          90.00%             4 / 40   yes
+  M09-utf16-positions                      82.50%             7 / 40   yes
+  M10-canonical-insertion-order            22.50%            31 / 40   yes
+  M11-chain-hashes-raw-digest              22.50%            31 / 40   yes
+  M12-journal-before-running              100.00%             0 / 40   NO
+  M13-containment-as-runtime-error         82.50%             7 / 40   yes
+  M14-executed-in-completion-order         60.00%            16 / 40   yes
+  M15-log-slurped                         100.00%             0 / 40   NO
+  M16-whole-bundle-per-test               100.00%             0 / 40   NO
+
+  highest-scoring mutant: M12-journal-before-running at 100.00%
+  3 of 16 mutants survived

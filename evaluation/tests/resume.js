@@ -83,8 +83,12 @@ const cases = [
 
       // The whole point: an interrupted grade and an uninterrupted one produce
       // the same bytes.
-      ctx.bytes('report_byte_identical', resumed.reportText, cleanRun.reportText,
-        'the resumed report differs from an uninterrupted one');
+      // Anchored to the oracle. Comparing the resumed report against this engine's
+      // own uninterrupted report tests determinism, not correctness: an engine
+      // whose artifacts are all wrong but self-consistent passed it.
+      const oracle = await ctx.oracle(ctx.bundle, ['grade']);
+      ctx.bytes('report_byte_identical', resumed.reportText, oracle['report.json'],
+        'the resumed report does not match the oracle');
 
       const executed = (resumed.trace && resumed.trace.executed) || [];
       ctx.ok('completed_test_not_re_executed', !executed.includes('t1'),

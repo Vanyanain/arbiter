@@ -1,56 +1,94 @@
 # Scoring for the Arbiter RL Gym task.
 #
-# TWO LAYERS, and only one of them is the score.
+# THREE LAYERS, and the top one carries most of the weight.
 #
-#   DIAGNOSTICS  the atomic checks, one rule each. Every one is still run and
-#                still reported. None of them carries weight.
-#   SCENARIOS    one realistic workflow each, PASS or FAIL, passing only when
-#                every property the workflow needs holds at once. These carry
-#                all the weight, grouped, summing to exactly 1.0.
+#   INSTANCES    strict pass@1 over dense generated bundles. An instance passes
+#                only if every compared artifact is byte-exact against the
+#                oracle. No partial credit inside an instance.   weight 0.81
+#   SCENARIOS    complete workflows, PASS or FAIL, retained for the two areas
+#                strict instances cannot observe.                weight 0.19
+#   DIAGNOSTICS  the atomic checks, all run, all reported, none weighted.
 #
-# ## Why the score is not the atomic checks
+# ## Why strict instances carry the bulk
 #
-# It used to be, and the arithmetic of that was the problem. With 317
-# independent checks and per-area partial credit, an engine that builds eleven
-# areas out of fourteen scores about 79% by construction -- however hard those
-# areas are, and however badly the missing three are needed. The ceiling was set
-# by the independence of the checks, and that independence was a choice we made,
-# not a property of the task.
+# Per-rule partial credit hands an engine marks for the rules it happens to get
+# right. An engine with three real defects scored 91% because most checks avoided
+# them. Strict pass@1 asks the question a user of this engine would ask -- does it
+# work on this bundle -- and dense instances make one defect cost a slice of the
+# set rather than one check. Measured: a canonical-form error takes 82.5% of the
+# instances; a dropped verdict reason takes 47.5%.
 #
-# The specification does not grant partial credit either. Section 9 says the
-# three compared artifacts are byte-identical or they are not. Section 10 says a
-# report is the same at one job and at eight. An engine that is right about
-# rounding and wrong about canonical form does not produce a report that is
-# 90% usable; it produces one nobody can compare. Scoring workflows rather than
-# rules is the model that matches what the artifacts are for.
+# Instance density is spread from about three features to about fifteen, on
+# purpose. If every instance were maximally dense the score would collapse to
+# binary, 0% or 100%, measuring "zero defects" rather than degrees of
+# completeness.
 #
-# ## Why this is a better answer to "is the low score real?"
+# ## Why recovery and scale stay on the scenario layer
 #
-# A failed scenario is a sentence about the engine -- "it cannot resume a grade
-# it was killed in the middle of" -- and the diagnostics underneath it name the
-# property that broke. That is more legible than a percentage, not less. And
-# because one root cause can fail many scenarios, the runner attributes them:
-# it reports how many distinct causes the failures reduce to, so nobody counts
-# one defect fourteen times.
+# This is placing each property where it is observable, not weighting toward a
+# number.
 #
-# ## Weights
+# An artifact comparison cannot express journal ordering, holding the log in
+# memory, or copying the bundle for every test. A crash never happens inside an
+# instance; a small bundle never distinguishes an engine that slurps its input
+# from one that streams it; a per-test copy changes only the clock. Run the
+# mutation suite under strict instance scoring and exactly three mutants survive
+# at 100% -- M12 journal-before-running, M15 log-slurped, M16
+# whole-bundle-per-test -- and they survive because their effect is not in the
+# bytes.
 #
-# Pointed at where the difficulty sits, as before. The heaviest three are the
-# areas a plausible engine gets wrong without noticing: the audit chain, whose
-# root only matches if the canonical form is right to the byte; grading, where
-# round-half-to-even and per-subtask rounding both have to be deliberate; and
-# crash recovery, which cannot be bolted on afterwards. Determinism carries more
-# than its size because the canonical output rules are a trap at every turn.
-# Comparison carries least: it is the one area a careful reading gets right first
-# time.
+# The derivability sweep reaches the same three independently, from the other
+# direction: probing every alternative reading against every corpus example and
+# every held-out bundle, those same three are the ones "distinguished by nothing"
+# in the artifacts. Two mechanisms built for different purposes agree on which
+# properties artifacts cannot carry. Scoring them through the scenario layer is
+# the only place they are observable at all.
 #
-# `scale` keeps the six points it was given when it was added, and for the same
-# measured reason: observed model runs cleared every section 11 ratio unprompted,
-# so it is a floor rather than a discriminator. `integration` carries six because
-# its four scenarios are the ones that cannot be satisfied one rule at a time.
+# `recovery` keeps 0.13 and `scale` 0.06, the weights they already carried, so
+# nothing is revalued in the move. The remaining 0.81 goes to strict instances.
+#
+# ## Those nine scenarios are anchored to the oracle
+#
+# Decided before any number existed under this shape, and recorded here for that
+# reason.
+#
+# `report_byte_identical` used to compare a resumed report against the SAME
+# engine's uninterrupted report. That tests determinism, not correctness: an
+# engine whose every artifact is wrong but internally consistent passed it, and
+# with it the whole of `recovery` and `scale` -- a floor of 19% for an engine that
+# works on nothing. The scenarios now compare against the oracle's bytes for the
+# same bundle. Comparing against the oracle is simply the better test of the
+# property, and would be right whatever it did to any score.
+#
+# The alternative considered and rejected was making these two areas
+# all-or-nothing. It would have hidden the defect rather than fixed it, and it
+# was not the consistent rule either: no-partial-credit-within-a-unit already
+# applies to a scenario exactly as it does to an instance, and 4 units against 200
+# is granularity, not a different principle. It would also have changed no
+# measured number, because an engine that passes both areas earns the full 19
+# under either rule.
+#
+# RESIDUAL COST, stated rather than discovered: an engine with one unrelated
+# rendering defect now fails `recovery` and `scale` as well as the instances that
+# defect touches. That is a form of double-counting. It is defensible because
+# certifying crash-safety on an engine that produces wrong reports certifies
+# nothing -- but it is a real cost and it is written down here, not left to be
+# found in a failure table.
+#
+# Only the smaller workload of each scale case is anchored, so the oracle is never
+# asked to replay a million events twice.
 #
 # Weights sum to exactly 1.0. The verifier and the lint both refuse otherwise.
-version: 2
+#
+# The prose above describes a shape. These lines restate it in a form the lint
+# can check against the blocks below, so a configuration that is internally
+# consistent but does not do what this file says it does cannot pass silently.
+#
+#   LAYER strict 0.81
+#   LAYER recovery 0.13
+#   LAYER scale 0.06
+#
+version: 3
 
 # The atomic layer. Run for the failure table; never scored.
 diagnostics:
@@ -92,39 +130,21 @@ diagnostics:
     title: End-to-end workflows
 
 # The scored layer.
+# Strict pass@1 over dense generated instances. An instance passes only if every
+# compared artifact is byte-exact against the oracle.
+strict_weight: 0.81
+strict_count: 200
+strict_seed: 20260929
+strict_baseline: evaluation/instance-baseline.json
+
+# The scenario layer, retained only for the two areas artifact bytes cannot
+# express. Both keep the weight they already carried.
 groups:
-  - id: grading
-    title: Grading a bundle end to end
-    weight: 0.13
-  - id: limits
-    title: Enforcing the limits
-    weight: 0.09
-  - id: session
-    title: Reconstructing a session
-    weight: 0.10
-  - id: audit
-    title: Auditing the chain
-    weight: 0.13
   - id: recovery
     title: Surviving a crash
     weight: 0.13
-  - id: integrity
-    title: Reporting the integrity signals
-    weight: 0.09
-  - id: comparison
-    title: Comparing output
-    weight: 0.04
-  - id: interactive
-    title: Running an interactive problem
-    weight: 0.06
-  - id: determinism
-    title: Producing the same bytes every time
-    weight: 0.11
   - id: scale
     title: Working at the stated sizes
-    weight: 0.06
-  - id: integration
-    title: Holding together end to end
     weight: 0.06
 
 # Gates run before any check. A gate that fails ends the run with NO SCORE and

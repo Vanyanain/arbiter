@@ -46,6 +46,7 @@ function buildCaseIndex(components) {
  */
 function validateScenarios(config, caseIndex) {
   const problems = [];
+  const unscored = [];
   const groupIds = new Set(config.groups.map((g) => g.id));
   const seenScenarios = new Set();
   const claimedBy = new Map();
@@ -58,9 +59,11 @@ function validateScenarios(config, caseIndex) {
     }
     if (seenScenarios.has(scenario.id)) problems.push('duplicate scenario id ' + scenario.id);
     seenScenarios.add(scenario.id);
-    if (!groupIds.has(scenario.group)) {
-      problems.push('scenario ' + scenario.id + ' names unknown group ' + scenario.group);
-    }
+    // A scenario whose group carries no weight is not an error: it is a
+    // diagnostic-only workflow. Strict instances took over most of the scoring,
+    // and the scenarios for the areas they can observe are kept because their
+    // failure tables are still the clearest account of what broke.
+    if (!groupIds.has(scenario.group)) unscored.push(scenario.id);
     if (!Array.isArray(scenario.cases) || scenario.cases.length === 0) {
       problems.push('scenario ' + scenario.id + ' is built from no cases');
       continue;
@@ -94,7 +97,7 @@ function validateScenarios(config, caseIndex) {
     }
   }
 
-  return { problems, claimedBy };
+  return { problems, claimedBy, unscored };
 }
 
 /**

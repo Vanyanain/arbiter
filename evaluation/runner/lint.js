@@ -2,6 +2,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 
 const { parseScoring, REQUIRED_GATES, UNITS } = require('../harness/scoring');
 const { parseCriteria } = require('../harness/criteria');
@@ -34,7 +35,20 @@ function main() {
     process.stdout.write('arbiter lint\n\n  scoring.yml\n    ' + err.message + '\n\nlint failed\n');
     return 1;
   }
-  const weightTotal = config.groups.reduce((sum, g) => sum + g.weightUnits, 0);
+  // The gap that let a stale weights block through: the file said one thing and
+  // implemented another, and every internal check passed because the block was
+  // consistent with itself. The prose now restates its shape in LAYER lines and
+  // the parser compares them against what is actually defined.
+  for (const problem of config.shapeProblems || []) {
+    problems.push('scoring.yml says one thing and implements another: ' + problem);
+  }
+  notes.push(['scoring.yml', 'declared shape',
+    (config.shapeProblems || []).length === 0 ? 'matches the config  ok' : 'MISMATCH']);
+  notes.push(['scoring.yml', 'strict instances',
+    config.strict.weight + ' over ' + config.strict.count + ' instances, seed ' + config.strict.seed]);
+
+  const weightTotal = config.strict.weightUnits +
+    config.groups.reduce((sum, g) => sum + g.weightUnits, 0);
   notes.push(['scoring.yml', 'version', String(config.version)]);
   notes.push(['scoring.yml', 'diagnostic modules', String(config.diagnostics.length)]);
   notes.push(['scoring.yml', 'scored groups', String(config.groups.length)]);
@@ -91,6 +105,40 @@ function main() {
   notes.push(['scenarios', 'cases claimed', scenarioCheck.claimedBy.size +
     (scenarioCheck.claimedBy.size === caseIndex.size ? '  ok' : '  INCOMPLETE')]);
   notes.push(['scenarios', 'partition', scenarioCheck.problems.length === 0 ? 'exact  ok' : 'BROKEN']);
+  notes.push(['scenarios', 'scored / diagnostic-only',
+    (scenarios.length - scenarioCheck.unscored.length) + ' / ' + scenarioCheck.unscored.length]);
+
+  // Can the scorer actually produce a number from this configuration? A config
+  // that parses but cannot be scored is a config that fails at the worst moment.
+  const baseline = path.join(REPO, config.strict.baseline);
+  if (!fs.existsSync(baseline)) {
+    problems.push('the instance baseline named by scoring.yml does not exist: ' + config.strict.baseline);
+    notes.push(['scoring.yml', 'instance baseline', 'MISSING']);
+  } else {
+    let cached = null;
+    try {
+      cached = JSON.parse(fs.readFileSync(baseline, 'utf8'));
+    } catch (err) {
+      problems.push('the instance baseline is not readable: ' + err.message);
+    }
+    if (cached !== null) {
+      const generator = crypto.createHash('sha256')
+        .update(fs.readFileSync(path.join(REPO, 'evaluation', 'runner', 'instances.js'))).digest('hex');
+      const srcDir = path.join(REPO, 'reference', 'src');
+      const reference = crypto.createHash('sha256').update(Buffer.concat(
+        fs.readdirSync(srcDir).sort().map((n) => fs.readFileSync(path.join(srcDir, n))))).digest('hex');
+      const stale = [];
+      if (cached.seed !== config.strict.seed) stale.push('seed');
+      if (cached.count < config.strict.count) stale.push('instance count');
+      if (cached.generator !== generator) stale.push('the generator');
+      if (cached.reference !== reference) stale.push('the reference');
+      for (const what of stale) {
+        problems.push('the instance baseline is stale: ' + what + ' changed since it was built');
+      }
+      notes.push(['scoring.yml', 'instance baseline',
+        stale.length === 0 ? cached.count + ' instances, current  ok' : 'STALE (' + stale.join(', ') + ')']);
+    }
+  }
 
   // --- acceptance-criteria.yml --------------------------------------------
   let criteria;
@@ -174,6 +222,12 @@ function main() {
         (deriv.scored_but_not_taught.length === 0 ? '  ok' : '  FAIL')]);
       notes.push(['derivability', 'distinguished by nothing',
         String(deriv.distinguished_by_nothing.length)]);
+      notes.push(['derivability', 'taught by the spec',
+        String((deriv.taught_by_spec || []).length)]);
+      for (const entry of (deriv.broken_spec_claims || [])) {
+        problems.push('a probe claims the specification teaches its rule and names a sentence ' +
+          'the specification does not contain: ' + entry.probe);
+      }
       for (const entry of deriv.scored_but_not_taught) {
         problems.push('the corpus does not demonstrate a rule the held-out bundles score: ' +
           entry.probe + ' (' + entry.rule + ')');

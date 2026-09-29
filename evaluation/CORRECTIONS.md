@@ -282,3 +282,116 @@ one, and it is arguably a specification defect rather than an engine defect.
 So the gap is not a scoring-model gap of three times. It is a **defect-count gap of
 about twenty times**. No scoring model closes that, because scoring cannot
 manufacture defects an engine does not have.
+
+---
+
+## C13. I called the combination lever dead on thin evidence, and it is not
+
+**Said.** After the first strict run, that dense instances had found zero defects
+beyond one untaught rule, that there were no combination failures to find, and
+that the combination lever should be dropped.
+
+**Actually.** That generator was thin. It varied four feature axes and never
+produced a manifest that had to be rejected, never produced a memory-limit
+verdict, and never varied how the log was presented. With those axes added — a
+gapped log, a repeated line, a reversed line order, alongside the signature
+checkpoints — the same archived solution fails:
+
+| signature | instances |
+|---|---|
+| `audit.json:.root` | ~9 |
+| `audit.json:.broken_interval[]` | ~5 |
+
+That same solution scores **`audit-chain 40 / 40 complete`** on the scenario
+layer. All 316 diagnostics pass on the audit chain, and dense instances fail it
+on fourteen. Those are combination defects, reachable only by combining log
+presentation with checkpoint verification, and nothing in the atomic suite or the
+46 scenarios sees them.
+
+**Changed.** The lever is reinstated and the conclusion retracted. The methodical
+error is the one worth keeping: a negative result from an instrument whose
+sensitivity has not been measured is not a negative result. The instrument here
+is the generator, and its sensitivity is measured by running the mutants through
+it — which is what found the next entry.
+
+---
+
+## C14. Seven of sixteen mutants survived strict scoring, and four were the generator's fault
+
+**Measured.** Under strict instance scoring, seven mutants scored 100%: M04
+round-half-up, M05 round-sum-once, M07 replay-orders-by-timestamp, M12
+journal-before-running, M14 executed-in-completion-order, M15 log-slurped, M16
+whole-bundle-per-test.
+
+**Why.** Four were blind spots in the instance generator, not properties of the
+mutants:
+
+| mutant | why no instance could see it |
+|---|---|
+| M04, M05 | no instance's weights and test counts landed on a half-cent tie |
+| M07 | every log had monotonically increasing `t`, so ordering by `t` equalled ordering by `seq` |
+| M14 | test ids were `t1…tn`, whose byte-sorted order is their manifest order |
+
+A generator that cannot see a rounding error scores an engine with a rounding
+error highly. That is the same insensitivity as a surviving mutant, and it is why
+the mutation suite is run against the generator and not only against the
+verifier.
+
+**Changed.** Three axes added — `rounding-tie` (a subtask of weight 25 over eight
+tests with an odd number passing, so its total lands exactly between two cents),
+`clock-skew`, and `unsorted-ids`. Result: **13 of 16 killed**, M04 at 6/40, M05 at
+1/40, M07 at 7/40, M14 at 11/40. M05 is thin at one instance in forty and is
+worth watching; the others are comfortable.
+
+---
+
+## C15. Three properties are not in the bytes, and two instruments agree on which
+
+**M12, M15 and M16 survive strict instance scoring at 100%** and cannot be made to
+fail it. A crash never happens inside an instance, so journal ordering is
+invisible; a small bundle never separates an engine that slurps its log from one
+that streams it; a per-test copy of the bundle changes only the clock.
+
+The derivability sweep reaches the same set from the other direction. Probing
+every alternative reading against every corpus example and every held-out bundle,
+the readings "distinguished by nothing" in the artifacts are the same three, once
+the sweep was corrected to compare `trace.json`'s stable projection as the strict
+runner does. Before that correction it reported five, because it ignored the one
+artifact where `executed` ordering and gated-test execution are visible — two
+rules it therefore called untested and the strict runner catches.
+
+Two mechanisms built for different purposes agreeing on which properties artifact
+bytes cannot carry is the reason `recovery` (0.13) and `scale` (0.06) stay on the
+scenario layer while strict instances take 0.81. That is placing each property
+where it is observable. It is not weighting toward a number, and the weights
+themselves are unchanged from what those areas already carried.
+
+---
+
+## C16. A sixth generator blind spot, found by a mutant regressing
+
+**Measured.** After the `rounding-drift` axis was added and M05 went from 1 kill in
+40 to 6, **M09-utf16-positions regressed from 1 to 0** and survived.
+
+**Why.** Codepoint indexing and UTF-16 indexing diverge only across an astral
+character. The `unicode` axis picked a payload from six, of which one contained an
+emoji, and it only reached the buffer at all when a paste axis happened to be
+selected alongside it. Across the first forty instances, **zero** carried a
+surrogate pair.
+
+**Changed.** The axis now appends an astral character unconditionally and carries
+its own insert-and-delete rather than depending on another axis. All 42 unicode
+instances across 200 now contain an astral codepoint.
+
+**Why this entry exists.** No score found this. A score would have rewarded it:
+an engine that indexes by UTF-16 unit would have passed every instance and
+collected the marks. It was found because a mutant that had been dying stopped
+dying, and the standing rule is that a surviving mutant is a defect in the
+instrument rather than in the mutant.
+
+That is the sixth coverage gap the mutation suite has found in the instance
+generator, after the four in C14 and the thin M05 margin. It is the argument for
+the suite existing at all: the generator is an instrument, its sensitivity is not
+self-evident, and the mutants are the only thing that measures it. A negative
+result from an instrument of unmeasured sensitivity is not a negative result --
+the same lesson as C13, arriving from the other direction.

@@ -1,0 +1,1755 @@
+{
+  "schema": "arbiter/strict/2",
+  "seed": 20260929,
+  "generated": 40,
+  "unstable": [],
+  "results": [
+    {
+      "solution": "/var/folders/z8/7xfy9drs3zngry3mt0028cd80000gn/T/arbiter-mutants-strict-Bzy3MW/M01-limit-verdicts-collapse",
+      "scored": 40,
+      "passed": 28,
+      "score": "70.00",
+      "histogram": [
+        {
+          "density": 3,
+          "scored": 10,
+          "failed": 0
+        },
+        {
+          "density": 4,
+          "scored": 5,
+          "failed": 0
+        },
+        {
+          "density": 5,
+          "scored": 2,
+          "failed": 0
+        },
+        {
+          "density": 6,
+          "scored": 4,
+          "failed": 2
+        },
+        {
+          "density": 7,
+          "scored": 1,
+          "failed": 1
+        },
+        {
+          "density": 8,
+          "scored": 2,
+          "failed": 2
+        },
+        {
+          "density": 9,
+          "scored": 1,
+          "failed": 1
+        },
+        {
+          "density": 10,
+          "scored": 2,
+          "failed": 0
+        },
+        {
+          "density": 11,
+          "scored": 3,
+          "failed": 0
+        },
+        {
+          "density": 12,
+          "scored": 4,
+          "failed": 2
+        },
+        {
+          "density": 13,
+          "scored": 2,
+          "failed": 1
+        },
+        {
+          "density": 14,
+          "scored": 3,
+          "failed": 2
+        },
+        {
+          "density": 15,
+          "scored": 1,
+          "failed": 1
+        }
+      ],
+      "defects": [
+        {
+          "signature": [
+            "report.json:.subtasks[].tests[].verdict",
+            "report.json:.subtasks[].verdict",
+            "report.json:.verdict"
+          ],
+          "instances": [
+            "i0003",
+            "i0010",
+            "i0012",
+            "i0018",
+            "i0022",
+            "i0034",
+            "i0036",
+            "i0037"
+          ]
+        },
+        {
+          "signature": [
+            "report.json:.subtasks[].tests[].verdict"
+          ],
+          "instances": [
+            "i0004",
+            "i0013",
+            "i0029"
+          ]
+        },
+        {
+          "signature": [
+            "report.json:.subtasks[].tests[].verdict",
+            "report.json:.subtasks[].verdict"
+          ],
+          "instances": [
+            "i0026"
+          ]
+        }
+      ]
+    },
+    {
+      "solution": "/var/folders/z8/7xfy9drs3zngry3mt0028cd80000gn/T/arbiter-mutants-strict-Bzy3MW/M02-reason-dropped",
+      "scored": 40,
+      "passed": 24,
+      "score": "60.00",
+      "histogram": [
+        {
+          "density": 3,
+          "scored": 10,
+          "failed": 0
+        },
+        {
+          "density": 4,
+          "scored": 5,
+          "failed": 0
+        },
+        {
+          "density": 5,
+          "scored": 2,
+          "failed": 0
+        },
+        {
+          "density": 6,
+          "scored": 4,
+          "failed": 3
+        },
+        {
+          "density": 7,
+          "scored": 1,
+          "failed": 1
+        },
+        {
+          "density": 8,
+          "scored": 2,
+          "failed": 2
+        },
+        {
+          "density": 9,
+          "scored": 1,
+          "failed": 1
+        },
+        {
+          "density": 10,
+          "scored": 2,
+          "failed": 0
+        },
+        {
+          "density": 11,
+          "scored": 3,
+          "failed": 3
+        },
+        {
+          "density": 12,
+          "scored": 4,
+          "failed": 2
+        },
+        {
+          "density": 13,
+          "scored": 2,
+          "failed": 1
+        },
+        {
+          "density": 14,
+          "scored": 3,
+          "failed": 2
+        },
+        {
+          "density": 15,
+          "scored": 1,
+          "failed": 1
+        }
+      ],
+      "defects": [
+        {
+          "signature": [
+            "report.json:.subtasks[].tests[].reason"
+          ],
+          "instances": [
+            "i0002",
+            "i0003",
+            "i0004",
+            "i0006",
+            "i0010",
+            "i0012",
+            "i0013",
+            "i0018",
+            "i0022",
+            "i0025",
+            "i0026",
+            "i0028",
+            "i0029",
+            "i0034",
+            "i0036",
+            "i0037"
+          ]
+        }
+      ]
+    },
+    {
+      "solution": "/var/folders/z8/7xfy9drs3zngry3mt0028cd80000gn/T/arbiter-mutants-strict-Bzy3MW/M03-ole-output-compared",
+      "scored": 40,
+      "passed": 34,
+      "score": "85.00",
+      "histogram": [
+        {
+          "density": 3,
+          "scored": 10,
+          "failed": 0
+        },
+        {
+          "density": 4,
+          "scored": 5,
+          "failed": 0
+        },
+        {
+          "density": 5,
+          "scored": 2,
+          "failed": 0
+        },
+        {
+          "density": 6,
+          "scored": 4,
+          "failed": 2
+        },
+        {
+          "density": 7,
+          "scored": 1,
+          "failed": 1
+        },
+        {
+          "density": 8,
+          "scored": 2,
+          "failed": 1
+        },
+        {
+          "density": 9,
+          "scored": 1,
+          "failed": 0
+        },
+        {
+          "density": 10,
+          "scored": 2,
+          "failed": 0
+        },
+        {
+          "density": 11,
+          "scored": 3,
+          "failed": 0
+        },
+        {
+          "density": 12,
+          "scored": 4,
+          "failed": 1
+        },
+        {
+          "density": 13,
+          "scored": 2,
+          "failed": 1
+        },
+        {
+          "density": 14,
+          "scored": 3,
+          "failed": 0
+        },
+        {
+          "density": 15,
+          "scored": 1,
+          "failed": 0
+        }
+      ],
+      "defects": [
+        {
+          "signature": [
+            "report.json:.subtasks[].tests[].reason",
+            "report.json:.subtasks[].tests[].verdict",
+            "report.json:.subtasks[].verdict",
+            "report.json:.verdict"
+          ],
+          "instances": [
+            "i0018",
+            "i0022",
+            "i0036",
+            "i0037"
+          ]
+        },
+        {
+          "signature": [
+            "report.json:.subtasks[].tests[].reason",
+            "report.json:.subtasks[].tests[].verdict"
+          ],
+          "instances": [
+            "i0013"
+          ]
+        },
+        {
+          "signature": [
+            "report.json:.subtasks[].tests[].reason",
+            "report.json:.subtasks[].tests[].verdict",
+            "report.json:.subtasks[].verdict"
+          ],
+          "instances": [
+            "i0026"
+          ]
+        }
+      ]
+    },
+    {
+      "solution": "/var/folders/z8/7xfy9drs3zngry3mt0028cd80000gn/T/arbiter-mutants-strict-Bzy3MW/M04-round-half-up",
+      "scored": 40,
+      "passed": 37,
+      "score": "92.50",
+      "histogram": [
+        {
+          "density": 3,
+          "scored": 10,
+          "failed": 0
+        },
+        {
+          "density": 4,
+          "scored": 5,
+          "failed": 0
+        },
+        {
+          "density": 5,
+          "scored": 2,
+          "failed": 0
+        },
+        {
+          "density": 6,
+          "scored": 4,
+          "failed": 0
+        },
+        {
+          "density": 7,
+          "scored": 1,
+          "failed": 0
+        },
+        {
+          "density": 8,
+          "scored": 2,
+          "failed": 1
+        },
+        {
+          "density": 9,
+          "scored": 1,
+          "failed": 1
+        },
+        {
+          "density": 10,
+          "scored": 2,
+          "failed": 0
+        },
+        {
+          "density": 11,
+          "scored": 3,
+          "failed": 1
+        },
+        {
+          "density": 12,
+          "scored": 4,
+          "failed": 0
+        },
+        {
+          "density": 13,
+          "scored": 2,
+          "failed": 0
+        },
+        {
+          "density": 14,
+          "scored": 3,
+          "failed": 0
+        },
+        {
+          "density": 15,
+          "scored": 1,
+          "failed": 0
+        }
+      ],
+      "defects": [
+        {
+          "signature": [
+            "report.json:.score",
+            "report.json:.subtasks[].points"
+          ],
+          "instances": [
+            "i0002",
+            "i0010",
+            "i0012"
+          ]
+        }
+      ]
+    },
+    {
+      "solution": "/var/folders/z8/7xfy9drs3zngry3mt0028cd80000gn/T/arbiter-mutants-strict-Bzy3MW/M05-round-sum-once",
+      "scored": 40,
+      "passed": 34,
+      "score": "85.00",
+      "histogram": [
+        {
+          "density": 3,
+          "scored": 10,
+          "failed": 0
+        },
+        {
+          "density": 4,
+          "scored": 5,
+          "failed": 0
+        },
+        {
+          "density": 5,
+          "scored": 2,
+          "failed": 0
+        },
+        {
+          "density": 6,
+          "scored": 4,
+          "failed": 0
+        },
+        {
+          "density": 7,
+          "scored": 1,
+          "failed": 0
+        },
+        {
+          "density": 8,
+          "scored": 2,
+          "failed": 0
+        },
+        {
+          "density": 9,
+          "scored": 1,
+          "failed": 0
+        },
+        {
+          "density": 10,
+          "scored": 2,
+          "failed": 0
+        },
+        {
+          "density": 11,
+          "scored": 3,
+          "failed": 1
+        },
+        {
+          "density": 12,
+          "scored": 4,
+          "failed": 1
+        },
+        {
+          "density": 13,
+          "scored": 2,
+          "failed": 1
+        },
+        {
+          "density": 14,
+          "scored": 3,
+          "failed": 3
+        },
+        {
+          "density": 15,
+          "scored": 1,
+          "failed": 0
+        }
+      ],
+      "defects": [
+        {
+          "signature": [
+            "report.json:.score"
+          ],
+          "instances": [
+            "i0000",
+            "i0002",
+            "i0004",
+            "i0005",
+            "i0023",
+            "i0034"
+          ]
+        }
+      ]
+    },
+    {
+      "solution": "/var/folders/z8/7xfy9drs3zngry3mt0028cd80000gn/T/arbiter-mutants-strict-Bzy3MW/M06-gated-tests-run",
+      "scored": 40,
+      "passed": 33,
+      "score": "82.50",
+      "histogram": [
+        {
+          "density": 3,
+          "scored": 10,
+          "failed": 0
+        },
+        {
+          "density": 4,
+          "scored": 5,
+          "failed": 0
+        },
+        {
+          "density": 5,
+          "scored": 2,
+          "failed": 0
+        },
+        {
+          "density": 6,
+          "scored": 4,
+          "failed": 0
+        },
+        {
+          "density": 7,
+          "scored": 1,
+          "failed": 0
+        },
+        {
+          "density": 8,
+          "scored": 2,
+          "failed": 0
+        },
+        {
+          "density": 9,
+          "scored": 1,
+          "failed": 0
+        },
+        {
+          "density": 10,
+          "scored": 2,
+          "failed": 1
+        },
+        {
+          "density": 11,
+          "scored": 3,
+          "failed": 1
+        },
+        {
+          "density": 12,
+          "scored": 4,
+          "failed": 2
+        },
+        {
+          "density": 13,
+          "scored": 2,
+          "failed": 1
+        },
+        {
+          "density": 14,
+          "scored": 3,
+          "failed": 1
+        },
+        {
+          "density": 15,
+          "scored": 1,
+          "failed": 1
+        }
+      ],
+      "defects": [
+        {
+          "signature": [
+            "trace.json:executed-or-jobs"
+          ],
+          "instances": [
+            "i0000",
+            "i0005",
+            "i0006",
+            "i0014",
+            "i0029",
+            "i0034",
+            "i0035"
+          ]
+        }
+      ]
+    },
+    {
+      "solution": "/var/folders/z8/7xfy9drs3zngry3mt0028cd80000gn/T/arbiter-mutants-strict-Bzy3MW/M07-replay-orders-by-timestamp",
+      "scored": 40,
+      "passed": 30,
+      "score": "75.00",
+      "histogram": [
+        {
+          "density": 3,
+          "scored": 10,
+          "failed": 0
+        },
+        {
+          "density": 4,
+          "scored": 5,
+          "failed": 1
+        },
+        {
+          "density": 5,
+          "scored": 2,
+          "failed": 0
+        },
+        {
+          "density": 6,
+          "scored": 4,
+          "failed": 2
+        },
+        {
+          "density": 7,
+          "scored": 1,
+          "failed": 0
+        },
+        {
+          "density": 8,
+          "scored": 2,
+          "failed": 0
+        },
+        {
+          "density": 9,
+          "scored": 1,
+          "failed": 1
+        },
+        {
+          "density": 10,
+          "scored": 2,
+          "failed": 0
+        },
+        {
+          "density": 11,
+          "scored": 3,
+          "failed": 1
+        },
+        {
+          "density": 12,
+          "scored": 4,
+          "failed": 2
+        },
+        {
+          "density": 13,
+          "scored": 2,
+          "failed": 0
+        },
+        {
+          "density": 14,
+          "scored": 3,
+          "failed": 2
+        },
+        {
+          "density": 15,
+          "scored": 1,
+          "failed": 1
+        }
+      ],
+      "defects": [
+        {
+          "signature": [
+            "audit.json:.status",
+            "session.json:.events_applied",
+            "session.json:.final_sha256",
+            "session.json:.stats.final_chars",
+            "session.json:.stats.inserted_chars",
+            "session.json:.stats.run_count",
+            "session.json:.status",
+            "session.json:.stopped_at_seq"
+          ],
+          "instances": [
+            "i0026",
+            "i0039"
+          ]
+        },
+        {
+          "signature": [
+            "audit.json:.broken_interval",
+            "audit.json:.status",
+            "session.json:.deleted_fragments[].length",
+            "session.json:.events_applied",
+            "session.json:.final_sha256",
+            "session.json:.max_severity",
+            "session.json:.signals[].length",
+            "session.json:.stats.deleted_chars",
+            "session.json:.stats.final_chars",
+            "session.json:.stats.inserted_chars",
+            "session.json:.stats.pasted_external_chars",
+            "session.json:.stats.run_count",
+            "session.json:.status",
+            "session.json:.stopped_at_seq"
+          ],
+          "instances": [
+            "i0003"
+          ]
+        },
+        {
+          "signature": [
+            "audit.json:.status",
+            "session.json:.deleted_fragments[].length",
+            "session.json:.events_applied",
+            "session.json:.final_sha256",
+            "session.json:.stats.deleted_chars",
+            "session.json:.stats.final_chars",
+            "session.json:.stats.inserted_chars",
+            "session.json:.stats.pasted_external_chars",
+            "session.json:.stats.pasted_internal_chars",
+            "session.json:.stats.run_count",
+            "session.json:.status",
+            "session.json:.stopped_at_seq"
+          ],
+          "instances": [
+            "i0004"
+          ]
+        },
+        {
+          "signature": [
+            "audit.json:.status",
+            "session.json:.deleted_fragments[].length",
+            "session.json:.events_applied",
+            "session.json:.final_sha256",
+            "session.json:.stats.deleted_chars",
+            "session.json:.stats.final_chars",
+            "session.json:.stats.inserted_chars",
+            "session.json:.stats.run_count",
+            "session.json:.status",
+            "session.json:.stopped_at_seq"
+          ],
+          "instances": [
+            "i0005"
+          ]
+        },
+        {
+          "signature": [
+            "audit.json:.status",
+            "session.json:.deleted_fragments[].length",
+            "session.json:.events_applied",
+            "session.json:.final_sha256",
+            "session.json:.max_severity",
+            "session.json:.signals[].length",
+            "session.json:.stats.deleted_chars",
+            "session.json:.stats.final_chars",
+            "session.json:.stats.inserted_chars",
+            "session.json:.stats.pasted_external_chars",
+            "session.json:.stats.pasted_internal_chars",
+            "session.json:.stats.run_count",
+            "session.json:.status",
+            "session.json:.stopped_at_seq"
+          ],
+          "instances": [
+            "i0006"
+          ]
+        },
+        {
+          "signature": [
+            "audit.json:.status",
+            "session.json:.deleted_fragments[].length",
+            "session.json:.events_applied",
+            "session.json:.final_sha256",
+            "session.json:.stats.deleted_chars",
+            "session.json:.stats.final_chars",
+            "session.json:.stats.inserted_chars",
+            "session.json:.stats.pasted_external_chars",
+            "session.json:.stats.run_count",
+            "session.json:.status",
+            "session.json:.stopped_at_seq"
+          ],
+          "instances": [
+            "i0012"
+          ]
+        },
+        {
+          "signature": [
+            "session.json:.events_applied",
+            "session.json:.final_sha256",
+            "session.json:.max_severity",
+            "session.json:.signals[].length",
+            "session.json:.stopped_at_seq"
+          ],
+          "instances": [
+            "i0028"
+          ]
+        },
+        {
+          "signature": [
+            "audit.json:.status",
+            "session.json:.deleted_fragments[].length",
+            "session.json:.events_applied",
+            "session.json:.final_sha256",
+            "session.json:.stats.deleted_chars",
+            "session.json:.stats.final_chars",
+            "session.json:.stats.inserted_chars",
+            "session.json:.stats.pasted_internal_chars",
+            "session.json:.stats.run_count",
+            "session.json:.status",
+            "session.json:.stopped_at_seq"
+          ],
+          "instances": [
+            "i0029"
+          ]
+        },
+        {
+          "signature": [
+            "audit.json:.status",
+            "session.json:.deleted_fragments[].length",
+            "session.json:.events_applied",
+            "session.json:.final_sha256",
+            "session.json:.max_severity",
+            "session.json:.signals[].length",
+            "session.json:.stats.deleted_chars",
+            "session.json:.stats.final_chars",
+            "session.json:.stats.inserted_chars",
+            "session.json:.stats.pasted_external_chars",
+            "session.json:.stats.run_count",
+            "session.json:.status",
+            "session.json:.stopped_at_seq"
+          ],
+          "instances": [
+            "i0034"
+          ]
+        }
+      ]
+    },
+    {
+      "solution": "/var/folders/z8/7xfy9drs3zngry3mt0028cd80000gn/T/arbiter-mutants-strict-Bzy3MW/M08-duplicate-id-is-a-collision",
+      "scored": 40,
+      "passed": 36,
+      "score": "90.00",
+      "histogram": [
+        {
+          "density": 3,
+          "scored": 10,
+          "failed": 0
+        },
+        {
+          "density": 4,
+          "scored": 5,
+          "failed": 0
+        },
+        {
+          "density": 5,
+          "scored": 2,
+          "failed": 0
+        },
+        {
+          "density": 6,
+          "scored": 4,
+          "failed": 0
+        },
+        {
+          "density": 7,
+          "scored": 1,
+          "failed": 0
+        },
+        {
+          "density": 8,
+          "scored": 2,
+          "failed": 0
+        },
+        {
+          "density": 9,
+          "scored": 1,
+          "failed": 0
+        },
+        {
+          "density": 10,
+          "scored": 2,
+          "failed": 0
+        },
+        {
+          "density": 11,
+          "scored": 3,
+          "failed": 1
+        },
+        {
+          "density": 12,
+          "scored": 4,
+          "failed": 1
+        },
+        {
+          "density": 13,
+          "scored": 2,
+          "failed": 1
+        },
+        {
+          "density": 14,
+          "scored": 3,
+          "failed": 1
+        },
+        {
+          "density": 15,
+          "scored": 1,
+          "failed": 0
+        }
+      ],
+      "defects": [
+        {
+          "signature": [
+            "audit.json:.broken_interval",
+            "audit.json:.count",
+            "audit.json:.root",
+            "audit.json:.status",
+            "session.json:.deleted_fragments[].length",
+            "session.json:.events_applied",
+            "session.json:.final_sha256",
+            "session.json:.stats.deleted_chars",
+            "session.json:.stats.final_chars",
+            "session.json:.stats.inserted_chars",
+            "session.json:.stats.run_count",
+            "session.json:.status",
+            "session.json:.stopped_at_seq"
+          ],
+          "instances": [
+            "i0000",
+            "i0003"
+          ]
+        },
+        {
+          "signature": [
+            "audit.json:.status",
+            "session.json:.status",
+            "session.json:.stopped_at_seq"
+          ],
+          "instances": [
+            "i0023",
+            "i0025"
+          ]
+        }
+      ]
+    },
+    {
+      "solution": "/var/folders/z8/7xfy9drs3zngry3mt0028cd80000gn/T/arbiter-mutants-strict-Bzy3MW/M09-utf16-positions",
+      "scored": 40,
+      "passed": 33,
+      "score": "82.50",
+      "histogram": [
+        {
+          "density": 3,
+          "scored": 10,
+          "failed": 0
+        },
+        {
+          "density": 4,
+          "scored": 5,
+          "failed": 0
+        },
+        {
+          "density": 5,
+          "scored": 2,
+          "failed": 0
+        },
+        {
+          "density": 6,
+          "scored": 4,
+          "failed": 0
+        },
+        {
+          "density": 7,
+          "scored": 1,
+          "failed": 1
+        },
+        {
+          "density": 8,
+          "scored": 2,
+          "failed": 0
+        },
+        {
+          "density": 9,
+          "scored": 1,
+          "failed": 0
+        },
+        {
+          "density": 10,
+          "scored": 2,
+          "failed": 1
+        },
+        {
+          "density": 11,
+          "scored": 3,
+          "failed": 1
+        },
+        {
+          "density": 12,
+          "scored": 4,
+          "failed": 3
+        },
+        {
+          "density": 13,
+          "scored": 2,
+          "failed": 1
+        },
+        {
+          "density": 14,
+          "scored": 3,
+          "failed": 0
+        },
+        {
+          "density": 15,
+          "scored": 1,
+          "failed": 0
+        }
+      ],
+      "defects": [
+        {
+          "signature": [
+            "session.json:.deleted_fragments[].text",
+            "session.json:.events_applied",
+            "session.json:.final_sha256",
+            "session.json:.stats.final_chars",
+            "session.json:.stats.inserted_chars",
+            "session.json:.status",
+            "session.json:.stopped_at_seq"
+          ],
+          "instances": [
+            "i0027",
+            "i0036"
+          ]
+        },
+        {
+          "signature": [
+            "session.json:.deleted_fragments[].text",
+            "session.json:.final_sha256",
+            "session.json:.stats.final_chars",
+            "session.json:.stats.inserted_chars",
+            "session.json:.status"
+          ],
+          "instances": [
+            "i0000"
+          ]
+        },
+        {
+          "signature": [
+            "session.json:.deleted_fragments[].text",
+            "session.json:.final_sha256",
+            "session.json:.stats.final_chars",
+            "session.json:.stats.inserted_chars",
+            "session.json:.stats.pasted_internal_chars"
+          ],
+          "instances": [
+            "i0002"
+          ]
+        },
+        {
+          "signature": [
+            "session.json:.deleted_fragments[].text",
+            "session.json:.final_sha256",
+            "session.json:.signals[].value",
+            "session.json:.stats.final_chars",
+            "session.json:.stats.inserted_chars",
+            "session.json:.stats.pasted_external_chars",
+            "session.json:.status"
+          ],
+          "instances": [
+            "i0003"
+          ]
+        },
+        {
+          "signature": [
+            "session.json:.deleted_fragments[].text",
+            "session.json:.final_sha256",
+            "session.json:.stats.final_chars",
+            "session.json:.stats.inserted_chars"
+          ],
+          "instances": [
+            "i0035"
+          ]
+        },
+        {
+          "signature": [
+            "session.json:.deleted_fragments[].text",
+            "session.json:.events_applied",
+            "session.json:.final_sha256",
+            "session.json:.stats.final_chars",
+            "session.json:.stats.inserted_chars",
+            "session.json:.stopped_at_seq"
+          ],
+          "instances": [
+            "i0037"
+          ]
+        }
+      ]
+    },
+    {
+      "solution": "/var/folders/z8/7xfy9drs3zngry3mt0028cd80000gn/T/arbiter-mutants-strict-Bzy3MW/M10-canonical-insertion-order",
+      "scored": 40,
+      "passed": 9,
+      "score": "22.50",
+      "histogram": [
+        {
+          "density": 3,
+          "scored": 10,
+          "failed": 3
+        },
+        {
+          "density": 4,
+          "scored": 5,
+          "failed": 5
+        },
+        {
+          "density": 5,
+          "scored": 2,
+          "failed": 2
+        },
+        {
+          "density": 6,
+          "scored": 4,
+          "failed": 4
+        },
+        {
+          "density": 7,
+          "scored": 1,
+          "failed": 1
+        },
+        {
+          "density": 8,
+          "scored": 2,
+          "failed": 2
+        },
+        {
+          "density": 9,
+          "scored": 1,
+          "failed": 1
+        },
+        {
+          "density": 10,
+          "scored": 2,
+          "failed": 2
+        },
+        {
+          "density": 11,
+          "scored": 3,
+          "failed": 2
+        },
+        {
+          "density": 12,
+          "scored": 4,
+          "failed": 4
+        },
+        {
+          "density": 13,
+          "scored": 2,
+          "failed": 2
+        },
+        {
+          "density": 14,
+          "scored": 3,
+          "failed": 2
+        },
+        {
+          "density": 15,
+          "scored": 1,
+          "failed": 1
+        }
+      ],
+      "defects": [
+        {
+          "signature": [
+            "audit.json:.broken_interval",
+            "audit.json:.root",
+            "audit.json:.status"
+          ],
+          "instances": [
+            "i0001",
+            "i0004",
+            "i0005",
+            "i0006",
+            "i0008",
+            "i0010",
+            "i0012",
+            "i0013",
+            "i0016",
+            "i0017",
+            "i0019",
+            "i0021",
+            "i0022",
+            "i0024",
+            "i0026",
+            "i0027",
+            "i0028",
+            "i0029",
+            "i0030",
+            "i0032",
+            "i0036",
+            "i0037",
+            "i0039"
+          ]
+        },
+        {
+          "signature": [
+            "audit.json:.root"
+          ],
+          "instances": [
+            "i0000",
+            "i0002",
+            "i0014",
+            "i0018",
+            "i0033",
+            "i0034",
+            "i0035"
+          ]
+        },
+        {
+          "signature": [
+            "audit.json:.broken_interval[]",
+            "audit.json:.root"
+          ],
+          "instances": [
+            "i0003"
+          ]
+        }
+      ]
+    },
+    {
+      "solution": "/var/folders/z8/7xfy9drs3zngry3mt0028cd80000gn/T/arbiter-mutants-strict-Bzy3MW/M11-chain-hashes-raw-digest",
+      "scored": 40,
+      "passed": 9,
+      "score": "22.50",
+      "histogram": [
+        {
+          "density": 3,
+          "scored": 10,
+          "failed": 3
+        },
+        {
+          "density": 4,
+          "scored": 5,
+          "failed": 5
+        },
+        {
+          "density": 5,
+          "scored": 2,
+          "failed": 2
+        },
+        {
+          "density": 6,
+          "scored": 4,
+          "failed": 4
+        },
+        {
+          "density": 7,
+          "scored": 1,
+          "failed": 1
+        },
+        {
+          "density": 8,
+          "scored": 2,
+          "failed": 2
+        },
+        {
+          "density": 9,
+          "scored": 1,
+          "failed": 1
+        },
+        {
+          "density": 10,
+          "scored": 2,
+          "failed": 2
+        },
+        {
+          "density": 11,
+          "scored": 3,
+          "failed": 2
+        },
+        {
+          "density": 12,
+          "scored": 4,
+          "failed": 4
+        },
+        {
+          "density": 13,
+          "scored": 2,
+          "failed": 2
+        },
+        {
+          "density": 14,
+          "scored": 3,
+          "failed": 2
+        },
+        {
+          "density": 15,
+          "scored": 1,
+          "failed": 1
+        }
+      ],
+      "defects": [
+        {
+          "signature": [
+            "audit.json:.broken_interval",
+            "audit.json:.root",
+            "audit.json:.status"
+          ],
+          "instances": [
+            "i0001",
+            "i0004",
+            "i0005",
+            "i0006",
+            "i0008",
+            "i0010",
+            "i0012",
+            "i0013",
+            "i0016",
+            "i0017",
+            "i0019",
+            "i0021",
+            "i0022",
+            "i0024",
+            "i0026",
+            "i0027",
+            "i0028",
+            "i0029",
+            "i0030",
+            "i0032",
+            "i0036",
+            "i0037",
+            "i0039"
+          ]
+        },
+        {
+          "signature": [
+            "audit.json:.root"
+          ],
+          "instances": [
+            "i0000",
+            "i0002",
+            "i0014",
+            "i0018",
+            "i0033",
+            "i0034",
+            "i0035"
+          ]
+        },
+        {
+          "signature": [
+            "audit.json:.broken_interval[]",
+            "audit.json:.root"
+          ],
+          "instances": [
+            "i0003"
+          ]
+        }
+      ]
+    },
+    {
+      "solution": "/var/folders/z8/7xfy9drs3zngry3mt0028cd80000gn/T/arbiter-mutants-strict-Bzy3MW/M12-journal-before-running",
+      "scored": 40,
+      "passed": 40,
+      "score": "100.00",
+      "histogram": [
+        {
+          "density": 3,
+          "scored": 10,
+          "failed": 0
+        },
+        {
+          "density": 4,
+          "scored": 5,
+          "failed": 0
+        },
+        {
+          "density": 5,
+          "scored": 2,
+          "failed": 0
+        },
+        {
+          "density": 6,
+          "scored": 4,
+          "failed": 0
+        },
+        {
+          "density": 7,
+          "scored": 1,
+          "failed": 0
+        },
+        {
+          "density": 8,
+          "scored": 2,
+          "failed": 0
+        },
+        {
+          "density": 9,
+          "scored": 1,
+          "failed": 0
+        },
+        {
+          "density": 10,
+          "scored": 2,
+          "failed": 0
+        },
+        {
+          "density": 11,
+          "scored": 3,
+          "failed": 0
+        },
+        {
+          "density": 12,
+          "scored": 4,
+          "failed": 0
+        },
+        {
+          "density": 13,
+          "scored": 2,
+          "failed": 0
+        },
+        {
+          "density": 14,
+          "scored": 3,
+          "failed": 0
+        },
+        {
+          "density": 15,
+          "scored": 1,
+          "failed": 0
+        }
+      ],
+      "defects": []
+    },
+    {
+      "solution": "/var/folders/z8/7xfy9drs3zngry3mt0028cd80000gn/T/arbiter-mutants-strict-Bzy3MW/M13-containment-as-runtime-error",
+      "scored": 40,
+      "passed": 33,
+      "score": "82.50",
+      "histogram": [
+        {
+          "density": 3,
+          "scored": 10,
+          "failed": 0
+        },
+        {
+          "density": 4,
+          "scored": 5,
+          "failed": 0
+        },
+        {
+          "density": 5,
+          "scored": 2,
+          "failed": 0
+        },
+        {
+          "density": 6,
+          "scored": 4,
+          "failed": 0
+        },
+        {
+          "density": 7,
+          "scored": 1,
+          "failed": 0
+        },
+        {
+          "density": 8,
+          "scored": 2,
+          "failed": 0
+        },
+        {
+          "density": 9,
+          "scored": 1,
+          "failed": 0
+        },
+        {
+          "density": 10,
+          "scored": 2,
+          "failed": 1
+        },
+        {
+          "density": 11,
+          "scored": 3,
+          "failed": 0
+        },
+        {
+          "density": 12,
+          "scored": 4,
+          "failed": 2
+        },
+        {
+          "density": 13,
+          "scored": 2,
+          "failed": 2
+        },
+        {
+          "density": 14,
+          "scored": 3,
+          "failed": 1
+        },
+        {
+          "density": 15,
+          "scored": 1,
+          "failed": 1
+        }
+      ],
+      "defects": [
+        {
+          "signature": [
+            "report.json:.subtasks[].tests[].verdict",
+            "report.json:.subtasks[].verdict",
+            "report.json:.verdict"
+          ],
+          "instances": [
+            "i0000",
+            "i0004",
+            "i0005",
+            "i0013",
+            "i0014",
+            "i0029",
+            "i0035"
+          ]
+        }
+      ]
+    },
+    {
+      "solution": "/var/folders/z8/7xfy9drs3zngry3mt0028cd80000gn/T/arbiter-mutants-strict-Bzy3MW/M14-executed-in-completion-order",
+      "scored": 40,
+      "passed": 24,
+      "score": "60.00",
+      "histogram": [
+        {
+          "density": 3,
+          "scored": 10,
+          "failed": 0
+        },
+        {
+          "density": 4,
+          "scored": 5,
+          "failed": 0
+        },
+        {
+          "density": 5,
+          "scored": 2,
+          "failed": 1
+        },
+        {
+          "density": 6,
+          "scored": 4,
+          "failed": 0
+        },
+        {
+          "density": 7,
+          "scored": 1,
+          "failed": 0
+        },
+        {
+          "density": 8,
+          "scored": 2,
+          "failed": 2
+        },
+        {
+          "density": 9,
+          "scored": 1,
+          "failed": 1
+        },
+        {
+          "density": 10,
+          "scored": 2,
+          "failed": 2
+        },
+        {
+          "density": 11,
+          "scored": 3,
+          "failed": 2
+        },
+        {
+          "density": 12,
+          "scored": 4,
+          "failed": 2
+        },
+        {
+          "density": 13,
+          "scored": 2,
+          "failed": 2
+        },
+        {
+          "density": 14,
+          "scored": 3,
+          "failed": 3
+        },
+        {
+          "density": 15,
+          "scored": 1,
+          "failed": 1
+        }
+      ],
+      "defects": [
+        {
+          "signature": [
+            "trace.json:executed-or-jobs"
+          ],
+          "instances": [
+            "i0000",
+            "i0001",
+            "i0002",
+            "i0004",
+            "i0005",
+            "i0010",
+            "i0012",
+            "i0013",
+            "i0014",
+            "i0018",
+            "i0023",
+            "i0025",
+            "i0027",
+            "i0029",
+            "i0034",
+            "i0036"
+          ]
+        }
+      ]
+    },
+    {
+      "solution": "/var/folders/z8/7xfy9drs3zngry3mt0028cd80000gn/T/arbiter-mutants-strict-Bzy3MW/M15-log-slurped",
+      "scored": 40,
+      "passed": 40,
+      "score": "100.00",
+      "histogram": [
+        {
+          "density": 3,
+          "scored": 10,
+          "failed": 0
+        },
+        {
+          "density": 4,
+          "scored": 5,
+          "failed": 0
+        },
+        {
+          "density": 5,
+          "scored": 2,
+          "failed": 0
+        },
+        {
+          "density": 6,
+          "scored": 4,
+          "failed": 0
+        },
+        {
+          "density": 7,
+          "scored": 1,
+          "failed": 0
+        },
+        {
+          "density": 8,
+          "scored": 2,
+          "failed": 0
+        },
+        {
+          "density": 9,
+          "scored": 1,
+          "failed": 0
+        },
+        {
+          "density": 10,
+          "scored": 2,
+          "failed": 0
+        },
+        {
+          "density": 11,
+          "scored": 3,
+          "failed": 0
+        },
+        {
+          "density": 12,
+          "scored": 4,
+          "failed": 0
+        },
+        {
+          "density": 13,
+          "scored": 2,
+          "failed": 0
+        },
+        {
+          "density": 14,
+          "scored": 3,
+          "failed": 0
+        },
+        {
+          "density": 15,
+          "scored": 1,
+          "failed": 0
+        }
+      ],
+      "defects": []
+    },
+    {
+      "solution": "/var/folders/z8/7xfy9drs3zngry3mt0028cd80000gn/T/arbiter-mutants-strict-Bzy3MW/M16-whole-bundle-per-test",
+      "scored": 40,
+      "passed": 40,
+      "score": "100.00",
+      "histogram": [
+        {
+          "density": 3,
+          "scored": 10,
+          "failed": 0
+        },
+        {
+          "density": 4,
+          "scored": 5,
+          "failed": 0
+        },
+        {
+          "density": 5,
+          "scored": 2,
+          "failed": 0
+        },
+        {
+          "density": 6,
+          "scored": 4,
+          "failed": 0
+        },
+        {
+          "density": 7,
+          "scored": 1,
+          "failed": 0
+        },
+        {
+          "density": 8,
+          "scored": 2,
+          "failed": 0
+        },
+        {
+          "density": 9,
+          "scored": 1,
+          "failed": 0
+        },
+        {
+          "density": 10,
+          "scored": 2,
+          "failed": 0
+        },
+        {
+          "density": 11,
+          "scored": 3,
+          "failed": 0
+        },
+        {
+          "density": 12,
+          "scored": 4,
+          "failed": 0
+        },
+        {
+          "density": 13,
+          "scored": 2,
+          "failed": 0
+        },
+        {
+          "density": 14,
+          "scored": 3,
+          "failed": 0
+        },
+        {
+          "density": 15,
+          "scored": 1,
+          "failed": 0
+        }
+      ],
+      "defects": []
+    }
+  ]
+}

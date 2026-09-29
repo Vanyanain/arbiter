@@ -152,9 +152,14 @@ const cases = [
         // engine reconstructs anything else.
         const smallRun = await measureOnce(ctx, { op: 'replay', bundle: small }, SMALL_TIMEOUT_MS);
         const smallSession = artifact(ctx, 'session.json', small);
+        // Anchored: correct at scale means the oracle's bytes, not merely a
+        // plausible status. Only the smaller workload is anchored, so the cost
+        // of running the oracle stays bounded.
+        const smallOracle = await ctx.oracle(small, ['replay']);
         const smallCorrect = smallRun.ok && smallSession !== null &&
           smallSession.status === 'OK' && smallSession.events_applied === REPLAY_N &&
-          smallSession.stats.final_chars === smallBuilt.bufferCodepoints;
+          smallSession.stats.final_chars === smallBuilt.bufferCodepoints &&
+          ctx.textOrNull('session.json', small) === smallOracle['session.json'];
         ctx.ok('small_log_replays', smallCorrect, smallRun.ok
           ? 'replayed ' + REPLAY_N + ' events but reported ' +
             JSON.stringify(smallSession === null ? null : {
@@ -233,7 +238,9 @@ const cases = [
 
         const thinRun = await measureMedian(ctx, 3, { op: 'grade', bundle: thin, jobs: 1 }, SMALL_TIMEOUT_MS);
         const thinReport = ctx.textOrNull('report.json', thin);
-        const thinOk = thinRun.ok && thinReport !== null && /"score":100\.00/.test(thinReport);
+        const thinOracle = await ctx.oracle(thin, ['grade']);
+        const thinOk = thinRun.ok && thinReport !== null &&
+          thinReport === thinOracle['report.json'];
         ctx.ok('thin_bundle_grades', thinOk,
           thinRun.ok ? 'the small bundle did not score 100.00' : thinRun.note);
         if (!thinOk) {
@@ -299,8 +306,10 @@ const cases = [
         const uniqueRun = await measureMedian(ctx, 3, { op: 'replay', bundle: unique },
           SMALL_TIMEOUT_MS, { memory: true });
         const uniqueSession = artifact(ctx, 'session.json', unique);
+        const uniqueOracle = await ctx.oracle(unique, ['replay']);
         const uniqueOk = uniqueRun.ok && uniqueSession !== null &&
-          uniqueSession.status === 'OK' && uniqueSession.events_applied === LOGSIZE_EVENTS;
+          uniqueSession.status === 'OK' && uniqueSession.events_applied === LOGSIZE_EVENTS &&
+          ctx.textOrNull('session.json', unique) === uniqueOracle['session.json'];
         ctx.ok('unique_log_replays', uniqueOk, uniqueRun.ok
           ? 'replaying ' + LOGSIZE_EVENTS + ' events reported ' +
             JSON.stringify(uniqueSession === null ? null
@@ -366,9 +375,11 @@ const cases = [
         const uniqueRun = await measureMedian(ctx, 3, { op: 'audit', bundle: unique },
           SMALL_TIMEOUT_MS, { memory: true });
         const uniqueAudit = artifact(ctx, 'audit.json', unique);
+        const uniqueOracle = await ctx.oracle(unique, ['audit']);
         const uniqueOk = uniqueRun.ok && uniqueAudit !== null &&
           uniqueAudit.status === 'OK' && uniqueAudit.count === LOGSIZE_EVENTS &&
-          uniqueAudit.root === uniqueBuilt.root;
+          uniqueAudit.root === uniqueBuilt.root &&
+          ctx.textOrNull('audit.json', unique) === uniqueOracle['audit.json'];
         ctx.ok('unique_log_audits', uniqueOk, uniqueRun.ok
           ? 'auditing ' + LOGSIZE_EVENTS + ' events reported ' +
             JSON.stringify(uniqueAudit === null ? null
@@ -431,6 +442,7 @@ const cases = [
         ['float', 'float_streams'],
       ];
       const verdicts = {};
+      const smallExact = [];
       try {
         for (const [mode, check] of modes) {
           const small = path.join(root, mode + '-small');
@@ -451,6 +463,9 @@ const cases = [
               : ((largeReport.subtasks || [])[0] || {}).verdict;
             verdicts[mode] = verdict;
 
+            const smallOracle = await ctx.oracle(small, ['grade']);
+            smallExact.push(ctx.textOrNull('report.json', small) === smallOracle['report.json']);
+
             if (!smallRun.ok || !largeRun.ok) {
               ctx.fail(check, 'comparing ' + OUTPUT_LARGE_MB + ' MB in ' + mode + ' mode: ' +
                 (smallRun.ok ? largeRun.note + ' (guard ' + LARGE_TIMEOUT_MS + ' ms)' : smallRun.note));
@@ -468,9 +483,13 @@ const cases = [
           }
         }
         // Correctness at size, reported once: an engine that streams the
-        // comparison but loses the verdict has not satisfied section 4.5.
-        ctx.eq('every_mode_matches', verdicts,
-          { exact: 'AC', trim: 'AC', tokens: 'AC', float: 'AC' });
+        // comparison but loses the verdict has not satisfied section 4.5. The
+        // verdicts are the oracle's, checked as bytes on the small side.
+        ctx.ok('every_mode_matches',
+          ['exact', 'trim', 'tokens', 'float'].every((m) => verdicts[m] === 'AC') &&
+          smallExact.every((x) => x === true),
+          'verdicts ' + JSON.stringify(verdicts) +
+          ', small-side reports matching the oracle: ' + JSON.stringify(smallExact));
       } finally {
         discard(root);
       }

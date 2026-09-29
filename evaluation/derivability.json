@@ -1,22 +1,61 @@
 {
   "schema": "arbiter/derivability/1",
   "corpus_examples": 62,
-  "held_out_bundles": 55,
+  "held_out_bundles": 150,
   "probes": 36,
-  "determined": 31,
-  "scored_but_not_taught": [],
-  "distinguished_by_nothing": [
+  "determined": 32,
+  "scored_but_not_taught": [
     {
-      "probe": "M06-gated-tests-run",
-      "rule": "A gated subtask still runs its tests, then is zeroed"
-    },
+      "probe": "M14-executed-in-completion-order",
+      "rule": "trace.executed lists tests in the order they finished",
+      "held_out": [
+        "instance-i0000",
+        "instance-i0001",
+        "instance-i0002",
+        "instance-i0004",
+        "instance-i0005",
+        "instance-i0010",
+        "instance-i0012",
+        "instance-i0013",
+        "instance-i0014",
+        "instance-i0018",
+        "instance-i0023",
+        "instance-i0025",
+        "instance-i0027",
+        "instance-i0029",
+        "instance-i0034",
+        "instance-i0036",
+        "instance-i0042",
+        "instance-i0043",
+        "instance-i0049",
+        "instance-i0054",
+        "instance-i0055",
+        "instance-i0056",
+        "instance-i0057",
+        "instance-i0059",
+        "instance-i0065",
+        "instance-i0066",
+        "instance-i0068",
+        "instance-i0072",
+        "instance-i0073",
+        "instance-i0077",
+        "instance-i0079",
+        "instance-i0082",
+        "instance-i0083",
+        "instance-i0084",
+        "instance-i0085",
+        "instance-i0087",
+        "instance-i0088",
+        "instance-i0089",
+        "instance-i0092",
+        "trace-order"
+      ]
+    }
+  ],
+  "distinguished_by_nothing": [
     {
       "probe": "M12-journal-before-running",
       "rule": "A test is journalled as complete before it runs"
-    },
-    {
-      "probe": "M14-executed-in-completion-order",
-      "rule": "trace.executed lists tests in the order they finished"
     },
     {
       "probe": "M15-log-slurped",
@@ -97,7 +136,7 @@
         "a07-no-signature-beside-the-log",
         "a08-a-signature-that-is-not-json"
       ],
-      "held_out": 47
+      "held_out": 128
     },
     {
       "probe": "P02-short-escapes",
@@ -115,7 +154,7 @@
         "a07-no-signature-beside-the-log",
         "a08-a-signature-that-is-not-json"
       ],
-      "held_out": 29
+      "held_out": 108
     },
     {
       "probe": "P03-uppercase-hex",
@@ -133,7 +172,7 @@
         "a07-no-signature-beside-the-log",
         "a08-a-signature-that-is-not-json"
       ],
-      "held_out": 29
+      "held_out": 108
     },
     {
       "probe": "P04-escape-non-ascii",
@@ -144,7 +183,7 @@
         "s09-multibyte-text",
         "a03-text-with-awkward-characters"
       ],
-      "held_out": 2
+      "held_out": 22
     },
     {
       "probe": "P05-money-unpadded",
@@ -180,7 +219,7 @@
         "i01-interactive-agreeing",
         "i02-interactive-disagreeing"
       ],
-      "held_out": 18
+      "held_out": 99
     },
     {
       "probe": "P06-genesis-empty",
@@ -201,7 +240,7 @@
         "a07-no-signature-beside-the-log",
         "a08-a-signature-that-is-not-json"
       ],
-      "held_out": 29
+      "held_out": 108
     },
     {
       "probe": "P07-broken-interval-low-end",
@@ -276,7 +315,7 @@
         "n06-paste-after-focus-returns",
         "n07-paste-after-focus-leaves"
       ],
-      "held_out": 4
+      "held_out": 5
     },
     {
       "probe": "P15-signals-sorted-by-sequence",
@@ -296,7 +335,7 @@
       "corpus": [
         "g21-one-subtask-with-a-violation-and-a-failure"
       ],
-      "held_out": 0
+      "held_out": 6
     },
     {
       "probe": "P17-trim-keeps-trailing-blank-lines",
@@ -323,7 +362,7 @@
       "corpus": [
         "n15-small-paste-with-no-run"
       ],
-      "held_out": 6
+      "held_out": 22
     },
     {
       "probe": "P20-memory-below-output",
@@ -332,7 +371,7 @@
       "corpus": [
         "g22-one-bundle-two-different-limits"
       ],
-      "held_out": 1
+      "held_out": 11
     },
     {
       "probe": "M01-limit-verdicts-collapse",
@@ -344,7 +383,7 @@
         "g10-overflow-whose-prefix-matches",
         "g22-one-bundle-two-different-limits"
       ],
-      "held_out": 2
+      "held_out": 29
     },
     {
       "probe": "M02-reason-dropped",
@@ -359,7 +398,7 @@
         "g22-one-bundle-two-different-limits",
         "g20-subtask-carries-its-own-limits"
       ],
-      "held_out": 4
+      "held_out": 50
     },
     {
       "probe": "M03-ole-output-compared",
@@ -370,7 +409,7 @@
         "g10-overflow-whose-prefix-matches",
         "g22-one-bundle-two-different-limits"
       ],
-      "held_out": 2
+      "held_out": 16
     },
     {
       "probe": "M04-round-half-up",
@@ -379,7 +418,7 @@
       "corpus": [
         "g18-points-land-on-a-half-cent-the-other-way"
       ],
-      "held_out": 1
+      "held_out": 9
     },
     {
       "probe": "M05-round-sum-once",
@@ -388,14 +427,16 @@
       "corpus": [
         "g19-three-subtasks-each-landing-on-a-third"
       ],
-      "held_out": 1
+      "held_out": 16
     },
     {
       "probe": "M06-gated-tests-run",
       "rule": "A gated subtask still runs its tests, then is zeroed",
       "from_mutant": true,
-      "corpus": [],
-      "held_out": 0
+      "corpus": [
+        "g15-dependency-not-satisfied"
+      ],
+      "held_out": 17
     },
     {
       "probe": "M07-replay-orders-by-timestamp",
@@ -405,7 +446,7 @@
         "s03-timestamps-move-backwards",
         "s06-a-delete-reaches-past-the-end"
       ],
-      "held_out": 2
+      "held_out": 20
     },
     {
       "probe": "M08-duplicate-id-is-a-collision",
@@ -415,7 +456,7 @@
         "s02-lines-out-of-order-and-repeated",
         "a04-a-line-written-twice"
       ],
-      "held_out": 1
+      "held_out": 16
     },
     {
       "probe": "M09-utf16-positions",
@@ -426,7 +467,7 @@
         "s09-multibyte-text",
         "a03-text-with-awkward-characters"
       ],
-      "held_out": 2
+      "held_out": 22
     },
     {
       "probe": "M10-canonical-insertion-order",
@@ -496,7 +537,7 @@
         "a07-no-signature-beside-the-log",
         "a08-a-signature-that-is-not-json"
       ],
-      "held_out": 47
+      "held_out": 128
     },
     {
       "probe": "M11-chain-hashes-raw-digest",
@@ -517,7 +558,7 @@
         "a07-no-signature-beside-the-log",
         "a08-a-signature-that-is-not-json"
       ],
-      "held_out": 29
+      "held_out": 108
     },
     {
       "probe": "M12-journal-before-running",
@@ -536,14 +577,14 @@
         "g13-writes-into-the-bundle-and-exits-non-zero",
         "g21-one-subtask-with-a-violation-and-a-failure"
       ],
-      "held_out": 1
+      "held_out": 21
     },
     {
       "probe": "M14-executed-in-completion-order",
       "rule": "trace.executed lists tests in the order they finished",
       "from_mutant": true,
       "corpus": [],
-      "held_out": 0
+      "held_out": 40
     },
     {
       "probe": "M15-log-slurped",

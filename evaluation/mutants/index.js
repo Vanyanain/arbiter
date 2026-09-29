@@ -154,6 +154,10 @@ const mutants = [
 
   {
     id: 'M06-gated-tests-run',
+    // Not demonstrable by a worked example: its effect is not in the compared
+    // bytes. The specification states it instead, and this names the sentence so
+    // the claim is checked rather than asserted.
+    taughtBySpec: "A test that a subtask's dependencies prevented from running never appears in",
     title: 'A gated subtask still runs its tests, then is zeroed',
     rationale:
       'Running everything and applying the dependency rule afterwards is simpler to write than ' +
@@ -316,6 +320,10 @@ const mutants = [
 
   {
     id: 'M12-journal-before-running',
+    // Not demonstrable by a worked example: its effect is not in the compared
+    // bytes. The specification states it instead, and this names the sentence so
+    // the claim is checked rather than asserted.
+    taughtBySpec: "A test counts as complete only once its result has been",
     title: 'A test is journalled as complete before it runs',
     rationale:
       'Recording intent up front is the ordinary way to make a job queue idempotent, and it is ' +
@@ -371,6 +379,10 @@ const mutants = [
 
   {
     id: 'M14-executed-in-completion-order',
+    // Not demonstrable by a worked example: its effect is not in the compared
+    // bytes. The specification states it instead, and this names the sentence so
+    // the claim is checked rather than asserted.
+    taughtBySpec: "`executed` lists the tests that actually ran, sorted ascending by byte value,",
     title: 'trace.executed lists tests in the order they finished',
     rationale:
       'Appending each test id as it completes is the obvious way to build the list, and it comes ' +
@@ -390,6 +402,10 @@ const mutants = [
 
   {
     id: 'M15-log-slurped',
+    // Not demonstrable by a worked example: its effect is not in the compared
+    // bytes. The specification states it instead, and this names the sentence so
+    // the claim is checked rather than asserted.
+    taughtBySpec: "It may not hold the log.",
     title: 'The session log is read whole before anything is indexed',
     rationale:
       'readFileSync then split is how everyone writes this the first time, and it is correct -- it ' +
@@ -441,6 +457,10 @@ const mutants = [
 
   {
     id: 'M16-whole-bundle-per-test',
+    // Not demonstrable by a worked example: its effect is not in the compared
+    // bytes. The specification states it instead, and this names the sentence so
+    // the claim is checked rather than asserted.
+    taughtBySpec: "**Grading cost does not depend on bundle size.**",
     title: 'Each test gets a private copy of the entire bundle',
     rationale:
       'Section 4.4 wants a submission that writes outside its own directory to be caught, and the ' +
