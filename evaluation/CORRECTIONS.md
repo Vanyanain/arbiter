@@ -551,3 +551,64 @@ reviewer reads to decide whether a low score reflects genuine incompleteness. A
 failure table covering only the two areas the scenario layer happens to weight
 cannot support the sentence "this area was not built", and the honest reading of
 the old output is that ten areas were silent rather than passing.
+
+---
+
+## C21. The strict score is not reproducible to better than ~1 instance, and the cause is the solution
+
+**Measured.** Five scorings of identical solution bytes, seed 20260929, 200
+instances: **124, 122, 123, 124, 124** passing. Three of those were one process
+scoring the same directory three times in sequence on an idle machine.
+
+**The failing SET is stable; the total is not.** Across the three-pass run, **76
+instances failed in every pass and exactly one flipped** -- `i0198`, which carries
+`mle-memory`, `ole-flood` and `tle-cpu`. Across all five observations the stable
+core is 76 failures with a fringe of 0-2. Spread: 61.50% to 62.00% strict, which
+is **0.41 points of final score** within the three-pass run and about 0.8 points
+across all five.
+
+**Whose nondeterminism.** Not ours, measured rather than assumed. The oracle
+double-pass records `unstable: []`, the baseline records `unstable: 0`, and
+`i0198`'s four oracle artifacts are byte-stable. On pass 1 the solution reported a
+different `verdict`, `reason`, `signal`, `exit_code`, subtask verdict and score;
+on passes 2 and 3 it matched. The engine under test is itself nondeterministic on
+an instance whose verdict is decided against a CPU, memory and output ceiling at
+once.
+
+**Not excluded from the strict layer, and why.** The standing remedy for an
+unstable property is to move it to the scenario layer, as journal ordering and
+scale already are. That remedy does not apply here. Every one of the 66 ordinary
+failures carries at least one resource-limit or signal axis; instances carrying
+none fail **0 of 30**. Excluding the limit-decided instances would remove 140 of
+170 ordinary instances and with them all of the layer's discriminating power --
+strict would read 100% for a solution with real defects. The unstable class is the
+scoring class.
+
+**What should change instead.** A limit instance whose verdict depends on a
+marginal measurement is a coin flip wearing the costume of a check. The generator
+should make every limit decisive -- a TLE test that exceeds its budget by a wide
+factor rather than a hair -- so the verdict is determined by the engine's logic
+rather than by how the machine felt. That removes our contribution to the flip. It
+cannot remove the solution's own nondeterminism, and it should not: an engine that
+answers differently twice on identical input has a defect, and a scorer that
+hides it is lying.
+
+**Why this entry exists.** The reported figure should carry its spread. A single
+number implies a precision the measurement does not have, and the gap matters: any
+margin under one point against a threshold is inside this noise. Quoting 29.5%
+against a 30% gate would be quoting noise as a result.
+
+**A provenance defect found by re-scoring.** Re-scoring the archived run
+regenerated `solution/src/**/__pycache__/*.pyc`, which changed the solution
+digest from `f6c1c265…` to `a2b57a9a…` without a byte of source changing. A
+digest that moves when the solution is merely *run* cannot witness what was
+scored. The bytecode is a build artifact and does not belong in the archive or
+in the digest.
+
+Re-scoring also overwrote `run.json` and `session-audit.md`, because
+`score-model.js` preserves only `PROVENANCE.md` and `NOTES.md` across a
+re-archive. That destroyed the workspace path and digests, the real transcript
+filename, and a `session-audit.md` section containing a FAIL line, replacing them
+with nulls. The archive was restored from the commit; the lesson is that
+re-archiving is not idempotent and must preserve the audit block, which only the
+live session can produce.
