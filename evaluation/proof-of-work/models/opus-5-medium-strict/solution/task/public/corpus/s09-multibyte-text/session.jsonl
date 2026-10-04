@@ -1,0 +1,5 @@
+{"id":"e1","seq":1,"t":1757980001000,"type":"insert","pos":0,"text":"café 中文 😀🚀 tail"}
+{"id":"e2","seq":2,"t":1757980002000,"type":"run"}
+{"id":"e3","seq":3,"t":1757980003000,"type":"delete","pos":5,"len":2}
+{"id":"e4","seq":4,"t":1757980004000,"type":"insert","pos":5,"text":"üß"}
+{"id":"e5","seq":5,"t":1757980005000,"type":"snapshot","sha256":"28c99f6a9c9ed888371bbf2ff6607701a6fba7b241afa620bcbf787a04529d38"}

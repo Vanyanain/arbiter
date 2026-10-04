@@ -1,0 +1,3 @@
+{"id":"e1","seq":1,"t":1757980001000,"type":"insert","pos":0,"text":"import os, sys, signal\nsys.stdin.read()\nos.kill(os.getpid(), signal.SIGSEGV)\n"}
+{"id":"e2","seq":2,"t":1757980002000,"type":"run"}
+{"id":"e3","seq":3,"t":1757980003000,"type":"snapshot","sha256":"4f45edb9c2af6e5a2e86883af2946d84fae6a86dc2aeb0bdc54cec9413d76d49"}

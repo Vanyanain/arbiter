@@ -1,0 +1,56 @@
+  scored area      passed          of   weight   earned
+  strict instances      122         200     0.81    49.41
+  -----------------------------------------------------
+  recovery              4           4     0.13    13.00
+  scale                 5           5     0.06     6.00
+  -----------------------------------------------------
+  total               131         209     1.00    68.41
+
+  instance defects, by what differs
+
+      20  session.json:.max_severity | session.json:.signals[].length
+      14  report.json:.verdict
+      12  audit.json:<missing> | report.json:<missing> | session.json:<missing> | trace.json:executed-or-jobs
+       8  report.json:.subtasks[].verdict | report.json:.verdict
+       4  session.json:.signals[].length
+       4  audit.json:.root
+       4  report.json:.subtasks[].verdict
+       3  report.json:.verdict | session.json:.max_severity | session.json:.signals[].length
+       2  report.json:.verdict | session.json:.signals[].length
+       2  report.json:.subtasks[].verdict | report.json:.verdict | session.json:.max_severity | session.json:.signals[].length
+       1  audit.json:.broken_interval[] | session.json:.signals[].length
+       1  report.json:.score | report.json:.subtasks[].points | report.json:.subtasks[].tests[].exit_code | report.json:.subtasks[].tests[].paths | report.json:.subtasks[].tests[].reason | report.json:.subtasks[].tests[].signal | report.json:.subtasks[].tests[].verdict | report.json:.subtasks[].verdict | report.json:.verdict
+    ...and 3 more signatures
+
+  instance failures by density
+
+       3 features    12 /   38     32%
+       4 features     0 /   14      0%
+       5 features     3 /   15     20%
+       6 features     4 /   20     20%
+       7 features     2 /   11     18%
+       8 features     3 /    7     43%
+       9 features     5 /    9     56%
+      10 features     6 /   10     60%
+      11 features     4 /   11     36%
+      12 features     7 /   13     54%
+      13 features    11 /   16     69%
+      14 features     8 /   15     53%
+      15 features    13 /   21     62%
+
+  diagnostics (not scored)
+
+    resource-limits            28 /   28   complete
+    grading-scoring            63 /   64   built, with 1 wrong answer
+    session-reconstruction     36 /   36   complete
+    audit-chain                40 /   40   complete
+    crash-resume               15 /   15   complete
+    integrity-signals          19 /   23   built, with 4 wrong answers
+    output-comparison          29 /   29   complete
+    interactive                 9 /    9   complete
+    byte-determinism           14 /   14   complete
+    concurrency-determinism    13 /   13   complete
+    scale                      20 /   20   complete
+    integration                25 /   25   complete
+
+score 68.41%

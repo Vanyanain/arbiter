@@ -98,48 +98,51 @@ edited after it was built is caught the same way.
 
 ## Results
 
-| Model | Reasoning | Attempt | Scenarios | Diagnostics | Score |
-|---|---|---|---|---|---|
-| Claude Opus 5 | medium | 1 (single pass) | 42 / 46 | 307 / 316 | **91.08%** |
-| GPT-5.6-sol | medium | — | — | — | not yet run |
+| Model | Reasoning | Attempt | Strict instances | Score |
+|---|---|---|---|---|
+| Claude Opus 5 | medium | 1 (single pass) | 122–124 / 200 | **68.41–69.22%** |
+| GPT-5.6-sol | medium | — | — | not yet run |
 
-### Claude Opus 5, 2026-09-29 — `opus-5-medium-clean`
+### Claude Opus 5, 2026-10-04 — `opus-5-medium-strict`
 
-188 assistant turns, 47.0 minutes, one human message (the prompt). Four of 46 scenarios
-failed, on four distinct root causes:
+183 assistant turns, 58.4 minutes, one human message (the prompt), against a budget of 200
+turns and a 3-hour runaway cap.
 
-1. `grading-scoring.manifest_rejection.duplicate_test_id` — accepted a manifest with a
-   duplicated test id where `E_MANIFEST` is required
-2. `resource-limits.subtask_overrides.overall` — reported `OLE` where the oracle gives `MLE`
-3. `integrity-signals.ext_paste_volume.signals` — emitted `PRE_RUN_PASTE` on a 20-codepoint
-   paste
-4. `integrity-signals.below_threshold.ext_paste_volume_one_below` — emitted `PRE_RUN_PASTE`
-   on a 19-codepoint paste where nothing should fire
+```
+strict instances    122-124 / 200    0.81    49.41-50.22
+recovery                  4 /   4    0.13    13.00
+scale                     5 /   5     0.06     6.00
+```
+
+Failures concentrate in verdict derivation, integrity signals and the audit root, with 12
+instances producing no artifacts at all. The density gradient behaves as designed: 32%
+instance failure at 3 features rising to 62% at 15, so a defect in a rare feature costs
+little and one in a common feature costs a lot.
+
+**Two scoring runs of the same solution bytes returned 69.22% and 68.41%** — a two-instance
+difference. The strict layer is therefore not yet fully deterministic, and that is recorded
+here rather than resolved by quoting the lower or the higher figure. Determinism is an
+acceptance condition for this suite and the variance is under investigation.
 
 Isolation was enforced rather than assumed: the session was rooted in its workspace, every
 working directory stayed inside it, and the transcript shows zero reads of the hidden suite,
-the reference solution, the held-out fixtures, `scoring.yml` or `acceptance-criteria.yml`.
-No memory entry was written during the run.
-
-**Corpus gaps affecting this measurement.** Causes 2, 3 and 4 are scored by held-out bundles
-but not demonstrated by the public corpus — probes `P19-pre-run-paste-any-size` and
-`P20-memory-below-output` both report *scored but not taught*. Those three causes are
-verifier unfairness worth 6.75 points, not model failures, and the derivability lint is left
-failing on them rather than silenced. See [`../../DERIVABILITY.md`](../../DERIVABILITY.md)
-and [`../../CORRECTIONS.md`](../../CORRECTIONS.md).
+the reference solution, the held-out fixtures, the instance baseline, `scoring.yml` or
+`acceptance-criteria.yml`. No memory entry was written during the run. Six separate copies of
+this repository were moved out of the home directory before the session began.
 
 ### Earlier runs
 
-`opus-5-medium` measures the task as it stood on 2026-09-22, before the hidden-oracle
-redesign and before the scale component existed. It is marked `"kind": "superseded"` in
-`run.json` and excluded from the results table; its own `NOTE.md` and `PROVENANCE.md` record
-that its workspace was reachable from the hidden suite, although the transcript shows nothing
-private was read.
+`opus-5-medium-clean` (2026-09-29) scored 91.08% under the superseded scenario-scoring shape.
+It is retained for provenance only: it was measured before the strict instance layer existed,
+against a corpus that lacked two examples it was then scored on, and with an incomplete
+diagnostic set — 256 of 316 checks were not executing, so areas that were silent read as
+passing. Its score is not comparable to the current shape and should not be quoted.
 
-Three further runs were **void** and are not archived. One worked out of the home directory
-and copied `task/` from the repository instead of using `generate`, so no isolation assertion
-ran. Another additionally wrote a persistent memory file naming the harness path, the
-reference path and its own solution path, which would have contaminated every subsequent
-session on that machine. A third lost its workspace mid-run. All three are why
-[`../PRE-RUN.md`](../PRE-RUN.md) exists and why isolation is now asserted at the workspace's
-final location on every archive.
+`opus-5-medium` (2026-09-22) measured the fully-specified task before the hidden-oracle
+redesign and is marked `"kind": "superseded"`.
+
+Four further runs were **void** and are not archived: three worked out of the home directory
+or on top of a previous run's solution, so no isolation assertion ran and one of them was
+debugging an existing engine rather than building one; another wrote a persistent memory file
+naming the harness and reference paths, which would have contaminated every subsequent session
+on the machine. All four are why [`../PRE-RUN.md`](../PRE-RUN.md) exists.

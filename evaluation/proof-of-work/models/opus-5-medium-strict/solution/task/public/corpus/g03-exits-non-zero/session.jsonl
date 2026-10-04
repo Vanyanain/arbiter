@@ -1,0 +1,3 @@
+{"id":"e1","seq":1,"t":1757980001000,"type":"insert","pos":0,"text":"import sys\nsys.stdin.read()\nsys.exit(4)\n"}
+{"id":"e2","seq":2,"t":1757980002000,"type":"run"}
+{"id":"e3","seq":3,"t":1757980003000,"type":"snapshot","sha256":"47b4baeeca51b064abe0bc71fc7cc035f0274f2b85b0ecff1e3be7093a793cd6"}

@@ -1,0 +1,4 @@
+{"id":"e1","seq":1,"t":1757980001000,"type":"insert","pos":0,"text":"import sys\n"}
+{"id":"e2","seq":2,"t":1757980002000,"type":"run"}
+{"id":"e3","seq":3,"t":1757979996000,"type":"insert","pos":11,"text":"print(1)\n"}
+{"id":"e4","seq":4,"t":1757980004000,"type":"snapshot","sha256":"077d7a5c35e8ec36a25ae1ec190874b247bb8d6f94f65f41fe33de4b7ea30d5b"}

@@ -98,3 +98,23 @@ solution's code.
 asserts that neither private directory is reachable from it — including through any
 ancestor directory — and refuses to proceed if it is. Archived evaluation runs carry a
 transcript audit recording every path the session touched outside its workspace.
+
+## Current status
+
+| | |
+|---|---|
+| Reference solution | 100.00% — 200/200 strict instances, 316/316 diagnostics |
+| Mutants | 13 of 16 killed under strict scoring; the three survivors are properties artifact bytes cannot express and are covered on the scenario layer |
+| Claude Opus 5, medium, single pass | **68.41–69.22%** — see [`evaluation/proof-of-work/models`](evaluation/proof-of-work/models) |
+| GPT-5.6-sol, medium | not yet run |
+| Derivability | 32 rules determined by the public corpus, 1 taught by the specification and verified against its text, 0 scored but not taught |
+
+Scoring is strict: an instance passes only if all four artifacts match the oracle byte for
+byte. 200 seeded instances carry 0.81 of the score, with crash-recovery at 0.13 and scale at
+0.06 retained on the scenario layer because artifact bytes cannot express journal ordering,
+log retention or per-test copying cost. The rationale and its residual costs are stated in
+[`evaluation/scoring.yml`](evaluation/scoring.yml).
+
+Every correction made to the task or the verifier during development — including requirements
+removed because a model read them correctly and the specification was wrong — is recorded in
+[`evaluation/CORRECTIONS.md`](evaluation/CORRECTIONS.md).

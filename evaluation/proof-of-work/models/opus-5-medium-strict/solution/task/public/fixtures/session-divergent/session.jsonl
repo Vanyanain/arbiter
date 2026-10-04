@@ -1,0 +1,6 @@
+{"id":"e1","seq":1,"t":1757980001000,"type":"insert","pos":0,"text":"import sys\n"}
+{"id":"e2","seq":2,"t":1757980002000,"type":"run"}
+{"id":"e3","seq":3,"t":1757980003000,"type":"insert","pos":11,"text":"sys.stdout.write(sys.stdin.read())\n"}
+{"id":"e4","seq":4,"t":1757980004000,"type":"insert","pos":46,"text":"TODO"}
+{"id":"e5","seq":5,"t":1757980005000,"type":"delete","pos":46,"len":4}
+{"id":"e6","seq":6,"t":1757980006000,"type":"snapshot","sha256":"605b14c263035e7b2a0444efb0ed8c5a08a0fa375ff55de21c4dbfc887a82e6c"}
