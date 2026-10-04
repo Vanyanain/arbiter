@@ -1,6 +1,6 @@
 {
   "schema": "arbiter/workspace/2",
-  "digest": "d9799bfdec814c942f3eac97cee94b5b9ca56331a7ac543c04d2768c237ea402",
+  "digest": "f979ac427e67d605292a442adaff7db8785978aa7fb40374a022393e937ad5f7",
   "builds": [
     {
       "path": "/tmp/arbiter-eval/gpt-5.6-sol-medium",
@@ -11,7 +11,12 @@
       "path": "/tmp/arbiter-eval/opus-5-medium",
       "digest": "d9799bfdec814c942f3eac97cee94b5b9ca56331a7ac543c04d2768c237ea402",
       "files": 676
+    },
+    {
+      "path": "/tmp/arbiter-eval/opus-run",
+      "digest": "f979ac427e67d605292a442adaff7db8785978aa7fb40374a022393e937ad5f7",
+      "files": 691
     }
   ],
-  "identical": true
+  "identical": false
 }

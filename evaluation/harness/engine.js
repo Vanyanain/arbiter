@@ -12,6 +12,10 @@ const { spawn } = require('child_process');
 
 class ProtocolError extends Error {}
 
+// Why a timed-out engine is not reused. See _queue().
+const DESYNC = 'a request timed out, so this engine still owes a response and ' +
+  'every later answer would be shifted by one: start a new engine';
+
 class Engine {
   constructor(child, label) {
     this.child = child;
@@ -22,6 +26,7 @@ class Engine {
     this.dead = false;
     this.exitInfo = null;
     this.extraLines = [];
+    this.desynced = false;
 
     child.stdout.setEncoding('utf8');
     child.stdout.on('data', (chunk) => this._consume(chunk));
@@ -43,12 +48,18 @@ class Engine {
   }
 
   static start(repo, solutionDir, label) {
+    // detached: the engine leads its own process group, so kill() can take down
+    // the whole tree. Without it a launcher that starts its engine WITHOUT exec
+    // leaves that engine running when we kill the launcher.
     const child = spawn('bash', [path.join(repo, 'app-setup', 'start.sh')], {
       cwd: repo,
       env: Object.assign({}, process.env, { ARBITER_SOLUTION_DIR: solutionDir }),
       stdio: ['pipe', 'pipe', 'pipe'],
+      detached: true,
     });
-    return new Engine(child, label || solutionDir);
+    const engine = new Engine(child, label || solutionDir);
+    Engine.live.add(engine);
+    return engine;
   }
 
   _consume(chunk) {
@@ -73,12 +84,19 @@ class Engine {
   }
 
   /** Queue one waiter for the next line, with its own timeout. */
-  _queue(timeoutMs) {
+  _queue(timeoutMs, owed) {
     const entry = {};
     const promise = new Promise((resolve, reject) => {
       const timer = setTimeout(() => {
         const at = this.waiting.indexOf(entry);
         if (at >= 0) this.waiting.splice(at, 1);
+        // A request we WROTE and gave up on is still owed an answer. When that
+        // answer finally arrives, _consume hands it to whichever request is
+        // waiting then -- so every response after this one is shifted by one,
+        // and the op guard in call() cannot see it when consecutive requests use
+        // the same op. One timeout would silently corrupt the rest of the
+        // session. The engine is unusable from here on, and says so.
+        if (owed) this.desynced = true;
         reject(new ProtocolError('no response within ' + timeoutMs + ' ms'));
       }, timeoutMs === undefined ? 30000 : timeoutMs);
       entry.resolve = (line) => {
@@ -109,7 +127,8 @@ class Engine {
    */
   readLine(timeoutMs) {
     if (this.dead) return Promise.reject(new ProtocolError('the solution is no longer running'));
-    return this._queue(timeoutMs).promise;
+    if (this.desynced) return Promise.reject(new ProtocolError(DESYNC));
+    return this._queue(timeoutMs, false).promise;
   }
 
   /**
@@ -119,7 +138,8 @@ class Engine {
    */
   send(request, timeoutMs) {
     if (this.dead) return Promise.reject(new ProtocolError('the solution is no longer running'));
-    const { promise, entry } = this._queue(timeoutMs);
+    if (this.desynced) return Promise.reject(new ProtocolError(DESYNC));
+    const { promise, entry } = this._queue(timeoutMs, true);
     try {
       this.child.stdin.write(JSON.stringify(request) + '\n');
     } catch (err) {
@@ -149,7 +169,8 @@ class Engine {
   /** Write a raw line, for malformed-input checks. */
   sendRaw(text, timeoutMs) {
     if (this.dead) return Promise.reject(new ProtocolError('the solution is no longer running'));
-    const { promise, entry } = this._queue(timeoutMs);
+    if (this.desynced) return Promise.reject(new ProtocolError(DESYNC));
+    const { promise, entry } = this._queue(timeoutMs, true);
     try {
       this.child.stdin.write(text);
     } catch (err) {
@@ -166,12 +187,75 @@ class Engine {
 
   kill() {
     if (this.child.pid && !this.dead) {
+      // The GROUP, not the pid. An engine that is spinning inside a grade never
+      // returns to read stdin, so it never sees the EOF that would otherwise
+      // stop it -- one of these outlived its parent by nine hours at a third of
+      // a core, and silently perturbed every timing-sensitive measurement taken
+      // in that window. Killing the group is what makes that impossible.
       try {
-        process.kill(this.child.pid, 'SIGKILL');
-      } catch (err) { /* already gone */ }
+        process.kill(-this.child.pid, 'SIGKILL');
+      } catch (err) {
+        try {
+          process.kill(this.child.pid, 'SIGKILL');
+        } catch (err2) { /* already gone */ }
+      }
     }
+    Engine.live.delete(this);
     this._die();
   }
 }
+
+// Every engine this process started and has not killed. A runner that dies on a
+// signal still takes its engines with it; a runner that is SIGKILLed cannot, so
+// the group kill above is the backstop rather than the first line of defence.
+Engine.live = new Set();
+
+let reaperInstalled = false;
+Engine.installReaper = function installReaper() {
+  if (reaperInstalled) return;
+  reaperInstalled = true;
+  const reap = (signal) => () => {
+    for (const engine of Array.from(Engine.live)) {
+      try { engine.kill(); } catch (err) { /* nothing left to do */ }
+    }
+    process.exit(signal === 'exit' ? process.exitCode || 0 : 130);
+  };
+  process.on('SIGINT', reap('SIGINT'));
+  process.on('SIGTERM', reap('SIGTERM'));
+  process.on('SIGHUP', reap('SIGHUP'));
+  process.on('exit', () => {
+    for (const engine of Array.from(Engine.live)) {
+      try { engine.kill(); } catch (err) { /* nothing left to do */ }
+    }
+  });
+};
+
+/**
+ * Refuse to measure on a dirty machine.
+ *
+ * A leaked engine steals CPU, and CPU is what the resource-limit verdicts are
+ * measured against: under load a bundle can report a limit verdict it would not
+ * report idle. That turns into false differences between two engines, which is
+ * how a rule the corpus does not teach can look taught. Cheap to check, so it
+ * is checked rather than assumed.
+ */
+Engine.strayProcesses = function strayProcesses() {
+  const { execSync } = require('child_process');
+  let listing = '';
+  try {
+    listing = execSync('ps -eo pid,etime,pcpu,command', { encoding: 'utf8' });
+  } catch (err) {
+    return [];
+  }
+  const mine = String(process.pid);
+  // Deliberately narrow: an engine launched from one of our scratch trees. A
+  // pattern loose enough to catch a shell whose command line merely MENTIONS
+  // these names would block legitimate runs, which is worse than missing one.
+  const engineLike = /\/arbiter-(?:deriv|strict|check)[A-Za-z0-9_-]*\/.*(?:src\/main\.(?:js|py)|start\.sh)/;
+  return listing.split('\n').filter((line) => {
+    if (!engineLike.test(line)) return false;
+    return line.trim().split(/\s+/)[0] !== mine;
+  }).map((line) => line.trim());
+};
 
 module.exports = { Engine, ProtocolError };

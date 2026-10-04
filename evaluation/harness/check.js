@@ -282,8 +282,8 @@ class Context {
    * Anchoring costs a correct engine nothing -- its bytes already match -- and
    * removes a false pass.
    */
-  oracle(bundle, ops) {
-    return this.env.oracleArtifacts(bundle || this.bundle, ops);
+  oracle(bundle, ops, options) {
+    return this.env.oracleArtifacts(bundle || this.bundle, ops, options);
   }
 
   copyFixture(label) {
@@ -365,9 +365,14 @@ class Environment {
   }
 
   /** Run the oracle over a pristine copy of a bundle and keep what it wrote. */
-  async oracleArtifacts(bundlePath, ops) {
+  async oracleArtifacts(bundlePath, ops, options) {
+    // fresh: run the oracle again rather than answering from the cache. Used to
+    // tell a solution that disagrees with the oracle from an oracle that
+    // disagrees with itself -- the second is a defect in this verifier, and it
+    // has to be loud rather than charged to the solution.
+    const fresh = options !== undefined && options !== null && options.fresh === true;
     const key = bundlePath + '|' + ops.join(',');
-    if (this.oracleCache.has(key)) return this.oracleCache.get(key);
+    if (!fresh && this.oracleCache.has(key)) return this.oracleCache.get(key);
     const copy = this.workspace.copy(bundlePath, 'oracle');
     fs.rmSync(path.join(copy, 'out'), { recursive: true, force: true });
     const engine = Engine.start(this.repo, 'reference', 'oracle');
@@ -381,7 +386,7 @@ class Environment {
       const file = path.join(copy, 'out', name);
       written[name] = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null;
     }
-    this.oracleCache.set(key, written);
+    if (!fresh) this.oracleCache.set(key, written);
     return written;
   }
 

@@ -455,13 +455,24 @@ async function main() {
   const selectedGroups = selectScenarios(config, options);
   const wholeRun = options.groups.length === 0 && options.diagnostics.length === 0;
 
-  // Which diagnostic modules have to run. A --group filter only needs the cases
-  // its scenarios are built from.
+  // Which diagnostic modules have to run.
+  //
+  // A WHOLE run runs all of them. The diagnostics are the failure table -- the
+  // thing a reviewer reads to see which areas were not built -- and a table that
+  // only covers the areas the scenario layer happens to weight is not that
+  // table. Once the scenario groups were narrowed to recovery and scale, filtering
+  // by "referenced by a selected scenario" silently dropped ten of twelve
+  // components: 256 of the 316 checks never ran, and the areas they cover
+  // reported nothing at all rather than reporting failure.
+  //
+  // Only an explicit --group or --component filter narrows the set, because there
+  // the caller has asked for one area and is not reading the table.
   const wantedCases = new Set(SCENARIOS
     .filter((scenario) => selectedGroups.some((g) => g.id === scenario.group))
     .flatMap((scenario) => scenario.cases));
   const selectedDiagnostics = config.diagnostics.filter((component) => {
     if (options.diagnostics.length > 0) return options.diagnostics.includes(component.id);
+    if (wholeRun) return true;
     return component.cases.some((caseDef) => wantedCases.has(component.id + '.' + caseDef.id));
   });
   if (selectedDiagnostics.length === 0) throw new Error('no diagnostic module matched');
@@ -508,7 +519,12 @@ async function main() {
       const componentFailures = [];
       for (const caseDef of component.cases) {
         // Skip a case no selected scenario is built from, so --group is cheap.
-        if (!options.diagnostics.length && !wantedCases.has(component.id + '.' + caseDef.id)) continue;
+        // A WHOLE run skips nothing: see the note on selectedDiagnostics. This is
+        // the second of the two filters that has to agree -- selecting the
+        // component is not enough, and with only this one left the ten restored
+        // components reported "0 / 0 no checks ran", which reads like a pass.
+        if (!wholeRun && !options.diagnostics.length &&
+            !wantedCases.has(component.id + '.' + caseDef.id)) continue;
         const caseResults = await runCase(env, caseDef);
         for (const result of caseResults) {
           results.set(result.id, result);

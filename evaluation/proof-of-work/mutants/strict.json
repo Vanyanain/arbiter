@@ -5,7 +5,7 @@
   "unstable": [],
   "results": [
     {
-      "solution": "/var/folders/z8/7xfy9drs3zngry3mt0028cd80000gn/T/arbiter-mutants-strict-Bzy3MW/M01-limit-verdicts-collapse",
+      "solution": "/var/folders/z8/7xfy9drs3zngry3mt0028cd80000gn/T/arbiter-mutants-strict-oWlvON/M01-limit-verdicts-collapse",
       "scored": 40,
       "passed": 28,
       "score": "70.00",
@@ -116,7 +116,7 @@
       ]
     },
     {
-      "solution": "/var/folders/z8/7xfy9drs3zngry3mt0028cd80000gn/T/arbiter-mutants-strict-Bzy3MW/M02-reason-dropped",
+      "solution": "/var/folders/z8/7xfy9drs3zngry3mt0028cd80000gn/T/arbiter-mutants-strict-oWlvON/M02-reason-dropped",
       "scored": 40,
       "passed": 24,
       "score": "60.00",
@@ -214,7 +214,7 @@
       ]
     },
     {
-      "solution": "/var/folders/z8/7xfy9drs3zngry3mt0028cd80000gn/T/arbiter-mutants-strict-Bzy3MW/M03-ole-output-compared",
+      "solution": "/var/folders/z8/7xfy9drs3zngry3mt0028cd80000gn/T/arbiter-mutants-strict-oWlvON/M03-ole-output-compared",
       "scored": 40,
       "passed": 34,
       "score": "85.00",
@@ -322,7 +322,7 @@
       ]
     },
     {
-      "solution": "/var/folders/z8/7xfy9drs3zngry3mt0028cd80000gn/T/arbiter-mutants-strict-Bzy3MW/M04-round-half-up",
+      "solution": "/var/folders/z8/7xfy9drs3zngry3mt0028cd80000gn/T/arbiter-mutants-strict-oWlvON/M04-round-half-up",
       "scored": 40,
       "passed": 37,
       "score": "92.50",
@@ -408,7 +408,7 @@
       ]
     },
     {
-      "solution": "/var/folders/z8/7xfy9drs3zngry3mt0028cd80000gn/T/arbiter-mutants-strict-Bzy3MW/M05-round-sum-once",
+      "solution": "/var/folders/z8/7xfy9drs3zngry3mt0028cd80000gn/T/arbiter-mutants-strict-oWlvON/M05-round-sum-once",
       "scored": 40,
       "passed": 34,
       "score": "85.00",
@@ -496,7 +496,7 @@
       ]
     },
     {
-      "solution": "/var/folders/z8/7xfy9drs3zngry3mt0028cd80000gn/T/arbiter-mutants-strict-Bzy3MW/M06-gated-tests-run",
+      "solution": "/var/folders/z8/7xfy9drs3zngry3mt0028cd80000gn/T/arbiter-mutants-strict-oWlvON/M06-gated-tests-run",
       "scored": 40,
       "passed": 33,
       "score": "82.50",
@@ -585,7 +585,7 @@
       ]
     },
     {
-      "solution": "/var/folders/z8/7xfy9drs3zngry3mt0028cd80000gn/T/arbiter-mutants-strict-Bzy3MW/M07-replay-orders-by-timestamp",
+      "solution": "/var/folders/z8/7xfy9drs3zngry3mt0028cd80000gn/T/arbiter-mutants-strict-oWlvON/M07-replay-orders-by-timestamp",
       "scored": 40,
       "passed": 30,
       "score": "75.00",
@@ -822,7 +822,7 @@
       ]
     },
     {
-      "solution": "/var/folders/z8/7xfy9drs3zngry3mt0028cd80000gn/T/arbiter-mutants-strict-Bzy3MW/M08-duplicate-id-is-a-collision",
+      "solution": "/var/folders/z8/7xfy9drs3zngry3mt0028cd80000gn/T/arbiter-mutants-strict-oWlvON/M08-duplicate-id-is-a-collision",
       "scored": 40,
       "passed": 36,
       "score": "90.00",
@@ -929,7 +929,7 @@
       ]
     },
     {
-      "solution": "/var/folders/z8/7xfy9drs3zngry3mt0028cd80000gn/T/arbiter-mutants-strict-Bzy3MW/M09-utf16-positions",
+      "solution": "/var/folders/z8/7xfy9drs3zngry3mt0028cd80000gn/T/arbiter-mutants-strict-oWlvON/M09-utf16-positions",
       "scored": 40,
       "passed": 33,
       "score": "82.50",
@@ -1081,7 +1081,7 @@
       ]
     },
     {
-      "solution": "/var/folders/z8/7xfy9drs3zngry3mt0028cd80000gn/T/arbiter-mutants-strict-Bzy3MW/M10-canonical-insertion-order",
+      "solution": "/var/folders/z8/7xfy9drs3zngry3mt0028cd80000gn/T/arbiter-mutants-strict-oWlvON/M10-canonical-insertion-order",
       "scored": 40,
       "passed": 9,
       "score": "22.50",
@@ -1211,7 +1211,7 @@
       ]
     },
     {
-      "solution": "/var/folders/z8/7xfy9drs3zngry3mt0028cd80000gn/T/arbiter-mutants-strict-Bzy3MW/M11-chain-hashes-raw-digest",
+      "solution": "/var/folders/z8/7xfy9drs3zngry3mt0028cd80000gn/T/arbiter-mutants-strict-oWlvON/M11-chain-hashes-raw-digest",
       "scored": 40,
       "passed": 9,
       "score": "22.50",
@@ -1341,7 +1341,7 @@
       ]
     },
     {
-      "solution": "/var/folders/z8/7xfy9drs3zngry3mt0028cd80000gn/T/arbiter-mutants-strict-Bzy3MW/M12-journal-before-running",
+      "solution": "/var/folders/z8/7xfy9drs3zngry3mt0028cd80000gn/T/arbiter-mutants-strict-oWlvON/M12-journal-before-running",
       "scored": 40,
       "passed": 40,
       "score": "100.00",
@@ -1415,7 +1415,7 @@
       "defects": []
     },
     {
-      "solution": "/var/folders/z8/7xfy9drs3zngry3mt0028cd80000gn/T/arbiter-mutants-strict-Bzy3MW/M13-containment-as-runtime-error",
+      "solution": "/var/folders/z8/7xfy9drs3zngry3mt0028cd80000gn/T/arbiter-mutants-strict-oWlvON/M13-containment-as-runtime-error",
       "scored": 40,
       "passed": 33,
       "score": "82.50",
@@ -1506,7 +1506,7 @@
       ]
     },
     {
-      "solution": "/var/folders/z8/7xfy9drs3zngry3mt0028cd80000gn/T/arbiter-mutants-strict-Bzy3MW/M14-executed-in-completion-order",
+      "solution": "/var/folders/z8/7xfy9drs3zngry3mt0028cd80000gn/T/arbiter-mutants-strict-oWlvON/M14-executed-in-completion-order",
       "scored": 40,
       "passed": 24,
       "score": "60.00",
@@ -1604,7 +1604,7 @@
       ]
     },
     {
-      "solution": "/var/folders/z8/7xfy9drs3zngry3mt0028cd80000gn/T/arbiter-mutants-strict-Bzy3MW/M15-log-slurped",
+      "solution": "/var/folders/z8/7xfy9drs3zngry3mt0028cd80000gn/T/arbiter-mutants-strict-oWlvON/M15-log-slurped",
       "scored": 40,
       "passed": 40,
       "score": "100.00",
@@ -1678,7 +1678,7 @@
       "defects": []
     },
     {
-      "solution": "/var/folders/z8/7xfy9drs3zngry3mt0028cd80000gn/T/arbiter-mutants-strict-Bzy3MW/M16-whole-bundle-per-test",
+      "solution": "/var/folders/z8/7xfy9drs3zngry3mt0028cd80000gn/T/arbiter-mutants-strict-oWlvON/M16-whole-bundle-per-test",
       "scored": 40,
       "passed": 40,
       "score": "100.00",

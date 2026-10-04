@@ -241,8 +241,51 @@ const cases = [
         const thinOracle = await ctx.oracle(thin, ['grade']);
         const thinOk = thinRun.ok && thinReport !== null &&
           thinReport === thinOracle['report.json'];
+        // Say WHAT differed. "did not score 100.00" is the wrong sentence when
+        // the real cause is a byte mismatch against the oracle, and that wrong
+        // sentence cost an investigation: the check is a byte comparison, so its
+        // diagnostic has to name the bytes.
+        const thinWhy = () => {
+          if (thinReport === null) return 'the small bundle produced no report.json';
+          const want = thinOracle['report.json'];
+          if (want === undefined || want === null) {
+            return 'the oracle produced no report.json for the small bundle, so there ' +
+              'was nothing to compare against';
+          }
+          const verdict = (text) => {
+            const m = /"verdict":"([A-Z]+)"[^}]*\}\s*$/.exec(String(text).trim()) ||
+              /"verdict":"([A-Z]+)"/.exec(String(text));
+            return m ? m[1] : '?';
+          };
+          const score = (text) => {
+            const m = /"score":([0-9.]+)/.exec(String(text));
+            return m ? m[1] : '?';
+          };
+          let at = 0;
+          while (at < want.length && at < thinReport.length && want[at] === thinReport[at]) at += 1;
+          return 'the small bundle\'s report differs from the oracle\'s: got verdict ' +
+            verdict(thinReport) + ' score ' + score(thinReport) + ', oracle said verdict ' +
+            verdict(want) + ' score ' + score(want) + '; first difference at byte ' + at +
+            ', got ' + JSON.stringify(thinReport.slice(at, at + 48)) +
+            ' want ' + JSON.stringify(want.slice(at, at + 48));
+        };
+        // On a mismatch, ask the oracle the same question twice. If the two
+        // oracle runs disagree with each other then this bundle is not
+        // reproducible and the fault is the verifier's, not the solution's --
+        // said in those words rather than charged to the solution as a wrong
+        // answer. A correct solution costs one extra grade only when something
+        // has already gone wrong.
+        let thinNote = null;
+        if (!thinOk && thinRun.ok) {
+          const again = await ctx.oracle(thin, ['grade'], { fresh: true });
+          if (again['report.json'] !== thinOracle['report.json']) {
+            thinNote = 'THE ORACLE DISAGREED WITH ITSELF on this bundle across two ' +
+              'runs, so the comparison this check rests on is not reproducible here. ' +
+              'This is a defect in the verifier, not in the solution: ' + thinWhy();
+          }
+        }
         ctx.ok('thin_bundle_grades', thinOk,
-          thinRun.ok ? 'the small bundle did not score 100.00' : thinRun.note);
+          thinRun.ok ? (thinNote || thinWhy()) : thinRun.note);
         if (!thinOk) {
           notAttempted(ctx, ['fat_bundle_grades', 'report_identical', 'cost_under_1_5x'],
             'the small bundle was not graded correctly, so a ratio against it means nothing');

@@ -395,3 +395,159 @@ the suite existing at all: the generator is an instrument, its sensitivity is no
 self-evident, and the mutants are the only thing that measures it. A negative
 result from an instrument of unmeasured sensitivity is not a negative result --
 the same lesson as C13, arriving from the other direction.
+
+---
+
+## C17. Two leaked engines made nine hours of measurement load-contaminated
+
+**Measured.** A `pgrep` before re-running the gates found two engine processes
+alive from sweeps that had been aborted hours earlier:
+
+```
+12788  09:04:58  34.0%  node .../arbiter-deriv-tm6q4P/probe-P10-pre-run-paste-strict/src/main.js
+14379  07:30:55  35.2%  node .../arbiter-deriv-xatMW7/probe-P19-pre-run-paste-any-size/src/main.js
+```
+
+Nine hours and seven and a half hours, at roughly a third of a core each.
+
+**Why they survived.** Not the launcher, and not a missing EOF handler -- the
+reference engine exits 8 ms after its stdin closes, measured. Both had hung
+*inside a grade*, so neither ever returned to read stdin, so neither ever saw the
+EOF. When the parent sweep was killed, they were orphaned and kept spinning.
+
+**What it cost.** Byte comparison is load-independent, but the resource-limit
+verdicts are not: they are measured against a clock. On the loaded machine the
+oracle produced **two different `report.json` files for the same bundle** on
+`g12` and `g13`, with `wall_ms` at 1626 for a script that takes 631 idle. On an
+idle machine the same two bundles are deterministic over four runs each, matching
+their committed `expected/report.json` exactly. So the nondeterminism was the
+load, not the engine -- and every timing-sensitive number taken in that window,
+including the gate chain reported at the time, was taken under it.
+
+**Changed.** Engines are spawned `detached` and `kill()` takes down the process
+*group*, so a launcher that starts its engine without `exec` can no longer leave
+it behind. A reaper kills every live engine on SIGINT, SIGTERM, SIGHUP and exit.
+Neither helps against a SIGKILLed parent, so the runners also **refuse to start**
+when a stray engine from an earlier run is detected, and name the offending
+processes. A number that a stray process helped decide is worse than no number.
+
+**Why this entry exists.** The contamination was invisible in every artifact. The
+double-baseline guard reported `0 unstable` on both 468 and 848 observations while
+this was happening, because it compares two baseline passes taken back to back
+under the *same* load -- it detects flakiness, not bias.
+
+**What the load did NOT reach, measured afterwards.** The strict instance baseline
+was written at 22:37, inside the window. It was rebuilt on an idle machine and
+compared entry by entry: **all 1310 observations agree**, the key sets match, the
+generator and reference digests match, and the rebuild independently recorded
+`unstable: 0`. The rebuilt file is byte-identical to the one built under load.
+
+So the contamination reached the resource-limit verdicts in the scenario layer and
+did not reach the instance bytes -- which is what the two-layer split predicts,
+since the strict layer compares bytes and times nothing. Stated as a measurement
+rather than an assumption, because the baseline is what every strict number is
+measured against.
+
+---
+
+## C18. One timeout shifted every later response, and the strict runner reused the engine
+
+**Found while investigating C17,** by reading `engine.js` rather than by any score.
+
+On timeout, `_queue` removes the waiting entry but the request has **already been
+written** to the engine. When the slow answer arrives, `_consume` hands it to
+whichever request is waiting *then*. Every response after a single timeout is
+shifted by one. The `op` guard in `call()` cannot see it: consecutive instances in
+a strict sweep all use `op: "grade"`, so a stale answer passes the check and is
+attributed to the wrong bundle.
+
+`send()`'s own docstring says the caller then discards the engine. **Neither
+`strict.js` nor `derivability.js` did** -- both caught the error, recorded it, and
+kept using the same engine for every remaining bundle. In the strict runner, which
+produces the headline score, one slow instance could therefore manufacture a long
+run of failures attributed to instances that were never actually mis-graded.
+
+**Changed.** A timed-out engine is marked desynced and every later call on it
+fails fast with the reason, so the contract is enforced centrally instead of
+trusted to each caller. Both sweeps now kill and restart the engine after a
+timeout, and the strict runner reports how many restarts a run needed, since a run
+that needed any is a run whose timings were tight.
+
+**Why this entry exists.** This is the cascade failure mode in its exact form: one
+wrong assumption -- that an abandoned request owes nothing -- turning into a run of
+unrelated failures, with the failure table blaming the wrong instances. It was
+latent, not observed, and the honest statement is that I cannot rule out that it
+fired during earlier runs. That is why the gates are being re-measured rather than
+re-quoted.
+
+---
+
+## C19. The spec-taught classification was reported before it was implemented
+
+**What happened.** The sweep's direction (b) treated "absent from the corpus" as
+"untaught" and flagged `M14-executed-in-completion-order`. That diagnosis was
+right: `trace.json` is excluded from every `expected/` directory because its
+timings are not reproducible, so the corpus *cannot* demonstrate the ordering of
+`executed`, and §7 of `instruction.md` states it instead.
+
+**The defect was in the fix.** I wrote the reporting half -- the tables, the JSON
+fields, the lint lines -- and never wrote the classification half. The run crashed
+with `ReferenceError: bySpec is not defined`, and I had already reported the five
+`taughtBySpec` claims as landed and verified. They were declared on the mutants;
+the code that checks them did not exist.
+
+**A second, quieter defect underneath it.** The mutant-to-probe mapping in
+`derivability.js` did not carry `taughtBySpec` across. So even once the
+classification existed, every claim silently vanished -- and a vanished claim
+cannot fail verification either: the probe is simply reported as untaught with no
+indication why. There is now a guard that counts declarations at source and throws
+if fewer arrive.
+
+**On the escape hatch.** "The specification teaches it" fits every gap equally
+well, so it is only accepted when the probe names the **exact sentence** and that
+sentence is found in `instruction.md`. A probe naming a sentence that is not there
+is a hard failure. The check earned its place immediately: my first attempt at
+M16's sentence did not match the file and was rejected.
+
+**A false corpus hit, for the record.** Under the C17 load the sweep reported M14
+as determined by `g12` and `g13`. Both bundles contain exactly one test, so
+`executed` is a single-element list and M14's patch cannot change their bytes.
+Those hits were load artifacts -- and a false corpus hit is the dangerous
+direction, because it turns a real teaching gap into "determined" and would have
+hidden M14 rather than surfacing it.
+
+
+---
+
+## C20. Two filters agreed to hide 256 of the 316 diagnostics, and "no checks ran" reads like a pass
+
+**Measured.** A whole scoring run executed **60 of 316 checks**. Ten of twelve
+diagnostic components never ran at all: `grading-scoring` (64 checks),
+`audit-chain` (40), `session-reconstruction` (36), `output-comparison` (29),
+`resource-limits` (28), `integrity-signals` (23), `byte-determinism` (14),
+`concurrency-determinism` (13), `interactive` (9).
+
+**Why.** `score.js` narrowed the run to the cases a *selected scenario* is built
+from -- correct when `--group` asks for one area, wrong for a whole run. Once the
+scenario groups were narrowed to recovery 0.13 and scale 0.06, that filter silently
+dropped every component those nine scenarios do not reference. The areas were not
+failing; they were not being examined, and the summary line for an unexamined
+component read `0 / 0 no checks ran`, which sits in a column of `complete` and
+looks like nothing is wrong.
+
+**It took two fixes.** Restoring the component-level filter alone left the ten
+components selected but still empty, because the case loop filters by the same set
+a second time. Both now pass everything through on a whole run, and only an
+explicit `--group` or `--component` narrows it.
+
+**Result.** All 316 checks across 12 components now run, and all 316 pass on the
+reference. The dormant components were dormant, not broken -- but that was not
+knowable while they were dormant, and several `--component` comparisons made during
+the C17 investigation were not measuring the same thing as each other.
+
+**Why this entry exists.** The scored number was never wrong: the diagnostics are
+unweighted and the strict layer carries 0.81. What was wrong is the artifact a
+reviewer reads to decide whether a low score reflects genuine incompleteness. A
+failure table covering only the two areas the scenario layer happens to weight
+cannot support the sentence "this area was not built", and the honest reading of
+the old output is that ten areas were silent rather than passing.

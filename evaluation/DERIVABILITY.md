@@ -22,6 +22,15 @@ the corpus never shows would be marked without being taught. This is the
 direction that decides whether the task is hard or merely unguessable, and it
 fails the lint.
 
+A few rules cannot be shown by any worked example, because their effect is not
+in the compared bytes: `trace.json` is excluded from every `expected/`
+directory since its timings are not reproducible, and the streaming rules
+constrain how the engine reads rather than what it writes. Those rules are
+stated in the specification, and the probe names the sentence that states
+them. **The named sentence is then looked for in `instruction.md`, and a probe
+naming a sentence that is not there fails the check.** Without that, "the
+specification covers it" would be an excuse that fits every gap equally well.
+
 ## Result
 
 | | |
@@ -30,20 +39,22 @@ fails the lint.
 | corpus examples | 62 |
 | held-out bundles | 150 |
 | determined by the corpus | **32** |
-| scored but not taught | **1** |
+| taught by the specification instead | 1 |
+| specification claims that do not check out | 0 |
+| scored but not taught | **0** |
 | distinguished by nothing | 3 |
 | unstable observations excluded | 0 |
 
-### Scored but not taught
+### Taught by the specification instead
 
-These readings are distinguished by a held-out bundle and by no corpus
-example. Each is a rule the suite marks and the corpus never demonstrates.
-Either add the example that determines it, or state the rule in the
-specification.
+A held-out bundle scores these and no corpus example can show them, so each
+one names the sentence of `instruction.md` that states the rule. Every
+sentence below was found in the specification as written; the sweep fails
+if one is not.
 
-| probe | rule | held-out bundles that catch it |
+| probe | rule | sentence |
 |---|---|---|
-| `M14-executed-in-completion-order` | trace.executed lists tests in the order they finished | instance-i0000, instance-i0001, instance-i0002, instance-i0004, instance-i0005, instance-i0010, … |
+| `M14-executed-in-completion-order` | trace.executed lists tests in the order they finished | ``executed` lists the tests that actually ran, sorted ascending by byte value,` |
 
 ### Distinguished by nothing
 

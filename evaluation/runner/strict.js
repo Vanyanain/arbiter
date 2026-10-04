@@ -87,8 +87,17 @@ function traceProjection(file) {
 
 /** Run one engine over every instance and digest what it writes. */
 async function sweep(solutionDir, instances, root, label) {
-  const engine = Engine.start(REPO, solutionDir, label);
+  let engine = Engine.start(REPO, solutionDir, label);
   const seen = new Map();
+  // A timed-out engine still owes a response, so it is replaced rather than
+  // reused. Reusing it shifts every later answer by one instance, which would
+  // turn a single slow instance into a run of false failures.
+  let restarts = 0;
+  const restart = () => {
+    try { engine.kill(); } catch (err) { /* already gone */ }
+    engine = Engine.start(REPO, solutionDir, label);
+    restarts += 1;
+  };
   try {
     for (const instance of instances) {
       const dir = path.join(root, label + '-' + instance.id);
@@ -99,6 +108,7 @@ async function sweep(solutionDir, instances, root, label) {
           await engine.call({ op, bundle: dir, jobs: 1 }, REQUEST_MS);
         } catch (err) {
           seen.set(instance.id + '/' + op, 'ERROR');
+          restart();
         }
       }
       for (const name of COMPARED) {
@@ -113,8 +123,16 @@ async function sweep(solutionDir, instances, root, label) {
       fs.rmSync(dir, { recursive: true, force: true });
     }
   } finally {
-    engine.kill();
+    try { engine.kill(); } catch (err) { /* already gone */ }
   }
+  // Surfaced, not swallowed: a run that needed restarts is a run whose timings
+  // were tight, and the reader should know before trusting the score. Carried as
+  // a property rather than a map entry, because every map entry is compared.
+  if (restarts > 0) {
+    process.stderr.write('  ' + label + ': restarted the engine ' + restarts +
+      ' time(s) after a timeout\n');
+  }
+  seen.restarts = restarts;
   return seen;
 }
 
@@ -167,6 +185,19 @@ function signatureFor(instanceId, baseline, candidate) {
 }
 
 async function main() {
+
+  // An engine leaked by an earlier aborted run steals CPU, and CPU is what the
+  // resource-limit verdicts are measured against. Refuse rather than quietly
+  // produce a number that a stray process helped decide.
+  Engine.installReaper();
+  const stray = Engine.strayProcesses();
+  if (stray.length > 0) {
+    process.stderr.write('strict: refusing to run, ' + stray.length +
+      ' engine process(es) from an earlier run are still alive:\n');
+    for (const line of stray) process.stderr.write('  ' + line.slice(0, 160) + '\n');
+    process.stderr.write('strict: kill them and re-run, or the measurement is taken under load.\n');
+    return 1;
+  }
   const options = parseArgs(process.argv.slice(2));
   const instances = makeInstances(options.seed, options.count);
   const root = options.instances === null

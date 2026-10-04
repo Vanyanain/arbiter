@@ -111,8 +111,16 @@ function inventory(options, work) {
 
 /** Run one engine over every bundle and digest whatever it writes. */
 async function sweep(solutionDir, bundles, work, label) {
-  const engine = Engine.start(REPO, solutionDir, label);
+  let engine = Engine.start(REPO, solutionDir, label);
   const result = new Map();
+  // A timed-out engine still owes a response, so it is replaced rather than
+  // reused. Without this one slow bundle reports ERROR and every bundle after it
+  // reads the previous bundle's answer -- a single hiccup would look like a
+  // probe that differs everywhere.
+  const restart = () => {
+    try { engine.kill(); } catch (err) { /* already gone */ }
+    engine = Engine.start(REPO, solutionDir, label);
+  };
   try {
     for (const bundle of bundles) {
       const copy = path.join(work, label + '-' + bundle.id);
@@ -126,6 +134,7 @@ async function sweep(solutionDir, bundles, work, label) {
         } catch (err) {
           // A probe that cannot answer at all is distinguished by that.
           result.set(bundle.id + '/' + op, 'ERROR:' + ((err && err.message) || 'unknown'));
+          restart();
         }
       }
       for (const name of ARTIFACTS) {
@@ -140,7 +149,7 @@ async function sweep(solutionDir, bundles, work, label) {
       fs.rmSync(copy, { recursive: true, force: true });
     }
   } finally {
-    engine.kill();
+    try { engine.kill(); } catch (err) { /* already gone */ }
   }
   return result;
 }
@@ -156,14 +165,40 @@ function applyPatch(root, patch, id) {
 }
 
 async function main() {
+
+  // An engine leaked by an earlier aborted run steals CPU, and CPU is what the
+  // resource-limit verdicts are measured against. Refuse rather than quietly
+  // produce a number that a stray process helped decide.
+  Engine.installReaper();
+  const stray = Engine.strayProcesses();
+  if (stray.length > 0) {
+    process.stderr.write('derivability: refusing to run, ' + stray.length +
+      ' engine process(es) from an earlier run are still alive:\n');
+    for (const line of stray) process.stderr.write('  ' + line.slice(0, 160) + '\n');
+    process.stderr.write('derivability: kill them and re-run, or the measurement is taken under load.\n');
+    return 1;
+  }
   const options = parseArgs(process.argv.slice(2));
   const work = fs.mkdtempSync(path.join(os.tmpdir(), 'arbiter-deriv-'));
   const bundles = inventory(options, work);
 
   // Every probe, including the mutants: each is one alternative reading.
+  // taughtBySpec must be carried across: a claim dropped here would vanish
+  // silently, and a vanished claim cannot fail the verification either -- the
+  // probe would simply be reported as untaught with no way to tell why.
   const all = probes.concat(mutants.map((m) => ({
     id: m.id, rule: m.title, alternative: m.rationale, patches: m.patches, fromMutant: true,
+    taughtBySpec: m.taughtBySpec,
   })));
+
+  // The guard for exactly that: as many claims here as were declared at source.
+  const declaredAtSource = probes.concat(mutants)
+    .filter((p) => typeof p.taughtBySpec === 'string').length;
+  const carried = all.filter((p) => typeof p.taughtBySpec === 'string').length;
+  if (carried !== declaredAtSource) {
+    throw new Error('taughtBySpec lost in the probe mapping: ' + declaredAtSource +
+      ' declared, ' + carried + ' carried');
+  }
   const selected = options.only === null ? all : all.filter((p) => p.id === options.only);
   if (selected.length === 0) throw new Error('no probe matched ' + options.only);
 
@@ -211,7 +246,29 @@ async function main() {
     }
 
     // --- verdicts ----------------------------------------------------------
-    const undetermined = rows.filter((r) => r.corpusHits.length === 0 && r.hiddenHits.length > 0);
+    //
+    // A handful of rules cannot be demonstrated by a worked example, because
+    // their effect is not in the compared bytes: `trace.json` is excluded from
+    // every expected/ directory (its timings are not reproducible), and the two
+    // streaming rules are about HOW the engine reads, not what it writes. The
+    // specification states those rules outright, and the probe names the exact
+    // sentence that teaches it.
+    //
+    // That claim is verified, not accepted. If the named sentence is not in
+    // instruction.md the probe counts as a BROKEN CLAIM and the check fails --
+    // otherwise "the spec covers it" would be an unfalsifiable excuse that
+    // could be pasted onto any gap. The claims are checked over every probe,
+    // not just the selected ones, so --only cannot hide spec rot.
+    const specText = fs.readFileSync(path.join(REPO, 'task', 'instruction.md'), 'utf8');
+    const claimed = all.filter((p) => typeof p.taughtBySpec === 'string');
+    const brokenClaims = claimed.filter((p) => !specText.includes(p.taughtBySpec));
+    const teaches = (probe) =>
+      typeof probe.taughtBySpec === 'string' && specText.includes(probe.taughtBySpec);
+
+    const scoredNotInCorpus = rows.filter(
+      (r) => r.corpusHits.length === 0 && r.hiddenHits.length > 0);
+    const bySpec = scoredNotInCorpus.filter((r) => teaches(r.probe));
+    const undetermined = scoredNotInCorpus.filter((r) => !teaches(r.probe));
     const inert = rows.filter((r) => r.corpusHits.length === 0 && r.hiddenHits.length === 0);
     const determined = rows.filter((r) => r.corpusHits.length > 0);
 
@@ -238,6 +295,15 @@ async function main() {
       'direction that decides whether the task is hard or merely unguessable, and it',
       'fails the lint.',
       '',
+      'A few rules cannot be shown by any worked example, because their effect is not',
+      'in the compared bytes: `trace.json` is excluded from every `expected/`',
+      'directory since its timings are not reproducible, and the streaming rules',
+      'constrain how the engine reads rather than what it writes. Those rules are',
+      'stated in the specification, and the probe names the sentence that states',
+      'them. **The named sentence is then looked for in `instruction.md`, and a probe',
+      'naming a sentence that is not there fails the check.** Without that, "the',
+      'specification covers it" would be an excuse that fits every gap equally well.',
+      '',
       '## Result', '',
       '| | |', '|---|---|',
       '| probes | ' + rows.length + ' |',
@@ -262,6 +328,32 @@ async function main() {
       for (const row of undetermined) {
         lines.push('| `' + row.probe.id + '` | ' + row.probe.rule + ' | ' +
           row.hiddenHits.slice(0, 6).join(', ') + (row.hiddenHits.length > 6 ? ', …' : '') + ' |');
+      }
+      lines.push('');
+    }
+
+    if (brokenClaims.length > 0) {
+      lines.push('### Specification claims that do not check out', '',
+        'These probes excuse themselves by naming a sentence in `instruction.md`,',
+        'and the sentence is not there. Until each one is fixed the rule is neither',
+        'demonstrated nor stated, and the check fails.', '',
+        '| probe | sentence it claims |', '|---|---|');
+      for (const p of brokenClaims) {
+        lines.push('| `' + p.id + '` | `' + p.taughtBySpec + '` |');
+      }
+      lines.push('');
+    }
+
+    if (bySpec.length > 0) {
+      lines.push('### Taught by the specification instead', '',
+        'A held-out bundle scores these and no corpus example can show them, so each',
+        'one names the sentence of `instruction.md` that states the rule. Every',
+        'sentence below was found in the specification as written; the sweep fails',
+        'if one is not.', '',
+        '| probe | rule | sentence |', '|---|---|---|');
+      for (const row of bySpec) {
+        lines.push('| `' + row.probe.id + '` | ' + row.probe.rule + ' | `' +
+          row.probe.taughtBySpec + '` |');
       }
       lines.push('');
     }

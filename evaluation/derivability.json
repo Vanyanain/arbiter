@@ -4,54 +4,14 @@
   "held_out_bundles": 150,
   "probes": 36,
   "determined": 32,
-  "scored_but_not_taught": [
+  "taught_by_spec": [
     {
       "probe": "M14-executed-in-completion-order",
-      "rule": "trace.executed lists tests in the order they finished",
-      "held_out": [
-        "instance-i0000",
-        "instance-i0001",
-        "instance-i0002",
-        "instance-i0004",
-        "instance-i0005",
-        "instance-i0010",
-        "instance-i0012",
-        "instance-i0013",
-        "instance-i0014",
-        "instance-i0018",
-        "instance-i0023",
-        "instance-i0025",
-        "instance-i0027",
-        "instance-i0029",
-        "instance-i0034",
-        "instance-i0036",
-        "instance-i0042",
-        "instance-i0043",
-        "instance-i0049",
-        "instance-i0054",
-        "instance-i0055",
-        "instance-i0056",
-        "instance-i0057",
-        "instance-i0059",
-        "instance-i0065",
-        "instance-i0066",
-        "instance-i0068",
-        "instance-i0072",
-        "instance-i0073",
-        "instance-i0077",
-        "instance-i0079",
-        "instance-i0082",
-        "instance-i0083",
-        "instance-i0084",
-        "instance-i0085",
-        "instance-i0087",
-        "instance-i0088",
-        "instance-i0089",
-        "instance-i0092",
-        "trace-order"
-      ]
+      "sentence": "`executed` lists the tests that actually ran, sorted ascending by byte value,"
     }
   ],
+  "broken_spec_claims": [],
+  "scored_but_not_taught": [],
   "distinguished_by_nothing": [
     {
       "probe": "M12-journal-before-running",
