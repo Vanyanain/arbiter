@@ -16,6 +16,46 @@ class ProtocolError extends Error {}
 const DESYNC = 'a request timed out, so this engine still owes a response and ' +
   'every later answer would be shifted by one: start a new engine';
 
+
+/**
+ * Every process descended from `rootPid`, deepest last.
+ *
+ * An engine spawns submissions DETACHED, so each submission leads its own
+ * process group and the engine's group kill does not reach it. Killing the
+ * engine then orphans a submission that may be spinning on a processor for
+ * ever -- and for a task about resource limits, engines that fail to enforce
+ * them are killed constantly. The tree has to be collected BEFORE the engine
+ * dies, because afterwards the orphans are reparented and the link is gone.
+ */
+function descendantsOf(rootPid) {
+  const { execSync } = require('child_process');
+  let listing = '';
+  try {
+    listing = execSync('ps -eo pid,ppid', { encoding: 'utf8' });
+  } catch (err) {
+    return [];
+  }
+  const children = new Map();
+  for (const line of listing.split('\n').slice(1)) {
+    const parts = line.trim().split(/\s+/);
+    if (parts.length < 2) continue;
+    const pid = Number(parts[0]);
+    const ppid = Number(parts[1]);
+    if (!Number.isInteger(pid) || !Number.isInteger(ppid)) continue;
+    if (!children.has(ppid)) children.set(ppid, []);
+    children.get(ppid).push(pid);
+  }
+  const found = [];
+  const stack = [rootPid];
+  while (stack.length > 0) {
+    for (const child of children.get(stack.pop()) || []) {
+      found.push(child);
+      stack.push(child);
+    }
+  }
+  return found;
+}
+
 class Engine {
   constructor(child, label) {
     this.child = child;
@@ -192,12 +232,19 @@ class Engine {
       // stop it -- one of these outlived its parent by nine hours at a third of
       // a core, and silently perturbed every timing-sensitive measurement taken
       // in that window. Killing the group is what makes that impossible.
+      // Collected first: once the engine dies these are reparented and
+      // unfindable.
+      const orphans = descendantsOf(this.child.pid);
       try {
         process.kill(-this.child.pid, 'SIGKILL');
       } catch (err) {
         try {
           process.kill(this.child.pid, 'SIGKILL');
         } catch (err2) { /* already gone */ }
+      }
+      for (const pid of orphans) {
+        try { process.kill(-pid, 'SIGKILL'); } catch (err) { /* not a leader */ }
+        try { process.kill(pid, 'SIGKILL'); } catch (err) { /* already gone */ }
       }
     }
     Engine.live.delete(this);

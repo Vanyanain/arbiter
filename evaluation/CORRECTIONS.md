@@ -612,3 +612,108 @@ filename, and a `session-audit.md` section containing a FAIL line, replacing the
 with nulls. The archive was restored from the commit; the lesson is that
 re-archiving is not idempotent and must preserve the audit block, which only the
 live session can produce.
+
+---
+
+## C22. Phase 10: why limits and signals are the subsystems to remove
+
+The task is being restructured as brownfield: the agent receives a working grading
+engine with two subsystems missing and adds them back without breaking what is
+already there. This entry records why those two, because the choice decides
+everything downstream and the reasoning must not read as fitting to one model.
+
+**The structural argument, which is the reason.**
+
+Every other subsystem in this engine is a pure function of bytes on disk. Given
+the rule, the implementation is mechanical: canonical JSON, the hash chain, the
+grading DAG, round-half-to-even, the four comparison modes, session
+reconstruction, the crash journal. They are specified, deterministic, and
+checkable by inspection -- which is exactly the shape a language model is best at.
+
+Resource limits and integrity signals are the only two that are not.
+
+*Limits are the only part of the engine whose correctness depends on observing a
+process from outside itself.* Getting them right means sampling the resource use
+of a process **tree**, terminating a process **group** rather than a pid so a
+submission that forks leaves no survivors, distinguishing a kill-for-breach from
+the submission's own exit, truncating captured output at an exact byte boundary,
+not waiting on pipes a surviving grandchild still holds, and producing the same
+verdict at any concurrency. Each of those is a place where a plausible
+implementation is subtly wrong, and the wrongness appears only in the artifact
+bytes. None of it can be derived by reading a rule; it has to be reasoned about
+as a system with a clock and a scheduler in it.
+
+*Signals are the only part that asks for a judgement rather than a
+transformation.* "Was this pasted?" is a specified heuristic, and a specified
+heuristic is harder to implement than a specified algorithm, because every
+threshold is a boundary the implementer must land on exactly rather than a step
+to carry out.
+
+Both are also the most cross-cutting changes available in this codebase. A limit
+breach moves the verdict, the reason, the trace counters, the journal entry and
+the score arithmetic; a signal moves `session.json` and the severity the audit
+chain carries. That is the deck's cross-cutting pattern, and it is a property of
+where these subsystems sit, not of who implements them.
+
+**The corroboration.** The measured Opus 5 profile agrees. Instances carrying no
+resource-limit or signal axis fail **0 of 30**; every one of the 66 ordinary
+failures involves one of the two. Meanwhile the same run built crash-safe resume
+perfectly (4 of 4 recovery scenarios, 15 of 15 diagnostics) and the audit chain
+nearly so (`audit.json:.root` in 4 of 78 failures, `.broken_interval` in 1).
+
+That last fact is why the first plan was reversed. Removing the audit chain and
+the journal would have made the agent's new work the two subsystems a frontier
+model demonstrably gets right, leaving the hard ones as code it merely has to
+avoid breaking -- which would have raised the score, not lowered it.
+
+**The order of the argument matters.** If the record said "we removed what Opus
+got wrong", it would describe fitting a task to a model. It says instead that the
+two structurally hard subsystems were removed and the measurement agreed, which
+is a prediction that held. HackerRank's own FAQ sanctions the weaker version --
+"look at which checks they pass, then add real depth there" -- but the stronger
+version is the one that is true here, and it is the one that survives a reviewer
+asking why these two.
+
+**What this does not establish.** One model's profile is one data point, and
+GPT-5.6-sol remains unmeasured. The structural argument is the claim; the Opus
+profile is evidence consistent with it, not proof of it.
+
+---
+
+## C23. Killing a solution did not kill what the solution had spawned
+
+**Found** while first running the Phase 10 base app — the engine with resource
+limits removed — against the existing suite.
+
+The run produced no output for fifteen minutes. `ps` showed why: the suite
+deliberately contains runaway submissions, and an engine with no limits never
+stops them. `tle-cpu-1` was spinning at 99.9% of a core and `fork-survivor-8`
+had four children at 100% each. That part is correct behaviour for a base app
+whose whole missing feature is limits.
+
+**The defect is what happened next.** Engines are spawned detached and
+`Engine.kill()` kills the engine's process *group* (C17). But the engine spawns
+each submission detached too, so a submission leads its **own** group, which the
+engine's group kill does not reach. Killing a wedged engine therefore orphaned
+every submission it was running. Four were still spinning after two sweeps.
+
+This matters far more in Phase 10 than it did before. The task is resource
+limits, so a solution that has not implemented them yet — which is every
+solution, early on, and the base app permanently — will be killed by the
+verifier on almost every bundle that carries a runaway. Each kill would have
+leaked a process at full tilt, and the resulting load corrupts exactly the
+measurements the task is about. C17 cost nine hours of contaminated timing from
+two leaks; this would have produced them continuously.
+
+**Changed.** `Engine.kill()` now walks `ps -eo pid,ppid` to collect the engine's
+whole descendant tree *before* killing it — afterwards the orphans are
+reparented and the link is gone — then kills the engine's group and each
+descendant's group and pid. Verified: the sweep that previously left four
+spinning submissions now leaves none, with identical results otherwise.
+
+**A design requirement this exposes for Phase 10.** Every check must bound the
+operation it performs. An unchanged repository has to score 0 *quickly*; it must
+not be able to hold the grader open. The protocol client already has a
+per-request timeout, and the base app reaches it on six of the sixty-two corpus
+examples, which is the correct outcome — but any new check written for this
+phase has to carry a bound of its own rather than inheriting one by luck.
