@@ -1,4 +1,4 @@
-# Add resource limits and session-integrity signals to Arbiter
+# Add resource limits, session-integrity signals and parallel grading to Arbiter
 
 Arbiter is the headless grading engine behind an assessment platform. It takes a
 submission bundle, runs the submission against the bundle's tests, scores it, and
@@ -6,7 +6,7 @@ reconstructs the candidate's editing session so that a reviewer can see how the
 work was produced. It is in production and it is used for every assessment the
 platform runs.
 
-Two things it does not do yet.
+Three things it does not do yet.
 
 It runs a submission with no ceiling of any kind. One runaway submission can hold
 a grading queue open, exhaust a machine, or fill a disk, and nothing stops it.
@@ -16,7 +16,12 @@ reviewer anything about how that session looked. A reviewer can read the final
 text and the fragments that were deleted, but cannot see whether the work was
 typed or pasted in.
 
-Build both.
+It also grades one test at a time. The platform asks for a number of workers on
+every request and the engine accepts it, records it, and then works through the
+tests in order regardless, so a submission with forty tests takes forty times as
+long as it needs to.
+
+Build all three.
 
 ## User experience
 
@@ -27,6 +32,8 @@ A platform operator should be able to:
 - See, for a test that was stopped, which resource it exhausted, told apart from
   an ordinary wrong answer or a crash.
 - Rely on one test's misbehaviour never changing another test's result.
+- Grade a bundle of many tests in the time a few of them take, by asking for
+  more workers, and get back exactly the same result as with one.
 
 A reviewer should be able to:
 
@@ -52,12 +59,13 @@ Everyone should be able to:
   the same signals.
 - Adding signals must not change anything the reconstruction already reports
   about the text itself.
-- The engine must answer identically whatever concurrency it is asked to use.
+- A request that asks for more workers must grade that many tests at the same
+  time, and must still produce the same bytes as a request that asked for one.
 - The cost of grading must not grow with the size of a bundle, nor with how much
   a submission writes.
 
-The precise rules are in `docs/limits.md` and `docs/session-integrity.md`. Worked
-examples of both are in `docs/examples/`.
+The precise rules are in `docs/limits.md`, `docs/session-integrity.md` and
+`docs/concurrency.md`. Worked examples are in `docs/examples/`.
 
 ## Contract
 
