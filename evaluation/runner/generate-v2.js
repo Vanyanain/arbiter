@@ -104,6 +104,7 @@ function mentions(text, token) {
 }
 
 function proveIsolation(root) {
+  const { spawnSync } = require('child_process');
   const results = [];
   const record = (name, ok, detail) => results.push({ name, ok, detail });
   const entries = walk(root);
@@ -174,9 +175,66 @@ function proveIsolation(root) {
   record('no setup script reaches for a package manager or the network',
     fetching.length === 0, fetching.join(', ') || 'none');
 
+  // Every shipped example must be one the reference actually reproduces. An
+  // example whose expected bytes no correct engine produces is worse than no
+  // example at all: an agent implements to it, fails the checks that disagree
+  // with it, and the failure is ours rather than theirs. The op is implied by
+  // which artifact the example pins.
+  const OP_FOR = { 'report.json': 'grade', 'session.json': 'replay', 'audit.json': 'audit' };
+  const exampleDirs = fs.existsSync(path.join(root, 'docs', 'examples'))
+    ? fs.readdirSync(path.join(root, 'docs', 'examples'), { withFileTypes: true })
+      .filter((e) => e.isDirectory()).map((e) => e.name)
+    : [];
+  const exampleProblems = [];
+  let artifactsChecked = 0;
+  for (const name of exampleDirs) {
+    const dir = path.join(root, 'docs', 'examples', name);
+    const expected = path.join(dir, 'expected');
+    if (!fs.existsSync(expected)) {
+      exampleProblems.push(name + ' ships no expected/ to check against');
+      continue;
+    }
+    const wanted = fs.readdirSync(expected).filter((f) => OP_FOR[f] !== undefined);
+    if (wanted.length === 0) {
+      exampleProblems.push(name + ' pins no artifact we know how to produce');
+      continue;
+    }
+    const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'arbiter-example-'));
+    const copy = path.join(scratch, name);
+    fs.cpSync(dir, copy, { recursive: true });
+    fs.rmSync(path.join(copy, 'expected'), { recursive: true, force: true });
+    fs.rmSync(path.join(copy, 'out'), { recursive: true, force: true });
+    const requests = Array.from(new Set(wanted.map((f) => OP_FOR[f])))
+      .map((op) => JSON.stringify({ op, bundle: copy, jobs: 1 })).join('\n');
+    const run = spawnSync('bash', [path.join(REPO, 'app-setup', 'start.sh')], {
+      cwd: REPO,
+      env: Object.assign({}, process.env, { ARBITER_SOLUTION_DIR: path.join(REPO, 'reference') }),
+      encoding: 'utf8',
+      timeout: 120000,
+      input: requests + '\n' + JSON.stringify({ op: 'quit' }) + '\n',
+    });
+    for (const artifact of wanted) {
+      const produced = path.join(copy, 'out', artifact);
+      const want = fs.readFileSync(path.join(expected, artifact));
+      if (!fs.existsSync(produced)) {
+        exampleProblems.push(name + '/' + artifact + ' was not produced' +
+          ((run.stderr || '').trim() ? ' (' + (run.stderr || '').trim().split('\n').pop().slice(0, 80) + ')' : ''));
+        continue;
+      }
+      artifactsChecked += 1;
+      if (!fs.readFileSync(produced).equals(want)) {
+        exampleProblems.push(name + '/' + artifact + ' does not match what the reference produces');
+      }
+    }
+    fs.rmSync(scratch, { recursive: true, force: true });
+  }
+  record('every worked example is reproduced by the reference, byte for byte',
+    exampleDirs.length > 0 && exampleProblems.length === 0,
+    exampleProblems.join('; ')
+      || (artifactsChecked + ' artifacts across ' + exampleDirs.length + ' examples'));
+
   // The engine must start, so that an agent spends its run on the task rather
   // than on the repository.
-  const { spawnSync } = require('child_process');
   const build = spawnSync('bash', [path.join(root, 'app-setup', 'build.sh')],
     { cwd: root, encoding: 'utf8', timeout: 60000 });
   record('app-setup/build.sh succeeds', build.status === 0,
