@@ -41,7 +41,7 @@ function runInteractive(options) {
     } catch (err) {
       if (sub) killGroup(sub.pid);
       resolve({
-        killedFor: null, exitCode: null, signal: null, stdoutBytes: 0,
+        exitCode: null, signal: null, stdoutBytes: 0,
         cpuMs: 0, rssKb: 0, wallMs: 0, interactorFirst: false,
         interactorCode: null, interactorSignal: null, spawnError: String(err && err.message),
       });
@@ -88,7 +88,6 @@ function runInteractive(options) {
       killGroup(subPgid);
       killGroup(ixPgid);
       resolve({
-        killedFor: null,
         exitCode: subCode,
         signal: subSignal,
         stdoutBytes,

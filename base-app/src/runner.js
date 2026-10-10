@@ -30,7 +30,7 @@ function killGroup(pgid) {
 /**
  * Run one process to completion.
  *
- * @returns {Promise<{killedFor: null, exitCode: number|null,
+ * @returns {Promise<{exitCode: number|null,
  *   signal: string|null, stdout: Buffer, stdoutBytes: number, cpuMs: number,
  *   rssKb: number, wallMs: number, spawnError: string|null}>}
  */
@@ -76,7 +76,6 @@ function runProcess(options) {
       const streamMatched = comparer !== null ? comparer.finish() : null;
       resolve({
         streamMatched,
-        killedFor: null,
         exitCode,
         signal: exitSignal,
         stdout,
@@ -90,7 +89,6 @@ function runProcess(options) {
 
     function failure(message) {
       return {
-        killedFor: null,
         exitCode: null,
         signal: null,
         stdout: Buffer.alloc(0),
