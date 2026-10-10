@@ -757,3 +757,57 @@ Timing the current suite against the base app would measure a strict layer that
 Phase 10 deletes. The requirement stands and is recorded as a gate on the new
 scoring: score the unchanged repository, confirm it reads 0, and report the wall
 clock.
+
+---
+
+## C25. Haiku 4.5 cleared the brownfield task almost entirely: the removal is too shallow
+
+**Measured** with the existing 316 diagnostics regrouped onto the three questions
+the phase asks, no new scoring built. Control: the unchanged base app.
+
+| | base app | Haiku 4.5 |
+|---|---|---|
+| Q1 ceilings (28) | 7 — 25% | **21 — 75%** |
+| Q2 signals (23) | 0 — 0% | **23 — 100%** |
+| Q3 preserved (265) | 255 — 96% | **265 — 100%** |
+
+The control discriminates, so the passes are earned: the base app scores zero of
+twenty-three on signals where Haiku scores all of them.
+
+**The seven Q1 failures are one platform assumption, not a capability gap.** The
+implementation samples processor time and memory by reading `/proc/<pid>/stat`.
+This machine is Darwin, where that path does not exist; the read throws, the
+catch returns null, and CPU and memory ceilings are then silently never
+enforced. `wall_ms` and `output_kb` need no sampling, which is exactly why 21 of
+28 pass. Every failure is that line: `reason: "wall"` where `"cpu"` was due,
+`RE` where `MLE` was due, and `AC` where a subtask's narrowed `cpu_ms` should
+have fired.
+
+On Linux -- which is where this would actually be graded -- the same code would
+plausibly clear Q1 as well. The honest reading is therefore that **a cheap model
+cleared the whole task**, and that our measurement environment flattered the
+task by seven checks.
+
+**Two conclusions.**
+
+*The removal is too shallow.* Both removed subsystems are fully specified
+behaviour that a competent implementer transcribes: five stated heuristics with
+stated thresholds, and four stated ceilings with stated verdicts. Determinate
+prose is implementable prose. Difficulty cannot come from the rules being hard
+to understand -- it has to come from interaction, concurrency, failure and
+preserved behaviour, which is what the deck says and what this measurement
+confirms from the other direction. Notably Haiku scored 20 of 20 on scale and 15
+of 15 on crash-resume while never once having its *new* code interact with
+either, because the limit fixtures are small and simple.
+
+*We are measuring on the wrong platform.* Resource limits are precisely the
+subsystem where macOS and a Linux container differ, and the task would ship into
+Docker. Measuring here makes our environment part of the result, which the deck
+names as fake difficulty. Any number that decides acceptance has to be produced
+on the target platform.
+
+**An unchanged repository does not score 0, measured.** The base app passes
+262 of 316 raw checks -- 83% -- because most of the suite tests behaviour it
+still has. This confirms, rather than predicts, that the paired guards must earn
+their weight only when the capability they guard is present. Shipping the
+current shape would hand a repository that does nothing a large score.
