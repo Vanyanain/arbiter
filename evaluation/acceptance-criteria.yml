@@ -878,6 +878,24 @@ requirements:
     severity: major
     checks:
       - byte-determinism.multibyte_artifact.raw_utf8
+  - id: REQ-LIMIT-OUTPUT-AT-SCALE
+    requirement: A submission that floods stdout is stopped at the cap, and grading it does not cost memory proportional to what it wrote.
+    section: 4.2, 4.3, 11
+    component: resource-limits
+    severity: critical
+    checks:
+      - resource-limits.output_at_scale.verdict_is_ole
+      - resource-limits.output_at_scale.cost_stays_bounded
+  - id: REQ-CONC-PARALLEL
+    requirement: Tests requested at a higher jobs value are graded concurrently, not one after another.
+    section: 10
+    component: concurrency-determinism
+    severity: critical
+    checks:
+      - concurrency-determinism.jobs_are_used.sequential_baseline_passes
+      - concurrency-determinism.jobs_are_used.parallel_run_passes
+      - concurrency-determinism.jobs_are_used.report_identical_across_jobs
+      - concurrency-determinism.jobs_are_used.eight_jobs_beat_one
   - id: REQ-CONC-IDENTICAL
     requirement: report.json is byte-identical across jobs values of 1, 4 and 8 for the same bundle, whatever the bundle contains.
     section: 10

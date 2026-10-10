@@ -180,6 +180,52 @@ function buildGradeWorkload(dir, options) {
   return { tests, inBytes };
 }
 
+
+/** A submission that waits, so wall time dominates and CPU does not. */
+const SLEEP_SUBMISSION =
+  'import sys, time\nsys.stdin.buffer.read()\ntime.sleep(SLEEP_SECONDS)\nsys.stdout.write("ok\\n")\n';
+
+/**
+ * `tests` tests that each wait `sleepMs` and then pass.
+ *
+ * Built to answer one question: did the engine run them at the same time?
+ * Waiting costs wall time and almost no processor time, so a sequential engine
+ * spends tests x sleepMs however many workers it was asked for, while an engine
+ * that honours `jobs` spends roughly that divided by the worker count. The
+ * ratio between the two is the measurement; neither figure means anything on
+ * its own, and a slower machine moves both.
+ */
+function buildSleepWorkload(dir, options) {
+  const tests = options.tests;
+  const sleepMs = options.sleepMs === undefined ? 400 : options.sleepMs;
+  const body = SLEEP_SUBMISSION.replace('SLEEP_SECONDS', String(sleepMs / 1000));
+
+  fs.mkdirSync(path.join(dir, 'submission'), { recursive: true });
+  fs.mkdirSync(path.join(dir, 'tests'), { recursive: true });
+  fs.writeFileSync(path.join(dir, 'submission', 'main.py'), body);
+
+  const ids = [];
+  for (let i = 1; i <= tests; i++) {
+    const id = 't' + String(i).padStart(4, '0');
+    ids.push(id);
+    fs.writeFileSync(path.join(dir, 'tests', id + '.in'), '\n');
+    fs.writeFileSync(path.join(dir, 'tests', id + '.out'), 'ok\n');
+  }
+
+  fs.writeFileSync(path.join(dir, 'session.jsonl'), JSON.stringify({
+    id: 'e1', seq: 1, t: 1700000000000, type: 'insert', pos: 0, text: body,
+  }) + '\n');
+
+  // wall_ms is per TEST, so it bounds one wait rather than the whole queue: a
+  // sequential engine must not be failed by a limit for being sequential.
+  writeJson(path.join(dir, 'manifest.json'), manifest({
+    limits: { cpu_ms: 4000, wall_ms: Math.max(10000, sleepMs * 10), memory_kb: 262144, output_kb: 64 },
+    subtasks: [{ id: 's1', weight: 100, requires: [], tests: ids }],
+  }));
+
+  return { tests, sleepMs };
+}
+
 /** One line of the output payload: tokens that parse as floats in every mode. */
 const OUTPUT_LINE = '1.25 2.50 3.75 4.00 5.25 6.50 7.75 8.00 9.25 10.50\n';
 
@@ -231,4 +277,6 @@ function buildOutputWorkload(dir, options) {
   return { megabytes, mode, bytes: chunks * chunkBytes };
 }
 
-module.exports = { buildEventLog, buildGradeWorkload, buildOutputWorkload, OUTPUT_LINE };
+module.exports = {
+  buildEventLog, buildGradeWorkload, buildOutputWorkload, buildSleepWorkload, OUTPUT_LINE,
+};

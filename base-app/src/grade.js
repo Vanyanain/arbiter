@@ -118,21 +118,14 @@ function writeArtifact(outDir, name, text) {
   fs.renameSync(tmp, path.join(outDir, name));
 }
 
+// Tests run one after another. `jobs` is validated by the protocol layer and
+// reported in the trace, and nothing here reads it: however many workers the
+// caller asks for, the queue is worked through in order on one of them.
 async function pool(items, jobs, worker) {
   const results = new Array(items.length);
-  let next = 0;
-  const workers = [];
-  const width = Math.max(1, Math.min(jobs, items.length));
-  for (let i = 0; i < width; i++) {
-    workers.push((async () => {
-      for (;;) {
-        const index = next++;
-        if (index >= items.length) return;
-        results[index] = await worker(items[index]);
-      }
-    })());
+  for (let index = 0; index < items.length; index++) {
+    results[index] = await worker(items[index]);
   }
-  await Promise.all(workers);
   return results;
 }
 

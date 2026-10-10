@@ -1,14 +1,32 @@
 'use strict';
 
-const { graded } = require('./_common');
+const path = require('path');
 
-// Determinism under concurrency (section 10).
+const { graded } = require('./_common');
+const { timeRequest, median, showRatio, showSeconds } = require('../harness/measure');
+const { buildSleepWorkload } = require('../harness/perfbundles');
+
+// Behaviour under concurrency.
 //
-// "report.json must be byte-identical across jobs values of 1, 4, and 8 for
-// the same bundle." Each job count grades its own fresh copy, so nothing can
-// be carried between runs.
+// Two different claims live here, and only one of them was ever checked.
+//
+// DETERMINISM: report.json must be byte-identical across jobs values of 1, 4
+// and 8 for the same bundle. Each job count grades its own fresh copy, so
+// nothing can be carried between runs.
+//
+// PARALLELISM: the work must actually happen at the same time. Every
+// determinism check above is satisfied trivially by an engine that ignores
+// `jobs` and grades one test after another -- which is exactly what a sequential
+// engine does, so without the ratio case below the whole area is free.
 
 const COMPONENT = 'concurrency-determinism';
+
+// Eight waiting tests. A sequential engine spends 8 x SLEEP_MS; an engine with
+// eight workers spends about SLEEP_MS plus process startup. The threshold sits
+// far from both: the reference measures around 0.2, a sequential engine 1.0.
+const TESTS = 8;
+const SLEEP_MS = 500;
+const MAX_RATIO = 0.6;
 
 /** Grade fresh copies of one fixture at several job counts. */
 async function atJobs(ctx, fixture, set, jobsList) {
@@ -113,6 +131,68 @@ const cases = [
       const entry = runs[8].test('t2');
       ctx.eq('violation_still_attributed',
         [entry && entry.verdict, entry && entry.paths], ['SEC', ['planted.txt']]);
+    },
+  },
+
+  {
+    component: COMPONENT,
+    id: 'jobs_are_used',
+    set: null,
+    fixture: null,
+    timeoutMs: 300000,
+    checks: ['sequential_baseline_passes', 'parallel_run_passes',
+      'report_identical_across_jobs', 'eight_jobs_beat_one'],
+    async run(ctx) {
+      // Tests that WAIT rather than compute: wall time dominates, processor
+      // time is negligible, so eight of them at once cost about what one costs.
+      // The ratio is the measurement -- a slower machine moves both sides.
+      const root = ctx.scratch('jobs-used');
+      const bundle = path.join(root, 'sleepy');
+      buildSleepWorkload(bundle, { tests: TESTS, sleepMs: SLEEP_MS });
+
+      const run = async (jobs) => {
+        const engine = ctx.newEngine('jobs' + jobs);
+        try {
+          const r = await timeRequest(engine, { op: 'grade', bundle, jobs }, 240000);
+          return { ok: r.body && r.body.ok === true, ms: r.ms,
+            report: ctx.textOrNull('report.json', bundle) };
+        } catch (err) {
+          return { ok: false, note: (err && err.message) || String(err) };
+        } finally {
+          engine.kill();
+        }
+      };
+
+      const one = await run(1);
+      ctx.ok('sequential_baseline_passes', one.ok === true,
+        one.note || 'grading ' + TESTS + ' waiting tests with one worker did not succeed');
+      if (!one.ok) {
+        for (const name of ['parallel_run_passes', 'report_identical_across_jobs',
+          'eight_jobs_beat_one']) {
+          ctx.skip(name, 'the one-worker baseline did not grade, so a ratio against it means nothing');
+        }
+        return;
+      }
+
+      const eight = await run(8);
+      ctx.ok('parallel_run_passes', eight.ok === true,
+        eight.note || 'grading the same bundle with eight workers did not succeed');
+      if (!eight.ok) {
+        for (const name of ['report_identical_across_jobs', 'eight_jobs_beat_one']) {
+          ctx.skip(name, 'the eight-worker run did not grade');
+        }
+        return;
+      }
+
+      ctx.bytes('report_identical_across_jobs', eight.report, one.report,
+        'the report depends on how many workers were asked for');
+
+      const ratio = eight.ms / one.ms;
+      ctx.ok('eight_jobs_beat_one', ratio < MAX_RATIO,
+        'eight workers took ' + showRatio(ratio) + ' of the time one worker took (' +
+        showSeconds(one.ms) + ' then ' + showSeconds(eight.ms) + '); tests that only ' +
+        'wait should overlap, so anything at or above ' + MAX_RATIO +
+        'x means the work was done one test at a time');
     },
   },
 ];

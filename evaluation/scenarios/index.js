@@ -323,6 +323,21 @@ const scenarios = [
       'concurrency-determinism.per_test_limits'],
   },
   {
+    id: 'limits-hold-at-scale',
+    group: 'limits',
+    title: 'A flood is stopped at the cap without being kept',
+    workflow: 'Grade a submission that writes 256 MB against a 64 KB cap, and watch both the verdict and the peak memory.',
+    cases: ['resource-limits.output_at_scale'],
+  },
+  {
+    id: 'concurrency-is-real',
+    group: 'determinism',
+    title: 'Asking for more workers makes the work overlap',
+    workflow: 'Grade eight tests that only wait, at one worker and at eight, and compare the wall clock. '
+      + 'Every other concurrency scenario is satisfied by grading one test after another; this one is not.',
+    cases: ['concurrency-determinism.jobs_are_used'],
+  },
+  {
     id: 'concurrency-invariant-ordering',
     group: 'determinism',
     title: 'Ordering and attribution do not depend on scheduling',
