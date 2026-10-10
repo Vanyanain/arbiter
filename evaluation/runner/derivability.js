@@ -46,7 +46,7 @@ const ARTIFACTS = ['report.json', 'session.json', 'audit.json'];
 const REQUEST_MS = 120000;
 
 function parseArgs(argv) {
-  const options = { only: null, quiet: false, instances: 0, seed: 20260929 };
+  const options = { only: null, quiet: false, instances: 0, seed: 20260929, docs: null };
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === '--only') options.only = argv[++i];
     else if (argv[i] === '--quiet') options.quiet = true;
@@ -56,6 +56,9 @@ function parseArgs(argv) {
     // happen to contain.
     else if (argv[i] === '--instances') options.instances = Number(argv[++i]);
     else if (argv[i] === '--seed') options.seed = Number(argv[++i]);
+    // The document tree that SHIPS. Claims are checked against this and nothing
+    // else, so a rule cannot be taught by a file the agent never sees.
+    else if (argv[i] === '--docs') options.docs = argv[++i];
     else throw new Error('unknown argument: ' + argv[i]);
   }
   return options;
@@ -259,9 +262,52 @@ async function main() {
     // otherwise "the spec covers it" would be an unfalsifiable excuse that
     // could be pasted onto any gap. The claims are checked over every probe,
     // not just the selected ones, so --only cannot hide spec rot.
-    const specText = fs.readFileSync(path.join(REPO, 'task', 'instruction.md'), 'utf8');
+    // WHERE THE RULES ARE WRITTEN. One file in the greenfield shape; a tree of
+    // documents in the brownfield one, where the instruction is a page and the
+    // rules live in docs/. A claim is honoured if any one of them contains the
+    // sentence, and the file that does is reported, so "the docs say so" names
+    // a document rather than gesturing at a directory.
+    //
+    // The set is SELECTED, never unioned across task shapes. Unioning would let
+    // a rule count as taught by a document that does not ship -- the greenfield
+    // instruction teaching a brownfield rule, say -- which is the 50.50% failure
+    // wearing a different hat. --docs names the tree that ships.
+    const docRoots = options.docs !== null
+      ? [path.resolve(options.docs)]
+      : [path.join(REPO, 'task', 'instruction.md')];
+    const docs = new Map();
+    const loadDoc = (file) => {
+      try {
+        docs.set(path.relative(REPO, file), fs.readFileSync(file, 'utf8'));
+      } catch (err) { /* not present in this shape */ }
+    };
+    const loadTree = (dir) => {
+      let entries;
+      try {
+        entries = fs.readdirSync(dir, { withFileTypes: true });
+      } catch (err) {
+        return;
+      }
+      for (const entry of entries) {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) loadTree(full);
+        else if (/\.(md|txt)$/.test(entry.name)) loadDoc(full);
+      }
+    };
+    for (const root of docRoots) {
+      if (fs.existsSync(root) && fs.statSync(root).isDirectory()) loadTree(root);
+      else loadDoc(root);
+    }
+    if (docs.size === 0) throw new Error('no documents found to check claims against');
+
+    /** Which document states this sentence, or null. */
+    const statedIn = (sentence) => {
+      for (const [name, text] of docs) if (text.includes(sentence)) return name;
+      return null;
+    };
     const claimed = all.filter((p) => typeof p.taughtBySpec === 'string');
-    const brokenClaims = claimed.filter((p) => !specText.includes(p.taughtBySpec));
+    const brokenClaims = claimed.filter((p) => statedIn(p.taughtBySpec) === null);
+    const specText = Array.from(docs.values()).join('\n');
     const teaches = (probe) =>
       typeof probe.taughtBySpec === 'string' && specText.includes(probe.taughtBySpec);
 
@@ -403,7 +449,10 @@ async function main() {
       held_out_bundles: bundles.filter((b) => b.set === 'hidden').length,
       probes: rows.length,
       determined: determined.length,
-      taught_by_spec: bySpec.map((r) => ({ probe: r.probe.id, sentence: r.probe.taughtBySpec })),
+      documents_checked: Array.from(docs.keys()),
+      taught_by_spec: bySpec.map((r) => ({
+        probe: r.probe.id, sentence: r.probe.taughtBySpec, document: statedIn(r.probe.taughtBySpec),
+      })),
       broken_spec_claims: brokenClaims.map((p) => ({ probe: p.id, sentence: p.taughtBySpec })),
       scored_but_not_taught: undetermined.map((r) => ({
         probe: r.probe.id, rule: r.probe.rule, held_out: r.hiddenHits,
@@ -422,7 +471,11 @@ async function main() {
     process.stdout.write('\n  derivability\n');
     process.stdout.write('    probes                    ' + rows.length + '\n');
     process.stdout.write('    determined by the corpus  ' + determined.length + '\n');
-    process.stdout.write('    taught by the spec        ' + bySpec.length + '\n');
+    process.stdout.write('    documents checked         ' + docs.size + '\n');
+    process.stdout.write('    taught by the docs        ' + bySpec.length + '\n');
+    for (const r of bySpec) {
+      process.stdout.write('      ' + r.probe.id + '  <- ' + statedIn(r.probe.taughtBySpec) + '\n');
+    }
     for (const p of brokenClaims) {
       process.stdout.write('      BROKEN CLAIM  ' + p.id + ' names a sentence the spec does not contain\n');
     }

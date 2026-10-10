@@ -35,14 +35,14 @@ specification covers it" would be an excuse that fits every gap equally well.
 
 | | |
 |---|---|
-| probes | 36 |
+| probes | 1 |
 | corpus examples | 62 |
-| held-out bundles | 150 |
-| determined by the corpus | **32** |
+| held-out bundles | 55 |
+| determined by the corpus | **0** |
 | taught by the specification instead | 1 |
 | specification claims that do not check out | 0 |
 | scored but not taught | **0** |
-| distinguished by nothing | 3 |
+| distinguished by nothing | 0 |
 | unstable observations excluded | 0 |
 
 ### Taught by the specification instead
@@ -55,18 +55,6 @@ if one is not.
 | probe | rule | sentence |
 |---|---|---|
 | `M14-executed-in-completion-order` | trace.executed lists tests in the order they finished | ``executed` lists the tests that actually ran, sorted ascending by byte value,` |
-
-### Distinguished by nothing
-
-Neither the corpus nor the held-out bundles tell these readings from the
-oracle. Nothing is scored on them, so nothing is unfair — but the rule is
-also not tested, which is worth knowing.
-
-| probe | rule |
-|---|---|
-| `M12-journal-before-running` | A test is journalled as complete before it runs |
-| `M15-log-slurped` | The session log is read whole before anything is indexed |
-| `M16-whole-bundle-per-test` | Each test gets a private copy of the entire bundle |
 
 ## What this does not prove
 
@@ -86,39 +74,4 @@ sweep then says whether the corpus already teaches it.
 
 | probe | rule | nearest alternative | corpus examples that determine it | held-out |
 |---|---|---|---|---|
-| `P01-escape-solidus` | The solidus is not escaped. | Escape / as \/, which many JSON writers do by default. | `g01-all-pass-two-subtasks`, `g02-one-wrong-answer`, `g03-exits-non-zero`, `g04-dies-on-a-signal` +58 | 128 |
-| `P02-short-escapes` | Every codepoint below U+0020 is escaped as \u00xx. | Use the short JSON escapes \t, \n and \r where they exist. | `s04-a-sequence-number-is-missing`, `s05-two-events-share-a-sequence-number`, `s10-deleted-text-with-awkward-characters`, `a01-a-log-nobody-touched` +6 | 108 |
-| `P03-uppercase-hex` | The hex digits in \u00xx are lowercase. | Emit them uppercase, as \u001F. | `s04-a-sequence-number-is-missing`, `s05-two-events-share-a-sequence-number`, `s10-deleted-text-with-awkward-characters`, `a01-a-log-nobody-touched` +6 | 108 |
-| `P04-escape-non-ascii` | Non-ASCII characters are emitted as raw UTF-8. | Escape everything above ASCII as \uXXXX, which is what an ensure-ascii encoder does. | `s10-deleted-text-with-awkward-characters`, `s09-multibyte-text`, `a03-text-with-awkward-characters` | 22 |
-| `P05-money-unpadded` | Points and scores carry exactly two decimal places. | Render the fraction without padding, so a whole number of cents prints as 75.0. | `g01-all-pass-two-subtasks`, `g02-one-wrong-answer`, `g03-exits-non-zero`, `g04-dies-on-a-signal` +24 | 99 |
-| `P06-genesis-empty` | The chain starts from sha256 of the string "arbiter-v1". | Start from sha256 of the empty string, the other obvious seed. | `s04-a-sequence-number-is-missing`, `s05-two-events-share-a-sequence-number`, `s06-a-delete-reaches-past-the-end`, `s10-deleted-text-with-awkward-characters` +9 | 108 |
-| `P07-broken-interval-low-end` | A broken interval starts one past the previous checkpoint. | Start it at the previous checkpoint itself. | `a09-a-change-between-two-checkpoints` | 2 |
-| `P08-paste-volume-strict` | External paste volume fires at twenty percent. | Fire only above twenty percent. | `n02-external-paste-just-over` | 1 |
-| `P09-paste-severity-strict` | The severity becomes high at forty percent. | Become high only above forty percent. | `n03-external-paste-twice-over` | 1 |
-| `P10-pre-run-paste-strict` | A pre-run paste fires at two hundred codepoints. | Fire only above two hundred. | `n04-large-paste-before-any-run` | 1 |
-| `P11-mass-deletion-strict` | A single delete qualifies at one hundred codepoints. | Qualify only above one hundred. | `n09-a-delete-of-one-hundred` | 1 |
-| `P12-cumulative-deletion-strict` | Cumulative deletion fires at fifty percent. | Fire only above fifty percent. | `n11-deletes-reaching-just-over-half` | 1 |
-| `P13-low-edit-ratio-inclusive` | A low edit ratio fires below ten percent. | Fire at ten percent and below. | `n13-one-more-typed-character` | 1 |
-| `P14-percentages-rounded` | Percentages are floored. | Round them to the nearest integer, which is what most people write. | `n04-large-paste-before-any-run`, `n05-large-paste-after-a-run`, `n06-paste-after-focus-returns`, `n07-paste-after-focus-leaves` | 5 |
-| `P15-signals-sorted-by-sequence` | Signals are sorted by code, then by starting sequence. | Sort them by where they happened, which is the order a reader expects. | `n04-large-paste-before-any-run`, `n05-large-paste-after-a-run`, `n14-several-at-once` | 1 |
-| `P16-security-below-runtime` | A containment violation outranks a runtime error. | Rank the runtime error higher: the process did, after all, fail. | `g21-one-subtask-with-a-violation-and-a-failure` | 6 |
-| `P17-trim-keeps-trailing-blank-lines` | Trailing blank lines are stripped in trim mode. | Strip trailing whitespace per line but keep the blank lines themselves. | `c02-trim-mode` | 1 |
-| `P18-nan-matches-itself` | NaN matches nothing, including another NaN. | Let an identical NaN token match, since the two sides are the same text. | `c04-float-mode` | 1 |
-| `P19-pre-run-paste-any-size` | A pre-run paste fires only from two hundred codepoints. | Fire on any external paste that precedes the first run, whatever its size. | `n15-small-paste-with-no-run` | 22 |
-| `P20-memory-below-output` | A memory-limit verdict outranks an output-limit verdict. | Rank them the other way round. | `g22-one-bundle-two-different-limits` | 11 |
-| `M01-limit-verdicts-collapse` | Every enforced-limit kill is reported as TLE | Treating the whole limit enforcer as "the timeout killer" is the natural shape when one sampling loop handles cpu, wall, | `g08-allocates`, `g09-writes-too-much`, `g10-overflow-whose-prefix-matches`, `g22-one-bundle-two-different-limits` | 29 |
-| `M02-reason-dropped` | A terminated test reports a null reason | The reason field is easy to leave out: the verdict already says what happened, and the field is null for most tests. | `g06-burns-cpu`, `g07-sleeps`, `g08-allocates`, `g09-writes-too-much` +3 | 50 |
-| `M03-ole-output-compared` | Output that overflowed is truncated and then compared | Having gone to the trouble of truncating stdout to exactly output_kb, comparing it feels like the helpful thing to do ra | `g09-writes-too-much`, `g10-overflow-whose-prefix-matches`, `g22-one-bundle-two-different-limits` | 16 |
-| `M04-round-half-up` | Subtask points round half-up instead of half-to-even | Half-up is what Math.round and most naive rounding helpers do, and it agrees with half-to-even on every value that is no | `g18-points-land-on-a-half-cent-the-other-way` | 9 |
-| `M05-round-sum-once` | Raw subtask points are summed and the total rounded once | Carrying full precision and rounding at the end is ordinarily the more accurate choice, and it agrees with per-subtask r | `g19-three-subtasks-each-landing-on-a-third` | 16 |
-| `M06-gated-tests-run` | A gated subtask still runs its tests, then is zeroed | Running everything and applying the dependency rule afterwards is simpler to write than a scheduler that has to decide w | `g15-dependency-not-satisfied` | 17 |
-| `M07-replay-orders-by-timestamp` | Session replay applies events in timestamp order | A timestamp is the obvious thing to order an event log by, and in a log recorded without incident it agrees with the seq | `s03-timestamps-move-backwards`, `s06-a-delete-reaches-past-the-end` | 20 |
-| `M08-duplicate-id-is-a-collision` | A repeated event id is treated as a malformed log | Section 5.1 describes a seq collision as malformed in the same breath as it describes duplicate ids, and conflating the  | `s02-lines-out-of-order-and-repeated`, `a04-a-line-written-twice` | 16 |
-| `M09-utf16-positions` | Buffer positions are indexed by UTF-16 unit | String.prototype.split, indexing and .length all work in UTF-16 units in JavaScript, so this is what you get by writing  | `s10-deleted-text-with-awkward-characters`, `s09-multibyte-text`, `a03-text-with-awkward-characters` | 22 |
-| `M10-canonical-insertion-order` | Canonical JSON keeps keys in insertion order | Object key order in JavaScript is already stable and insertion-ordered, so the output looks deterministic and reads corr | `g01-all-pass-two-subtasks`, `g02-one-wrong-answer`, `g03-exits-non-zero`, `g04-dies-on-a-signal` +58 | 128 |
-| `M11-chain-hashes-raw-digest` | The chain concatenates the raw digest bytes, not the hex string | Feeding the previous digest forward as bytes is the more natural hash-chain construction, and it is what you write unles | `s04-a-sequence-number-is-missing`, `s05-two-events-share-a-sequence-number`, `s06-a-delete-reaches-past-the-end`, `s10-deleted-text-with-awkward-characters` +9 | 108 |
-| `M12-journal-before-running` | A test is journalled as complete before it runs | Recording intent up front is the ordinary way to make a job queue idempotent, and it is invisible unless the process die | **none** | 0 |
-| `M13-containment-as-runtime-error` | A containment violation is reported as a runtime error | A submission caught writing outside its scratch directory has misbehaved, and RE is the verdict already reserved for a m | `g11-writes-into-the-bundle`, `g12-rewrites-its-own-expected-file`, `g13-writes-into-the-bundle-and-exits-non-zero`, `g21-one-subtask-with-a-violation-and-a-failure` | 21 |
-| `M14-executed-in-completion-order` | trace.executed lists tests in the order they finished | Appending each test id as it completes is the obvious way to build the list, and it comes out sorted whenever the manife | **none** | 40 |
-| `M15-log-slurped` | The session log is read whole before anything is indexed | readFileSync then split is how everyone writes this the first time, and it is correct -- it passes every check that look | **none** | 0 |
-| `M16-whole-bundle-per-test` | Each test gets a private copy of the entire bundle | Section 4.4 wants a submission that writes outside its own directory to be caught, and the safest-looking way to get the | **none** | 0 |
+| `M14-executed-in-completion-order` | trace.executed lists tests in the order they finished | Appending each test id as it completes is the obvious way to build the list, and it comes out sorted whenever the manife | **none** | 1 |

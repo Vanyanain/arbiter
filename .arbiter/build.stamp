@@ -1,4 +1,4 @@
 node=v25.8.0
 python3=3.12.11
-solution=base-app
+solution=reference
 uname=Darwin

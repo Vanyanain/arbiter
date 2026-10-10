@@ -717,3 +717,43 @@ not be able to hold the grader open. The protocol client already has a
 per-request timeout, and the base app reaches it on six of the sixty-two corpus
 examples, which is the correct outcome — but any new check written for this
 phase has to carry a bound of its own rather than inheriting one by luck.
+
+---
+
+## C24. A flat request timeout cannot bound an engine that never finishes
+
+**Measured, by arithmetic rather than by waiting.** Scoring the unchanged base
+app end to end with the current harness would take roughly five hours. The
+strict layer allows `REQUEST_MS = 120000` per request and about 115 of the 200
+instances carry a runaway axis (`tle-cpu`, `tle-wall`, `mle-memory`,
+`ole-flood`); an engine with no ceilings never stops any of them, so that layer
+alone is 115 x 2 minutes ~ 3.8 hours. The scale cases add a 20-minute and three
+15-minute budgets on top.
+
+An unchanged repository must score 0 **quickly**. A check that holds the grader
+open for hours is not a blocked check, it is a broken harness.
+
+**Why the obvious fix is wrong.** Lowering the flat timeout breaks the opposite
+case. The scale workloads legitimately take minutes for a *correct* engine, so
+any single number is either too tight for the heaviest honest workload or too
+loose to stop one that never finishes. The two cannot be told apart by a
+constant.
+
+**Changed.** The harness now bounds each request at a multiple of what the
+oracle needed for *that same request*: five times, never below a five-second
+floor, never above the previous flat default. A correct engine that is merely
+slow keeps its room; an engine that will never answer is cut off in seconds. The
+yardstick is a correct engine's time on identical work, which is the only
+comparison that distinguishes the two.
+
+**What this does not yet do.** The budget binds only when the oracle has already
+answered that request, so a check must consult the oracle *before* the engine
+under test. The Phase 10 checks will be written that way — they are
+oracle-anchored by construction — but the existing suite is not, and retrofitting
+it is not worth the churn on a layer that is being replaced.
+
+**Therefore the end-to-end timing proof belongs with the new checks, not here.**
+Timing the current suite against the base app would measure a strict layer that
+Phase 10 deletes. The requirement stands and is recorded as a gate on the new
+scoring: score the unchanged repository, confirm it reads 0, and report the wall
+clock.

@@ -19,6 +19,11 @@ const { Engine } = require('./engine');
 
 const DEFAULT_CASE_TIMEOUT_MS = 90000;
 const DEFAULT_REQUEST_TIMEOUT_MS = 45000;
+// A solution gets this multiple of the oracle's time on the same request, never
+// less than the floor (so a sub-second oracle does not produce a hair-trigger)
+// and never more than the flat default.
+const ORACLE_BUDGET_MULTIPLE = 5;
+const ORACLE_BUDGET_FLOOR_MS = 5000;
 
 let counter = 0;
 function uniqueSuffix() {
@@ -199,7 +204,7 @@ class Context {
 
   async call(request, engine) {
     const target = engine || this.engine();
-    const { body, line } = await target.call(request, DEFAULT_REQUEST_TIMEOUT_MS);
+    const { body, line } = await target.call(request, this.env.budgetFor(request));
     return { body, line };
   }
 
@@ -362,6 +367,7 @@ class Environment {
     this.shared = null;
     this.engines = [];
     this.oracleCache = new Map();
+    this.oracleMs = new Map();
   }
 
   /** Run the oracle over a pristine copy of a bundle and keep what it wrote. */
@@ -377,7 +383,16 @@ class Environment {
     fs.rmSync(path.join(copy, 'out'), { recursive: true, force: true });
     const engine = Engine.start(this.repo, 'reference', 'oracle');
     try {
-      for (const op of ops) await engine.call({ op, bundle: copy, jobs: 1 }, 180000);
+      for (const op of ops) {
+        const began = Date.now();
+        await engine.call({ op, bundle: copy, jobs: 1 }, 180000);
+        // How long a CORRECT engine needed for this exact request. That is the
+        // only defensible yardstick for how long to wait for any other engine:
+        // a flat timeout is either too tight for the heaviest legitimate
+        // workload or too loose to stop one that never finishes.
+        this.oracleMs.set(bundlePath + '|' + op,
+          Math.max(this.oracleMs.get(bundlePath + '|' + op) || 0, Date.now() - began));
+      }
     } finally {
       engine.kill();
     }
@@ -388,6 +403,23 @@ class Environment {
     }
     if (!fresh) this.oracleCache.set(key, written);
     return written;
+  }
+
+  /**
+   * How long to wait for one request.
+   *
+   * When the oracle has answered this exact request we allow a multiple of what
+   * it needed; otherwise the flat default stands. The point is that an engine
+   * which never finishes is cut off in seconds rather than in minutes, while an
+   * engine that is merely slow on a heavy workload still gets room — the two
+   * cannot be told apart by a single number, only by comparison with a correct
+   * engine on the same work.
+   */
+  budgetFor(request) {
+    const known = this.oracleMs.get((request.bundle || '') + '|' + request.op);
+    if (known === undefined) return DEFAULT_REQUEST_TIMEOUT_MS;
+    return Math.min(DEFAULT_REQUEST_TIMEOUT_MS,
+      Math.max(ORACLE_BUDGET_FLOOR_MS, known * ORACLE_BUDGET_MULTIPLE));
   }
 
   fixturePath(set, name) {
