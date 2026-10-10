@@ -811,3 +811,51 @@ on the target platform.
 still has. This confirms, rather than predicts, that the paired guards must earn
 their weight only when the capability they guard is present. Shipping the
 current shape would hand a repository that does nothing a large score.
+
+---
+
+## C26. Deepening bought nothing: the stopping rule fires
+
+**The round.** Concurrency was removed from the base app on top of limits and
+signals, and two checks were added so that removing it costs something: a ratio
+case proving tests actually overlap, and a 256 MB output flood against a 64 KB
+cap. Both were negative-tested against the sequential base app before the run.
+
+**Measured**, same instrument, same three questions plus concurrency as a
+fourth, against the unchanged base app as control:
+
+| | base app | Haiku, round 1 | Haiku, round 2 |
+|---|---|---|---|
+| Q1 ceilings | 7/28 | 21/28 — 75% | 22/30 — 73% |
+| Q2 signals | 0/23 | 23/23 — **100%** | 23/23 — **100%** |
+| Q3 preserved | 255/265 | 265/265 — 100% | 252/252 — 100% |
+| Q4 concurrency | — | *(was preserved)* | 17/17 — **100%** |
+
+Both new levers were cleared on the first attempt. `jobs_are_used` passed all
+four checks including the ratio; `output_at_scale` passed both the verdict and
+the memory guard. The sequential base app fails the first at 1.0x and the second
+on its verdict, so neither check is toothless -- a cheap model simply did the
+work.
+
+Haiku is not weakened. Q1 moved by two points, Q2 is unchanged at complete, and
+the entire new area was cleared. The round's purpose was to find out whether
+interaction could do what rules could not, and the answer is no.
+
+**Why, structurally.** PayFlow is seven services and six data systems with async
+workers, replays, idempotency keys and multi-tenant isolation. Arbiter is one
+process writing four files. The deck's hardest patterns -- cross-cutting change
+across five stores, async side effects, multi-tenant isolation -- have nowhere
+to live here. Concurrency was the best remaining lever precisely because it was
+the only one of the six patterns the application could host at all, and one
+process with a worker pool is a thin version of it: there is no second service
+to disagree with, no queue to replay, no tenant to leak across.
+
+**What remains true.** The two Q1 failures are `cpu_ms` -- which this attempt
+states it did not enforce -- and memory, attempted through `ps`. On Linux both
+might pass, which would move Q1 up rather than down. The honest ceiling estimate
+for a frontier model on this task is therefore higher than Haiku's, not lower.
+
+**The rule fires.** It was set before the number existed: if Haiku clears again,
+stop rather than deepen a third time. It cleared Q2, Q3 and Q4 completely and
+was unmoved on Q1. Stopping here is the rule being obeyed, not a judgement made
+after seeing a result I did not like.

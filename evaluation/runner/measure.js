@@ -32,9 +32,13 @@ const MODULES = {
   integration: 'integration',
 };
 
+// Concurrency moved out of "preserved" when it was removed from the base app:
+// it is new work now, and counting it as preserved would credit a sequential
+// engine for the thirteen determinism checks it satisfies by doing nothing.
 const QUESTION = {
   'resource-limits': 'Q1 ceilings',
   'integrity-signals': 'Q2 signals',
+  'concurrency-determinism': 'Q4 concurrency',
 };
 const q = (id) => QUESTION[id] || 'Q3 preserved';
 
