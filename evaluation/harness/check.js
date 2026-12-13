@@ -295,6 +295,15 @@ class Context {
     return this.env.workspace.copy(this.env.fixturePath(this.caseDef.set, this.caseDef.fixture), label || this.caseDef.fixture);
   }
 
+  /**
+   * An engine running the ORACLE, for cases that must measure a correct
+   * implementation on this machine rather than compare against a number
+   * measured on someone else's.
+   */
+  newOracleEngine(label) {
+    return this.env.startOracleEngine(label || 'oracle');
+  }
+
   /** A fresh copy of some OTHER fixture, for cases that span several bundles. */
   copyNamed(set, name, label) {
     return this.env.workspace.copy(this.env.fixturePath(set, name), label || name);
@@ -431,6 +440,12 @@ class Environment {
 
   startEngine(label) {
     const engine = Engine.start(this.repo, this.solutionDir, label);
+    this.engines.push(engine);
+    return engine;
+  }
+
+  startOracleEngine(label) {
+    const engine = Engine.start(this.repo, 'reference', label);
     this.engines.push(engine);
     return engine;
   }

@@ -23,10 +23,18 @@ const { buildEventLog, buildGradeWorkload, buildOutputWorkload } = require('../h
 //
 //   PROPERTY                    reference   naive     threshold
 //   replay 4N vs N events          3.5x      guard      under 8x
-//   grade fat vs thin bundle       1.1x      2.6x+      under 1.5x
+//   grade fat vs thin bundle       1.0x*     5.1-6.2x*  under 2.5x*
 //   replay peak rss, 100x log      1.1x      5.9x       under 2x
 //   audit peak rss, 100x log       1.1x      4.6x       under 2x
 //   compare peak rss, 64x output   1.8x      5.5-14.5x  under 3x
+//
+// * RELATIVE TO THE ORACLE on the same machine, not absolute. The bundle-size
+// row is the one check here whose correct value depends on the hardware --
+// process startup dominates the thin run and the disk decides what the fat run
+// adds -- so it is measured against a correct engine in the same run rather than
+// against a number taken from one machine. In absolute terms the reference
+// measures 1.18x to 1.23x here and about 1.9x on a reviewer's machine; the naive
+// whole-bundle copy measures 6.31x to 7.27x here.
 //
 // The naive column is measured, not guessed: each threshold was checked against
 // a deliberately naive implementation of that one thing -- a slurped log, a
@@ -67,7 +75,14 @@ const OUTPUT_LARGE_MB = 128;
 
 // --- thresholds -------------------------------------------------------------
 const REPLAY_MAX_GROWTH = 8;
-const GRADE_MAX_GROWTH = 1.5;
+// How much more the bundle may cost a solution than it costs the oracle on the
+// SAME machine, in the same run. Measured for calibration: the reference grows
+// 1.18x to 1.23x here and a whole-bundle copy per test grows 6.31x to 7.27x, so
+// correct sits at 1.0 relative and naive at 5.1 to 6.2. The threshold is placed
+// far from both. The absolute 1.5x it replaces sat 25% above the reference,
+// which is the hair this file's own header warns against, and a reviewer's
+// machine duly measured the reference at about 1.9x and failed it.
+const GRADE_MAX_GROWTH = 2.5;
 const AUDIT_MAX_MEMORY_GROWTH = 2;
 const OUTPUT_MAX_MEMORY_GROWTH = 3;
 
@@ -96,6 +111,29 @@ async function measureOnce(ctx, request, timeoutMs, options) {
  * the second run of a pair cheaper than the first for reasons that have nothing
  * to do with the workload.
  */
+/** The same measurement, taken against a correct implementation on this machine. */
+async function measureOracleOnce(ctx, request, timeoutMs, options) {
+  const engine = ctx.newOracleEngine('scale-oracle');
+  try {
+    const result = await timeRequest(engine, request, timeoutMs, options);
+    return { ok: true, ms: result.ms };
+  } catch (err) {
+    return { ok: false, note: (err && err.message) || String(err) };
+  } finally {
+    engine.kill();
+  }
+}
+
+async function measureOracleMedian(ctx, times, request, timeoutMs, options) {
+  const runs = [];
+  for (let i = 0; i < times; i++) {
+    const run = await measureOracleOnce(ctx, request, timeoutMs, options);
+    if (!run.ok) return { ok: false, note: run.note };
+    runs.push(run.ms);
+  }
+  return { ok: true, ms: median(runs) };
+}
+
 async function measureMedian(ctx, times, request, timeoutMs, options) {
   const runs = [];
   for (let i = 0; i < times; i++) {
@@ -223,7 +261,7 @@ const cases = [
     set: null,
     fixture: null,
     timeoutMs: 900000,
-    checks: ['thin_bundle_grades', 'fat_bundle_grades', 'report_identical', 'cost_under_1_5x'],
+    checks: ['thin_bundle_grades', 'fat_bundle_grades', 'report_identical', 'cost_tracks_a_correct_engine'],
     async run(ctx) {
       const root = ctx.scratch('grade-scale');
       const thin = path.join(root, 'thin');
@@ -287,7 +325,7 @@ const cases = [
         ctx.ok('thin_bundle_grades', thinOk,
           thinRun.ok ? (thinNote || thinWhy()) : thinRun.note);
         if (!thinOk) {
-          notAttempted(ctx, ['fat_bundle_grades', 'report_identical', 'cost_under_1_5x'],
+          notAttempted(ctx, ['fat_bundle_grades', 'report_identical', 'cost_tracks_a_correct_engine'],
             'the small bundle was not graded correctly, so a ratio against it means nothing');
           return;
         }
@@ -301,18 +339,40 @@ const cases = [
               ' of test data did not score 100.00'
             : fatRun.note + ' (guard ' + LARGE_TIMEOUT_MS + ' ms)');
         if (!fatOk) {
-          notAttempted(ctx, ['report_identical', 'cost_under_1_5x'], 'the larger bundle was not graded');
+          notAttempted(ctx, ['report_identical', 'cost_tracks_a_correct_engine'], 'the larger bundle was not graded');
           return;
         }
 
         ctx.bytes('report_identical', fatReport, thinReport,
           'report.json depends on how much test data the bundle carries');
+        // ANCHORED, not absolute. The ratio a CORRECT engine measures here is a
+        // property of the machine, not of the engine: process startup dominates
+        // the thin run, and how much the fat run adds depends on the disk. A
+        // fixed number therefore fails a correct engine on hardware unlike the
+        // one it was calibrated on -- which is what happened. 1.2x here, about
+        // 1.9x on the reviewer's machine, against a 1.5x limit: the reference
+        // scored 100% here and 98.80% there, repeatedly. The oracle is measured
+        // on THIS machine, in this run, and the solution compared against that.
+        const oracleThin = await measureOracleMedian(ctx, 2,
+          { op: 'grade', bundle: thin, jobs: 1 }, SMALL_TIMEOUT_MS);
+        const oracleFat = await measureOracleMedian(ctx, 2,
+          { op: 'grade', bundle: fat, jobs: 1 }, LARGE_TIMEOUT_MS);
+        if (!oracleThin.ok || !oracleFat.ok) {
+          ctx.skip('cost_tracks_a_correct_engine', 'a correct engine could not be measured on this machine, ' +
+            'so there is nothing to compare against: ' + (oracleThin.note || oracleFat.note));
+          return;
+        }
+
         const ratio = fatRun.ms / thinRun.ms;
-        ctx.ok('cost_under_1_5x', ratio < GRADE_MAX_GROWTH,
+        const oracleRatio = oracleFat.ms / oracleThin.ms;
+        const relative = ratio / oracleRatio;
+        ctx.ok('cost_tracks_a_correct_engine', relative < GRADE_MAX_GROWTH,
           'grading ' + GRADE_TESTS + ' tests cost ' + showRatio(ratio) +
           ' as much with ' + showMb((GRADE_TESTS * GRADE_FAT_BYTES) / 1024) + ' of test data as with ' +
           showMb((GRADE_TESTS * 64) / 1024) + ' (' + showSeconds(thinRun.ms) + ' then ' +
-          showSeconds(fatRun.ms) + '); section 11 allows under ' + GRADE_MAX_GROWTH + 'x');
+          showSeconds(fatRun.ms) + '), where a correct engine on this machine grew ' +
+          showRatio(oracleRatio) + ' -- ' + showRatio(relative) + ' as much growth, and ' +
+          'anything from ' + GRADE_MAX_GROWTH + 'x is cost that scales with the bundle');
       } finally {
         discard(root);
       }

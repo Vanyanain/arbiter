@@ -975,7 +975,7 @@ requirements:
     component: scale
     severity: major
     checks:
-      - scale.grade_bundle_size.cost_under_1_5x
+      - scale.grade_bundle_size.cost_tracks_a_correct_engine
   - id: REQ-SCALE-REPLAY-DUPLICATES
     requirement: A log whose lines are duplicated a hundred times replays to the same session.json, byte for byte, as the log without duplicates.
     section: 5.1, 11

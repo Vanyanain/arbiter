@@ -859,3 +859,56 @@ for a frontier model on this task is therefore higher than Haiku's, not lower.
 stop rather than deepen a third time. It cleared Q2, Q3 and Q4 completely and
 was unmoved on Q1. Stopping here is the rule being obeyed, not a judgement made
 after seeing a result I did not like.
+
+---
+
+## C27. The reviewer reproduced a flake I could not, and the cause was a threshold calibrated to one machine
+
+**What they reported.** Running our reference through our own verifier, HackerRank
+got **98.80% repeatedly**, with every instance and every recovery scenario
+passing and the single miss in the bundle-size timing check -- about **1.9x
+against the 1.5x limit**. Our submitted result says 100%.
+
+**That is the flake from C-era October, and I was looking at the wrong half of
+it.** I saw 98.80% once, could not reproduce it in three further runs, and
+shipped a diagnostic that distinguishes a wrong solution from a non-reproducible
+oracle. The diagnostic was worth having, but the cause was not oracle
+nondeterminism. It was the ratio itself.
+
+**Measured here, after the report.**
+
+| | absolute ratio |
+|---|---|
+| reference, this machine | 1.18x - 1.23x |
+| reference, reviewer's machine | ~1.9x |
+| naive whole-bundle copy per test | 6.31x - 7.27x |
+
+The check asked whether grading 120 tests costs more when the bundle carries
+240 MB of test data than when it carries 7 KB. For a *correct* engine that ratio
+is a property of the hardware, not of the engine: process startup dominates the
+thin run and the disk decides what the fat run adds. The threshold was 1.5x --
+**25% above what the reference measured on the machine it was calibrated on**,
+while the naive implementation it was meant to catch sits 5 to 6 times further
+away. This file's own header says a check a correct engine passes by a hair is a
+check that fails a correct engine on a loaded machine. This one failed a correct
+engine on a different machine, which is worse, because nothing on the reviewer's
+side was loaded or wrong.
+
+**Changed.** The ratio is now anchored: the oracle is measured on the same
+machine in the same run, and the solution is required to grow no more than 2.5x
+as much as it did. Relative to the oracle, correct is 1.0 and the naive is 5.1 to
+6.2, so the threshold sits far from both and carries no assumption about the
+hardware. Verified after the change: the reference passes, and the naive still
+fails at 5.5x relative. The check is renamed from `cost_under_1_5x`, which had
+become a false description of what it tests and appears in the failure table a
+reviewer reads.
+
+**Why this entry matters beyond the fix.** Their own acceptance checklist
+requires reference = 1.0. Ours returned 0.988 on their hardware, so the task
+failed its own first gate in the reviewer's hands while passing it in ours. Every
+other number we have reported was produced on this machine with this threshold.
+The byte-comparison layers are unaffected -- they time nothing -- but this is the
+second time a timing-based check has produced a number that did not travel
+(C17 was the first, from load rather than hardware), and the lesson is the same
+one twice: a measurement that is not taken relative to a correct implementation
+on the same machine at the same time is not portable.
