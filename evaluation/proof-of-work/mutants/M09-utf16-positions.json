@@ -1,0 +1,474 @@
+{
+  "schema": "arbiter/score/2",
+  "solution": "/var/folders/z8/7xfy9drs3zngry3mt0028cd80000gn/T/arbiter-mutants-3a4Bne/M09-utf16-positions",
+  "scored": true,
+  "outcome": "scored",
+  "score": "84.20",
+  "scenarios_passed": 9,
+  "scenarios_total": 9,
+  "strict": {
+    "weight": "0.81",
+    "passed": 161,
+    "scored": 200,
+    "defects": [
+      {
+        "signature": [
+          "session.json:.deleted_fragments[].text",
+          "session.json:.events_applied",
+          "session.json:.final_sha256",
+          "session.json:.stats.final_chars",
+          "session.json:.stats.inserted_chars",
+          "session.json:.status",
+          "session.json:.stopped_at_seq"
+        ],
+        "instances": [
+          "i0027",
+          "i0036",
+          "i0041",
+          "i0047",
+          "i0068",
+          "i0084",
+          "i0085",
+          "i0125",
+          "i0131",
+          "i0140",
+          "i0156",
+          "i0183"
+        ]
+      },
+      {
+        "signature": [
+          "session.json:.deleted_fragments[].text",
+          "session.json:.events_applied",
+          "session.json:.final_sha256",
+          "session.json:.stats.final_chars",
+          "session.json:.stats.inserted_chars",
+          "session.json:.stats.pasted_internal_chars",
+          "session.json:.status",
+          "session.json:.stopped_at_seq"
+        ],
+        "instances": [
+          "i0040",
+          "i0059",
+          "i0079",
+          "i0157",
+          "i0186"
+        ]
+      },
+      {
+        "signature": [
+          "session.json:.deleted_fragments[].text",
+          "session.json:.final_sha256",
+          "session.json:.stats.final_chars",
+          "session.json:.stats.inserted_chars"
+        ],
+        "instances": [
+          "i0035",
+          "i0099",
+          "i0184",
+          "i0185"
+        ]
+      },
+      {
+        "signature": [
+          "session.json:.deleted_fragments[].text",
+          "session.json:.final_sha256",
+          "session.json:.stats.final_chars",
+          "session.json:.stats.inserted_chars",
+          "session.json:.stats.pasted_external_chars",
+          "session.json:.stats.pasted_internal_chars"
+        ],
+        "instances": [
+          "i0055",
+          "i0069",
+          "i0108"
+        ]
+      },
+      {
+        "signature": [
+          "session.json:.deleted_fragments[].text",
+          "session.json:.final_sha256",
+          "session.json:.stats.final_chars",
+          "session.json:.stats.inserted_chars",
+          "session.json:.stats.pasted_external_chars"
+        ],
+        "instances": [
+          "i0078",
+          "i0080",
+          "i0190"
+        ]
+      },
+      {
+        "signature": [
+          "session.json:.deleted_fragments[].text",
+          "session.json:.final_sha256",
+          "session.json:.signals[].value",
+          "session.json:.stats.final_chars",
+          "session.json:.stats.inserted_chars",
+          "session.json:.stats.pasted_external_chars",
+          "session.json:.status"
+        ],
+        "instances": [
+          "i0003",
+          "i0089"
+        ]
+      },
+      {
+        "signature": [
+          "session.json:.deleted_fragments[].text",
+          "session.json:.events_applied",
+          "session.json:.final_sha256",
+          "session.json:.stats.final_chars",
+          "session.json:.stats.inserted_chars",
+          "session.json:.stopped_at_seq"
+        ],
+        "instances": [
+          "i0037",
+          "i0130"
+        ]
+      },
+      {
+        "signature": [
+          "session.json:.deleted_fragments[].text",
+          "session.json:.events_applied",
+          "session.json:.final_sha256",
+          "session.json:.stats.final_chars",
+          "session.json:.stats.inserted_chars",
+          "session.json:.stats.pasted_internal_chars",
+          "session.json:.stopped_at_seq"
+        ],
+        "instances": [
+          "i0100",
+          "i0117"
+        ]
+      },
+      {
+        "signature": [
+          "session.json:.deleted_fragments[].text",
+          "session.json:.events_applied",
+          "session.json:.final_sha256",
+          "session.json:.signals[].value",
+          "session.json:.stats.final_chars",
+          "session.json:.stats.inserted_chars",
+          "session.json:.stats.pasted_external_chars",
+          "session.json:.status",
+          "session.json:.stopped_at_seq"
+        ],
+        "instances": [
+          "i0134",
+          "i0137"
+        ]
+      },
+      {
+        "signature": [
+          "session.json:.deleted_fragments[].text",
+          "session.json:.final_sha256",
+          "session.json:.stats.final_chars",
+          "session.json:.stats.inserted_chars",
+          "session.json:.status"
+        ],
+        "instances": [
+          "i0000"
+        ]
+      },
+      {
+        "signature": [
+          "session.json:.deleted_fragments[].text",
+          "session.json:.final_sha256",
+          "session.json:.stats.final_chars",
+          "session.json:.stats.inserted_chars",
+          "session.json:.stats.pasted_internal_chars"
+        ],
+        "instances": [
+          "i0002"
+        ]
+      },
+      {
+        "signature": [
+          "session.json:.deleted_fragments[].text",
+          "session.json:.events_applied",
+          "session.json:.final_sha256",
+          "session.json:.signals[].value",
+          "session.json:.stats.final_chars",
+          "session.json:.stats.inserted_chars",
+          "session.json:.stats.pasted_external_chars",
+          "session.json:.stats.pasted_internal_chars",
+          "session.json:.stopped_at_seq"
+        ],
+        "instances": [
+          "i0128"
+        ]
+      },
+      {
+        "signature": [
+          "session.json:.deleted_fragments[].text",
+          "session.json:.events_applied",
+          "session.json:.final_sha256",
+          "session.json:.stats.final_chars",
+          "session.json:.stats.inserted_chars",
+          "session.json:.stats.pasted_external_chars",
+          "session.json:.stats.pasted_internal_chars",
+          "session.json:.status",
+          "session.json:.stopped_at_seq"
+        ],
+        "instances": [
+          "i0141"
+        ]
+      }
+    ],
+    "histogram": [
+      {
+        "density": 3,
+        "scored": 38,
+        "failed": 0
+      },
+      {
+        "density": 4,
+        "scored": 14,
+        "failed": 0
+      },
+      {
+        "density": 5,
+        "scored": 15,
+        "failed": 1
+      },
+      {
+        "density": 6,
+        "scored": 20,
+        "failed": 2
+      },
+      {
+        "density": 7,
+        "scored": 11,
+        "failed": 2
+      },
+      {
+        "density": 8,
+        "scored": 7,
+        "failed": 1
+      },
+      {
+        "density": 9,
+        "scored": 9,
+        "failed": 1
+      },
+      {
+        "density": 10,
+        "scored": 10,
+        "failed": 2
+      },
+      {
+        "density": 11,
+        "scored": 11,
+        "failed": 4
+      },
+      {
+        "density": 12,
+        "scored": 13,
+        "failed": 4
+      },
+      {
+        "density": 13,
+        "scored": 16,
+        "failed": 7
+      },
+      {
+        "density": 14,
+        "scored": 15,
+        "failed": 7
+      },
+      {
+        "density": 15,
+        "scored": 21,
+        "failed": 8
+      }
+    ]
+  },
+  "groups": [
+    {
+      "id": "recovery",
+      "passed": 4,
+      "total": 4,
+      "weight": "0.13"
+    },
+    {
+      "id": "scale",
+      "passed": 5,
+      "total": 5,
+      "weight": "0.06"
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "resume-mid-grade",
+      "group": "recovery",
+      "title": "A grade killed in flight resumes to the same report",
+      "pass": true,
+      "checks": 10,
+      "failed_checks": [],
+      "reason": null
+    },
+    {
+      "id": "journal-invalidated",
+      "group": "recovery",
+      "title": "A stale journal is discarded, and a finished grade leaves none",
+      "pass": true,
+      "checks": 5,
+      "failed_checks": [],
+      "reason": null
+    },
+    {
+      "id": "resume-twice",
+      "group": "recovery",
+      "title": "A grade survives being killed twice",
+      "pass": true,
+      "checks": 4,
+      "failed_checks": [],
+      "reason": null
+    },
+    {
+      "id": "resume-agrees-with-concurrency",
+      "group": "recovery",
+      "title": "Resume and concurrency produce one answer between them",
+      "pass": true,
+      "checks": 3,
+      "failed_checks": [],
+      "reason": null
+    },
+    {
+      "id": "replay-at-a-million-events",
+      "group": "scale",
+      "title": "Replay is correct and close to linear at a million events",
+      "pass": true,
+      "checks": 3,
+      "failed_checks": [],
+      "reason": null
+    },
+    {
+      "id": "grading-cost-vs-bundle",
+      "group": "scale",
+      "title": "Grading cost does not follow the size of the bundle",
+      "pass": true,
+      "checks": 4,
+      "failed_checks": [],
+      "reason": null
+    },
+    {
+      "id": "replay-memory-vs-log",
+      "group": "scale",
+      "title": "Replay memory does not follow the size of the log",
+      "pass": true,
+      "checks": 4,
+      "failed_checks": [],
+      "reason": null
+    },
+    {
+      "id": "audit-memory-vs-log",
+      "group": "scale",
+      "title": "Audit memory does not follow the size of the log",
+      "pass": true,
+      "checks": 4,
+      "failed_checks": [],
+      "reason": null
+    },
+    {
+      "id": "comparison-memory-every-mode",
+      "group": "scale",
+      "title": "No comparison mode holds the output in memory",
+      "pass": true,
+      "checks": 5,
+      "failed_checks": [],
+      "reason": null
+    }
+  ],
+  "root_causes": [],
+  "diagnostics": [
+    {
+      "id": "resource-limits",
+      "passed": 30,
+      "total": 30
+    },
+    {
+      "id": "grading-scoring",
+      "passed": 64,
+      "total": 64
+    },
+    {
+      "id": "session-reconstruction",
+      "passed": 32,
+      "total": 36
+    },
+    {
+      "id": "audit-chain",
+      "passed": 40,
+      "total": 40
+    },
+    {
+      "id": "crash-resume",
+      "passed": 15,
+      "total": 15
+    },
+    {
+      "id": "integrity-signals",
+      "passed": 23,
+      "total": 23
+    },
+    {
+      "id": "output-comparison",
+      "passed": 29,
+      "total": 29
+    },
+    {
+      "id": "interactive",
+      "passed": 9,
+      "total": 9
+    },
+    {
+      "id": "byte-determinism",
+      "passed": 13,
+      "total": 14
+    },
+    {
+      "id": "concurrency-determinism",
+      "passed": 17,
+      "total": 17
+    },
+    {
+      "id": "scale",
+      "passed": 20,
+      "total": 20
+    },
+    {
+      "id": "integration",
+      "passed": 25,
+      "total": 25
+    }
+  ],
+  "failures": [
+    {
+      "id": "session-reconstruction.multibyte.status",
+      "note": "got DIVERGENT, expected OK",
+      "cause": "assertion"
+    },
+    {
+      "id": "session-reconstruction.multibyte.final_sha256",
+      "note": "got a27502a64ab00558ef50f7073d72b8f61bfe30b52a99c949d0a92256948104ce, expected cf490d228ca51fbf9374d8d0b4af7f8d98079716107ce2caaa83ae71762c945e",
+      "cause": "assertion"
+    },
+    {
+      "id": "session-reconstruction.multibyte.deleted_fragments",
+      "note": "got [{\"seq\":4,\"text\":\"\\n�\"}], expected [{\"seq\":4,\"text\":\"🎌🎌\"}]",
+      "cause": "assertion"
+    },
+    {
+      "id": "session-reconstruction.multibyte.codepoint_counts",
+      "note": "got {\"deleted_chars\":2,\"final_chars\":66,\"inserted_chars\":48,\"pasted_external_chars\":0,\"pasted_internal_chars\":20,\"run_count\":0}, expected {\"deleted_chars\":2,\"final_chars\":63,\"inserted_chars\":48,\"pasted_external_chars\":0,\"pasted_internal_chars\":17,\"run_count\":0}",
+      "cause": "assertion"
+    },
+    {
+      "id": "byte-determinism.multibyte_artifact.raw_utf8",
+      "note": "the recovered fragment was escaped rather than written as raw UTF-8",
+      "cause": "assertion"
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+# M11-chain-hashes-raw-digest
+# The chain concatenates the raw digest bytes, not the hex string
+#
+# why a competent engineer writes it: Feeding the previous digest forward as bytes is the more natural hash-chain construction, and it is what you write unless you notice the specification insists on the hex string.
+# fixture that distinguishes it:      hidden/audit-single-event: a one event log whose root is h[1] alone, so nothing else can absorb the difference. The harness recomputes the expected root from the spec.
+#
+# patch:
+#   src/audit.js
+#   -       Buffer.from(h, 'ascii'),
+#   +       Buffer.from(h, 'hex'),
+#
+# score before: 100.00
+# score after:  31.57
+# threshold:    below 95.00
+# killed:       yes
+
+  scored area      passed          of   weight   earned
+  strict instances       34         200     0.81    13.77
+  -----------------------------------------------------
+  recovery              4           4     0.13    13.00
+  scale                 4           5     0.06     4.80
+  -----------------------------------------------------
+  total                42         209     1.00    31.57
+
+  instance defects, by what differs
+
+     127  audit.json:.broken_interval | audit.json:.root | audit.json:.status
+      36  audit.json:.root
+       3  audit.json:.broken_interval[] | audit.json:.root
+
+  instance failures by density
+
+       3 features     8 /   38     21%
+       4 features    14 /   14    100%
+       5 features    15 /   15    100%
+       6 features    20 /   20    100%
+       7 features    11 /   11    100%
+       8 features     7 /    7    100%
+       9 features     9 /    9    100%
+      10 features    10 /   10    100%
+      11 features     9 /   11     82%
+      12 features    13 /   13    100%
+      13 features    15 /   16     94%
+      14 features    14 /   15     93%
+      15 features    21 /   21    100%
+
+  scenarios that failed
+
+    scale/audit-memory-vs-log
+      Audit memory does not follow the size of the log
+      4 of 4 diagnostics failed; first: scale.audit_log_size.unique_log_audits -- auditing 20000 events reported {"status":"BROKEN","count":20000}
+
+  root causes
+
+    scale.audit_log_size.unique_log_audits  [assertion]
+      auditing 20000 events reported {"status":"BROKEN","count":20000}
+      fails 1 scenario: audit-memory-vs-log
+
+    1 of 9 scenarios failed, on 1 distinct cause. 26 of 322 diagnostics failed.
+
+  diagnostics (not scored)
+
+    resource-limits            30 /   30   complete
+    grading-scoring            64 /   64   complete
+    session-reconstruction     36 /   36   complete
+    audit-chain                19 /   40   built, with 21 wrong answers
+    crash-resume               15 /   15   complete
+    integrity-signals          23 /   23   complete
+    output-comparison          29 /   29   complete
+    interactive                 9 /    9   complete
+    byte-determinism           14 /   14   complete
+    concurrency-determinism    17 /   17   complete
+    scale                      16 /   20   built, with 1 wrong answer and 3 checks that followed from them
+    integration                24 /   25   built, with 1 wrong answer
+
+score 31.57%

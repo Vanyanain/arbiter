@@ -10,49 +10,43 @@
 #   +   if (result.killedFor !== null && result.killedFor !== 'stdout') {
 #
 # score before: 100.00
-# score after:  95.50
+# score after:  86.64
 # threshold:    below 99.00
 # killed:       yes
 
-  scored area      passed   scenarios   weight   earned
+  scored area      passed          of   weight   earned
+  strict instances      167         200     0.81    67.64
   -----------------------------------------------------
-  grading               6           6     0.13    13.00
-  limits                2           4     0.09     4.50
-  session               5           5     0.10    10.00
-  audit                 6           6     0.13    13.00
   recovery              4           4     0.13    13.00
-  integrity             4           4     0.09     9.00
-  comparison            2           2     0.04     4.00
-  interactive           2           2     0.06     6.00
-  determinism           4           4     0.11    11.00
   scale                 5           5     0.06     6.00
-  integration           4           4     0.06     6.00
   -----------------------------------------------------
-  total                44          46     1.00    95.50
+  total               176         209     1.00    86.64
 
-  scenarios that failed
+  instance defects, by what differs
 
-    limits/memory-and-output-limits
-      Memory and output limits are enforced, and overflowed output is not compared
-      4 of 7 diagnostics failed; first: resource-limits.output.overall -- got RE, expected OLE
-    limits/per-subtask-limits-and-forks
-      Each test is held to its own limits, and a fork leaves no survivor
-      2 of 10 diagnostics failed; first: resource-limits.subtask_overrides.output_override -- got {"reason":null,"verdict":"RE"}, expected {"reason":"stdout","verdict":"OLE"}
+      19  report.json:.subtasks[].tests[].reason | report.json:.subtasks[].tests[].verdict | report.json:.subtasks[].verdict | report.json:.verdict
+       8  report.json:.subtasks[].tests[].reason | report.json:.subtasks[].tests[].verdict | report.json:.subtasks[].verdict
+       6  report.json:.subtasks[].tests[].reason | report.json:.subtasks[].tests[].verdict
 
-  root causes
+  instance failures by density
 
-    resource-limits.output.overall  [assertion]
-      got RE, expected OLE
-      fails 1 scenario: memory-and-output-limits
-    resource-limits.subtask_overrides.output_override  [assertion]
-      got {"reason":null,"verdict":"RE"}, expected {"reason":"stdout","verdict":"OLE"}
-      fails 1 scenario: per-subtask-limits-and-forks
-
-    2 of 46 scenarios failed, on 2 distinct causes. 6 of 316 diagnostics failed.
+       3 features     0 /   38      0%
+       4 features     0 /   14      0%
+       5 features     1 /   15      7%
+       6 features     6 /   20     30%
+       7 features     1 /   11      9%
+       8 features     1 /    7     14%
+       9 features     2 /    9     22%
+      10 features     4 /   10     40%
+      11 features     1 /   11      9%
+      12 features     3 /   13     23%
+      13 features     5 /   16     31%
+      14 features     4 /   15     27%
+      15 features     5 /   21     24%
 
   diagnostics (not scored)
 
-    resource-limits            22 /   28   built, with 6 wrong answers
+    resource-limits            23 /   30   built, with 7 wrong answers
     grading-scoring            64 /   64   complete
     session-reconstruction     36 /   36   complete
     audit-chain                40 /   40   complete
@@ -61,8 +55,8 @@
     output-comparison          29 /   29   complete
     interactive                 9 /    9   complete
     byte-determinism           14 /   14   complete
-    concurrency-determinism    13 /   13   complete
+    concurrency-determinism    17 /   17   complete
     scale                      20 /   20   complete
     integration                25 /   25   complete
 
-score 95.50%
+score 86.64%

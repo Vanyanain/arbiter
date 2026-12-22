@@ -1,0 +1,63 @@
+# M13-containment-as-runtime-error
+# A containment violation is reported as a runtime error
+#
+# why a competent engineer writes it: A submission caught writing outside its scratch directory has misbehaved, and RE is the verdict already reserved for a misbehaving process.
+# fixture that distinguishes it:      public/containment and hidden/containment-create: one modifies a file and one creates another, and both pin SEC together with the affected paths.
+#
+# revised after first run: The verifier, not the mutant. The patch changes only the verdict, so the entry comes out as RE while still carrying the SEC-only paths array -- and nothing asserted that paths belongs to a SEC test and nowhere else, which section 9 says it does. Two checks named paths_only_on_sec were added to close that hole, and the two declared killers that named the paths values were replaced with them: those values are genuinely untouched by this patch, so predicting them was simply wrong. The patch itself is byte-identical.
+#
+# patch:
+#   src/grade.js
+#   -     entry.verdict = 'SEC';
+#   +     entry.verdict = 'RE';
+#
+# score before: 100.00
+# score after:  82.58
+# threshold:    below 99.00
+# killed:       yes
+
+  scored area      passed          of   weight   earned
+  strict instances      157         200     0.81    63.59
+  -----------------------------------------------------
+  recovery              4           4     0.13    13.00
+  scale                 5           5     0.06     6.00
+  -----------------------------------------------------
+  total               166         209     1.00    82.58
+
+  instance defects, by what differs
+
+      42  report.json:.subtasks[].tests[].verdict | report.json:.subtasks[].verdict | report.json:.verdict
+       1  report.json:.score | report.json:.subtasks[].points | report.json:.subtasks[].tests[].exit_code | report.json:.subtasks[].tests[].reason | report.json:.subtasks[].tests[].signal | report.json:.subtasks[].tests[].verdict | report.json:.subtasks[].verdict | report.json:.verdict
+
+  instance failures by density
+
+       3 features     1 /   38      3%
+       4 features     0 /   14      0%
+       5 features     1 /   15      7%
+       6 features     1 /   20      5%
+       7 features     1 /   11      9%
+       8 features     3 /    7     43%
+       9 features     4 /    9     44%
+      10 features     2 /   10     20%
+      11 features     3 /   11     27%
+      12 features     3 /   13     23%
+      13 features     9 /   16     56%
+      14 features     4 /   15     27%
+      15 features    11 /   21     52%
+
+  diagnostics (not scored)
+
+    resource-limits            30 /   30   complete
+    grading-scoring            58 /   64   built, with 6 wrong answers
+    session-reconstruction     36 /   36   complete
+    audit-chain                40 /   40   complete
+    crash-resume               15 /   15   complete
+    integrity-signals          23 /   23   complete
+    output-comparison          29 /   29   complete
+    interactive                 9 /    9   complete
+    byte-determinism           14 /   14   complete
+    concurrency-determinism    16 /   17   built, with 1 wrong answer
+    scale                      20 /   20   complete
+    integration                24 /   25   built, with 1 wrong answer
+
+score 82.58%

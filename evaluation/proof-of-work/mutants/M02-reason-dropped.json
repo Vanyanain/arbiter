@@ -1,36 +1,197 @@
 {
   "schema": "arbiter/score/2",
-  "solution": "/var/folders/z8/7xfy9drs3zngry3mt0028cd80000gn/T/arbiter-mutants-rup3bu/M02-reason-dropped",
+  "solution": "/var/folders/z8/7xfy9drs3zngry3mt0028cd80000gn/T/arbiter-mutants-3a4Bne/M02-reason-dropped",
   "scored": true,
   "outcome": "scored",
-  "score": "90.25",
-  "scenarios_passed": 42,
-  "scenarios_total": 46,
+  "score": "57.88",
+  "scenarios_passed": 9,
+  "scenarios_total": 9,
+  "strict": {
+    "weight": "0.81",
+    "passed": 96,
+    "scored": 200,
+    "defects": [
+      {
+        "signature": [
+          "report.json:.subtasks[].tests[].reason"
+        ],
+        "instances": [
+          "i0002",
+          "i0003",
+          "i0004",
+          "i0006",
+          "i0010",
+          "i0012",
+          "i0013",
+          "i0018",
+          "i0022",
+          "i0025",
+          "i0026",
+          "i0028",
+          "i0029",
+          "i0034",
+          "i0036",
+          "i0037",
+          "i0040",
+          "i0042",
+          "i0045",
+          "i0049",
+          "i0053",
+          "i0054",
+          "i0055",
+          "i0056",
+          "i0059",
+          "i0064",
+          "i0065",
+          "i0066",
+          "i0068",
+          "i0069",
+          "i0070",
+          "i0071",
+          "i0072",
+          "i0073",
+          "i0075",
+          "i0076",
+          "i0078",
+          "i0079",
+          "i0080",
+          "i0083",
+          "i0085",
+          "i0087",
+          "i0088",
+          "i0089",
+          "i0090",
+          "i0091",
+          "i0097",
+          "i0099",
+          "i0100",
+          "i0101",
+          "i0105",
+          "i0106",
+          "i0108",
+          "i0113",
+          "i0116",
+          "i0117",
+          "i0118",
+          "i0119",
+          "i0122",
+          "i0123",
+          "i0124",
+          "i0125",
+          "i0128",
+          "i0132",
+          "i0133",
+          "i0134",
+          "i0135",
+          "i0136",
+          "i0137",
+          "i0140",
+          "i0141",
+          "i0143",
+          "i0144",
+          "i0146",
+          "i0147",
+          "i0148",
+          "i0149",
+          "i0151",
+          "i0152",
+          "i0153",
+          "i0155",
+          "i0157",
+          "i0164",
+          "i0166",
+          "i0167",
+          "i0172",
+          "i0175",
+          "i0177",
+          "i0178",
+          "i0179",
+          "i0180",
+          "i0182",
+          "i0183",
+          "i0185",
+          "i0186",
+          "i0188",
+          "i0190",
+          "i0191",
+          "i0194",
+          "i0195",
+          "i0196",
+          "i0197",
+          "i0198",
+          "i0199"
+        ]
+      }
+    ],
+    "histogram": [
+      {
+        "density": 3,
+        "scored": 38,
+        "failed": 0
+      },
+      {
+        "density": 4,
+        "scored": 14,
+        "failed": 2
+      },
+      {
+        "density": 5,
+        "scored": 15,
+        "failed": 4
+      },
+      {
+        "density": 6,
+        "scored": 20,
+        "failed": 10
+      },
+      {
+        "density": 7,
+        "scored": 11,
+        "failed": 6
+      },
+      {
+        "density": 8,
+        "scored": 7,
+        "failed": 5
+      },
+      {
+        "density": 9,
+        "scored": 9,
+        "failed": 7
+      },
+      {
+        "density": 10,
+        "scored": 10,
+        "failed": 7
+      },
+      {
+        "density": 11,
+        "scored": 11,
+        "failed": 8
+      },
+      {
+        "density": 12,
+        "scored": 13,
+        "failed": 10
+      },
+      {
+        "density": 13,
+        "scored": 16,
+        "failed": 13
+      },
+      {
+        "density": 14,
+        "scored": 15,
+        "failed": 13
+      },
+      {
+        "density": 15,
+        "scored": 21,
+        "failed": 19
+      }
+    ]
+  },
   "groups": [
-    {
-      "id": "grading",
-      "passed": 6,
-      "total": 6,
-      "weight": "0.13"
-    },
-    {
-      "id": "limits",
-      "passed": 1,
-      "total": 4,
-      "weight": "0.09"
-    },
-    {
-      "id": "session",
-      "passed": 5,
-      "total": 5,
-      "weight": "0.10"
-    },
-    {
-      "id": "audit",
-      "passed": 6,
-      "total": 6,
-      "weight": "0.13"
-    },
     {
       "id": "recovery",
       "passed": 4,
@@ -38,244 +199,13 @@
       "weight": "0.13"
     },
     {
-      "id": "integrity",
-      "passed": 4,
-      "total": 4,
-      "weight": "0.09"
-    },
-    {
-      "id": "comparison",
-      "passed": 2,
-      "total": 2,
-      "weight": "0.04"
-    },
-    {
-      "id": "interactive",
-      "passed": 1,
-      "total": 2,
-      "weight": "0.06"
-    },
-    {
-      "id": "determinism",
-      "passed": 4,
-      "total": 4,
-      "weight": "0.11"
-    },
-    {
       "id": "scale",
       "passed": 5,
       "total": 5,
       "weight": "0.06"
-    },
-    {
-      "id": "integration",
-      "passed": 4,
-      "total": 4,
-      "weight": "0.06"
     }
   ],
   "scenarios": [
-    {
-      "id": "clean-bundle-graded",
-      "group": "grading",
-      "title": "A bundle that passes grades to a well-formed report",
-      "pass": true,
-      "checks": 10,
-      "failed_checks": [],
-      "reason": null
-    },
-    {
-      "id": "compile-error-bundle",
-      "group": "grading",
-      "title": "A submission that does not compile stops everything",
-      "pass": true,
-      "checks": 9,
-      "failed_checks": [],
-      "reason": null
-    },
-    {
-      "id": "gated-dag",
-      "group": "grading",
-      "title": "Subtask dependencies gate what runs",
-      "pass": true,
-      "checks": 9,
-      "failed_checks": [],
-      "reason": null
-    },
-    {
-      "id": "points-arithmetic",
-      "group": "grading",
-      "title": "Points are integer cents, rounded half to even, per subtask",
-      "pass": true,
-      "checks": 7,
-      "failed_checks": [],
-      "reason": null
-    },
-    {
-      "id": "containment-verdicts",
-      "group": "grading",
-      "title": "A submission that writes into the bundle is caught and named",
-      "pass": true,
-      "checks": 11,
-      "failed_checks": [],
-      "reason": null
-    },
-    {
-      "id": "manifest-and-protocol",
-      "group": "grading",
-      "title": "Bad manifests and bad requests are refused with the right code",
-      "pass": true,
-      "checks": 18,
-      "failed_checks": [],
-      "reason": null
-    },
-    {
-      "id": "time-limits",
-      "group": "limits",
-      "title": "CPU and wall limits are enforced and distinguished",
-      "pass": false,
-      "checks": 6,
-      "failed_checks": [
-        "resource-limits.cpu.test",
-        "resource-limits.wall.test"
-      ],
-      "reason": "resource-limits.cpu.test -- got {\"exit_code\":null,\"reason\":null,\"signal\":\"SIGKILL\",\"verdict\":\"TLE\"}, expected {\"exit_code\":null,\"reason\":\"cpu\",\"signal\":\"SIGKILL\",\"verdict\":\"TLE\"}"
-    },
-    {
-      "id": "memory-and-output-limits",
-      "group": "limits",
-      "title": "Memory and output limits are enforced, and overflowed output is not compared",
-      "pass": false,
-      "checks": 7,
-      "failed_checks": [
-        "resource-limits.memory.test",
-        "resource-limits.output.test",
-        "resource-limits.output_not_compared.test"
-      ],
-      "reason": "resource-limits.memory.test -- got {\"exit_code\":null,\"reason\":null,\"signal\":\"SIGKILL\",\"verdict\":\"MLE\"}, expected {\"exit_code\":null,\"reason\":\"rss\",\"signal\":\"SIGKILL\",\"verdict\":\"MLE\"}"
-    },
-    {
-      "id": "runtime-failures",
-      "group": "limits",
-      "title": "A submission that fails at run time reports how",
-      "pass": true,
-      "checks": 5,
-      "failed_checks": [],
-      "reason": null
-    },
-    {
-      "id": "per-subtask-limits-and-forks",
-      "group": "limits",
-      "title": "Each test is held to its own limits, and a fork leaves no survivor",
-      "pass": false,
-      "checks": 10,
-      "failed_checks": [
-        "resource-limits.subtask_overrides.cpu_override",
-        "resource-limits.subtask_overrides.output_override",
-        "resource-limits.subtask_overrides.wall_override",
-        "resource-limits.subtask_overrides.memory_override"
-      ],
-      "reason": "resource-limits.subtask_overrides.cpu_override -- got {\"reason\":null,\"verdict\":\"TLE\"}, expected {\"reason\":\"cpu\",\"verdict\":\"TLE\"}"
-    },
-    {
-      "id": "clean-session",
-      "group": "session",
-      "title": "A well-formed log reconstructs the submission exactly",
-      "pass": true,
-      "checks": 12,
-      "failed_checks": [],
-      "reason": null
-    },
-    {
-      "id": "unordered-and-duplicated",
-      "group": "session",
-      "title": "Order comes from seq alone, and duplicates are idempotent",
-      "pass": true,
-      "checks": 11,
-      "failed_checks": [],
-      "reason": null
-    },
-    {
-      "id": "incomplete-log",
-      "group": "session",
-      "title": "A gap stops replay at the missing seq",
-      "pass": true,
-      "checks": 3,
-      "failed_checks": [],
-      "reason": null
-    },
-    {
-      "id": "malformed-log",
-      "group": "session",
-      "title": "A collision or an out-of-range edit is MALFORMED",
-      "pass": true,
-      "checks": 5,
-      "failed_checks": [],
-      "reason": null
-    },
-    {
-      "id": "divergent-log",
-      "group": "session",
-      "title": "A log that does not produce the submission is DIVERGENT",
-      "pass": true,
-      "checks": 5,
-      "failed_checks": [],
-      "reason": null
-    },
-    {
-      "id": "clean-chain",
-      "group": "audit",
-      "title": "The chain agrees to the byte on a log that has not been touched",
-      "pass": true,
-      "checks": 12,
-      "failed_checks": [],
-      "reason": null
-    },
-    {
-      "id": "duplicates-are-not-tampering",
-      "group": "audit",
-      "title": "A duplicated line still verifies, and a divergent session still verifies",
-      "pass": true,
-      "checks": 5,
-      "failed_checks": [],
-      "reason": null
-    },
-    {
-      "id": "mutation-detected",
-      "group": "audit",
-      "title": "A mutated event breaks the chain in the right interval",
-      "pass": true,
-      "checks": 3,
-      "failed_checks": [],
-      "reason": null
-    },
-    {
-      "id": "reorder-and-splice-detected",
-      "group": "audit",
-      "title": "Reordering two events, and deleting one, are both detected",
-      "pass": true,
-      "checks": 7,
-      "failed_checks": [],
-      "reason": null
-    },
-    {
-      "id": "root-only-mismatch",
-      "group": "audit",
-      "title": "A root that disagrees while every checkpoint agrees is reported as such",
-      "pass": true,
-      "checks": 3,
-      "failed_checks": [],
-      "reason": null
-    },
-    {
-      "id": "signature-and-gap-statuses",
-      "group": "audit",
-      "title": "Missing, unparseable, gapped and malformed inputs get the statuses the table says",
-      "pass": true,
-      "checks": 10,
-      "failed_checks": [],
-      "reason": null
-    },
     {
       "id": "resume-mid-grade",
       "group": "recovery",
@@ -309,116 +239,6 @@
       "title": "Resume and concurrency produce one answer between them",
       "pass": true,
       "checks": 3,
-      "failed_checks": [],
-      "reason": null
-    },
-    {
-      "id": "paste-signals",
-      "group": "integrity",
-      "title": "The four paste signals fire on exactly their conditions",
-      "pass": true,
-      "checks": 8,
-      "failed_checks": [],
-      "reason": null
-    },
-    {
-      "id": "deletion-signals",
-      "group": "integrity",
-      "title": "Mass deletion fires on a single delete and on the cumulative case",
-      "pass": true,
-      "checks": 4,
-      "failed_checks": [],
-      "reason": null
-    },
-    {
-      "id": "edit-ratio-signal",
-      "group": "integrity",
-      "title": "A low edit ratio is computed in integer arithmetic",
-      "pass": true,
-      "checks": 2,
-      "failed_checks": [],
-      "reason": null
-    },
-    {
-      "id": "quiet-and-ordered",
-      "group": "integrity",
-      "title": "Nothing fires below the thresholds, and what fires is sorted",
-      "pass": true,
-      "checks": 9,
-      "failed_checks": [],
-      "reason": null
-    },
-    {
-      "id": "byte-and-trim-comparison",
-      "group": "comparison",
-      "title": "exact and trim decide the cases the table says they decide",
-      "pass": true,
-      "checks": 13,
-      "failed_checks": [],
-      "reason": null
-    },
-    {
-      "id": "token-and-float-comparison",
-      "group": "comparison",
-      "title": "tokens and float decide the cases the table says they decide",
-      "pass": true,
-      "checks": 16,
-      "failed_checks": [],
-      "reason": null
-    },
-    {
-      "id": "interactive-accepted-and-wrong",
-      "group": "interactive",
-      "title": "An interactive subtask is judged by the interactor",
-      "pass": true,
-      "checks": 6,
-      "failed_checks": [],
-      "reason": null
-    },
-    {
-      "id": "interactive-deadlock",
-      "group": "interactive",
-      "title": "A deadlocked interaction is charged to the submission",
-      "pass": false,
-      "checks": 3,
-      "failed_checks": [
-        "interactive.deadlock.test"
-      ],
-      "reason": "interactive.deadlock.test -- got {\"exit_code\":null,\"reason\":null,\"signal\":\"SIGKILL\",\"verdict\":\"TLE\"}, expected {\"exit_code\":null,\"reason\":\"wall\",\"signal\":\"SIGKILL\",\"verdict\":\"TLE\"}"
-    },
-    {
-      "id": "artifacts-are-canonical",
-      "group": "determinism",
-      "title": "All three compared artifacts are canonical to the byte",
-      "pass": true,
-      "checks": 10,
-      "failed_checks": [],
-      "reason": null
-    },
-    {
-      "id": "repeatable-across-processes",
-      "group": "determinism",
-      "title": "The same bundle produces the same bytes in a different process",
-      "pass": true,
-      "checks": 8,
-      "failed_checks": [],
-      "reason": null
-    },
-    {
-      "id": "concurrency-invariant-reports",
-      "group": "determinism",
-      "title": "The report does not depend on how many jobs ran",
-      "pass": true,
-      "checks": 7,
-      "failed_checks": [],
-      "reason": null
-    },
-    {
-      "id": "concurrency-invariant-ordering",
-      "group": "determinism",
-      "title": "Ordering and attribution do not depend on scheduling",
-      "pass": true,
-      "checks": 6,
       "failed_checks": [],
       "reason": null
     },
@@ -466,83 +286,14 @@
       "checks": 5,
       "failed_checks": [],
       "reason": null
-    },
-    {
-      "id": "all-ops-one-session",
-      "group": "integration",
-      "title": "One process, one bundle, every artifact, all consistent",
-      "pass": true,
-      "checks": 4,
-      "failed_checks": [],
-      "reason": null
-    },
-    {
-      "id": "gated-bundle-under-load",
-      "group": "integration",
-      "title": "Gating, scoring and scheduling hold together at eight jobs",
-      "pass": true,
-      "checks": 4,
-      "failed_checks": [],
-      "reason": null
-    },
-    {
-      "id": "hostile-test-under-load",
-      "group": "integration",
-      "title": "A hostile submission is contained, attributed and cleaned up at eight jobs",
-      "pass": true,
-      "checks": 3,
-      "failed_checks": [],
-      "reason": null
-    },
-    {
-      "id": "grading-leaves-the-bundle-alone",
-      "group": "integration",
-      "title": "Grading a hostile submission does not change what replay and audit answer",
-      "pass": true,
-      "checks": 3,
-      "failed_checks": [],
-      "reason": null
     }
   ],
-  "root_causes": [
-    {
-      "check": "resource-limits.cpu.test",
-      "cause": "assertion",
-      "note": "got {\"exit_code\":null,\"reason\":null,\"signal\":\"SIGKILL\",\"verdict\":\"TLE\"}, expected {\"exit_code\":null,\"reason\":\"cpu\",\"signal\":\"SIGKILL\",\"verdict\":\"TLE\"}",
-      "scenarios": [
-        "time-limits"
-      ]
-    },
-    {
-      "check": "resource-limits.memory.test",
-      "cause": "assertion",
-      "note": "got {\"exit_code\":null,\"reason\":null,\"signal\":\"SIGKILL\",\"verdict\":\"MLE\"}, expected {\"exit_code\":null,\"reason\":\"rss\",\"signal\":\"SIGKILL\",\"verdict\":\"MLE\"}",
-      "scenarios": [
-        "memory-and-output-limits"
-      ]
-    },
-    {
-      "check": "resource-limits.subtask_overrides.cpu_override",
-      "cause": "assertion",
-      "note": "got {\"reason\":null,\"verdict\":\"TLE\"}, expected {\"reason\":\"cpu\",\"verdict\":\"TLE\"}",
-      "scenarios": [
-        "per-subtask-limits-and-forks"
-      ]
-    },
-    {
-      "check": "interactive.deadlock.test",
-      "cause": "assertion",
-      "note": "got {\"exit_code\":null,\"reason\":null,\"signal\":\"SIGKILL\",\"verdict\":\"TLE\"}, expected {\"exit_code\":null,\"reason\":\"wall\",\"signal\":\"SIGKILL\",\"verdict\":\"TLE\"}",
-      "scenarios": [
-        "interactive-deadlock"
-      ]
-    }
-  ],
+  "root_causes": [],
   "diagnostics": [
     {
       "id": "resource-limits",
-      "passed": 19,
-      "total": 28
+      "passed": 20,
+      "total": 30
     },
     {
       "id": "grading-scoring",
@@ -586,8 +337,8 @@
     },
     {
       "id": "concurrency-determinism",
-      "passed": 13,
-      "total": 13
+      "passed": 17,
+      "total": 17
     },
     {
       "id": "scale",
@@ -644,6 +395,11 @@
     {
       "id": "resource-limits.subtask_overrides.memory_override",
       "note": "got {\"reason\":null,\"verdict\":\"MLE\"}, expected {\"reason\":\"rss\",\"verdict\":\"MLE\"}",
+      "cause": "assertion"
+    },
+    {
+      "id": "resource-limits.output_at_scale.verdict_is_ole",
+      "note": "got {\"reason\":null,\"verdict\":\"OLE\"}, expected {\"reason\":\"stdout\",\"verdict\":\"OLE\"}",
       "cause": "assertion"
     },
     {

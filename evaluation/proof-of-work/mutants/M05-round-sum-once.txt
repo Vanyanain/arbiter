@@ -1,0 +1,69 @@
+# M05-round-sum-once
+# Raw subtask points are summed and the total rounded once
+#
+# why a competent engineer writes it: Carrying full precision and rounding at the end is ordinarily the more accurate choice, and it agrees with per-subtask rounding on most weight splits.
+# fixture that distinguishes it:      hidden/rounding-sum-order: weights 34/31/25/10 over 3/3/3/1 tests make three subtasks each truncate by a third of a cent while the raw sum is exactly 4000 cents, so the two orders give 39.99 and 40.00. Every other scoring fixture agrees under both.
+#
+# revised after first run: The mutant, and it is now WEAKER. The first version rounded the total only where the report renders it, missing the second path that renders the same score into the protocol response. That left an unrounded float going through the two-decimal renderer, which emitted malformed JSON such as 33.33.333333333333485 and broke 24 checks across four components by making responses unparseable. That is a crash, not the arithmetic mistake this mutant is supposed to model. The revision rounds the accumulated total once, at the point both renderers read it, so the engine stays well-formed and differs from the reference in exactly one thing: the order of rounding and summing. It now flips only the check built to catch it.
+#
+# patch:
+#   src/grade.js
+#   -     const pointsCents = roundHalfEven(subtask.weight * 100 * passing, subtask.tests.length);
+#   +     const pointsCents = (subtask.weight * 100 * passing) / subtask.tests.length;
+#   src/grade.js
+#   -       points: fixed2(outcome.pointsCents),
+#   +       points: fixed2(roundHalfEven(outcome.pointsCents * 100, 100)),
+#   src/grade.js
+#   -   const nonSkipped = subtaskEntries.filter((s) => s.verdict !== 'SKIPPED').map((s) => s.verdict);
+#   +   scoreCents = roundHalfEven(scoreCents * 100, 100);
+#       const nonSkipped = subtaskEntries.filter((s) => s.verdict !== 'SKIPPED').map((s) => s.verdict);
+#
+# score before: 100.00
+# score after:  82.18
+# threshold:    below 99.90
+# killed:       yes
+
+  scored area      passed          of   weight   earned
+  strict instances      156         200     0.81    63.18
+  -----------------------------------------------------
+  recovery              4           4     0.13    13.00
+  scale                 5           5     0.06     6.00
+  -----------------------------------------------------
+  total               165         209     1.00    82.18
+
+  instance defects, by what differs
+
+      44  report.json:.score
+
+  instance failures by density
+
+       3 features     0 /   38      0%
+       4 features     2 /   14     14%
+       5 features     0 /   15      0%
+       6 features     5 /   20     25%
+       7 features     1 /   11      9%
+       8 features     1 /    7     14%
+       9 features     3 /    9     33%
+      10 features     3 /   10     30%
+      11 features     3 /   11     27%
+      12 features     3 /   13     23%
+      13 features     8 /   16     50%
+      14 features     8 /   15     53%
+      15 features     7 /   21     33%
+
+  diagnostics (not scored)
+
+    resource-limits            30 /   30   complete
+    grading-scoring            63 /   64   built, with 1 wrong answer
+    session-reconstruction     36 /   36   complete
+    audit-chain                40 /   40   complete
+    crash-resume               15 /   15   complete
+    integrity-signals          23 /   23   complete
+    output-comparison          29 /   29   complete
+    interactive                 9 /    9   complete
+    byte-determinism           13 /   14   built, with 1 wrong answer
+    concurrency-determinism    17 /   17   complete
+    scale                      20 /   20   complete
+    integration                25 /   25   complete
+
+score 82.18%

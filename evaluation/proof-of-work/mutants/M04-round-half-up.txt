@@ -1,0 +1,60 @@
+# M04-round-half-up
+# Subtask points round half-up instead of half-to-even
+#
+# why a competent engineer writes it: Half-up is what Math.round and most naive rounding helpers do, and it agrees with half-to-even on every value that is not an exact half.
+# fixture that distinguishes it:      hidden/rounding-half-even: four subtasks land on exact halves at once (3.125, 9.375, 15.625, 21.875), two of which round in different directions under the two rules.
+#
+# patch:
+#   src/grade.js
+#   -   return quotient % 2 === 0 ? quotient : quotient + 1;
+#   +   return quotient + 1;
+#
+# score before: 100.00
+# score after:  89.47
+# threshold:    below 99.00
+# killed:       yes
+
+  scored area      passed          of   weight   earned
+  strict instances      174         200     0.81    70.47
+  -----------------------------------------------------
+  recovery              4           4     0.13    13.00
+  scale                 5           5     0.06     6.00
+  -----------------------------------------------------
+  total               183         209     1.00    89.47
+
+  instance defects, by what differs
+
+      26  report.json:.score | report.json:.subtasks[].points
+
+  instance failures by density
+
+       3 features     0 /   38      0%
+       4 features     1 /   14      7%
+       5 features     0 /   15      0%
+       6 features     0 /   20      0%
+       7 features     0 /   11      0%
+       8 features     2 /    7     29%
+       9 features     2 /    9     22%
+      10 features     1 /   10     10%
+      11 features     3 /   11     27%
+      12 features     4 /   13     31%
+      13 features     7 /   16     44%
+      14 features     1 /   15      7%
+      15 features     5 /   21     24%
+
+  diagnostics (not scored)
+
+    resource-limits            30 /   30   complete
+    grading-scoring            61 /   64   built, with 3 wrong answers
+    session-reconstruction     36 /   36   complete
+    audit-chain                40 /   40   complete
+    crash-resume               15 /   15   complete
+    integrity-signals          23 /   23   complete
+    output-comparison          29 /   29   complete
+    interactive                 9 /    9   complete
+    byte-determinism           14 /   14   complete
+    concurrency-determinism    16 /   17   built, with 1 wrong answer
+    scale                      20 /   20   complete
+    integration                25 /   25   complete
+
+score 89.47%

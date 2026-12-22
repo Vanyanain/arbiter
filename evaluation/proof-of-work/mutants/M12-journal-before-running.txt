@@ -1,0 +1,87 @@
+# M12-journal-before-running
+# A test is journalled as complete before it runs
+#
+# why a competent engineer writes it: Recording intent up front is the ordinary way to make a job queue idempotent, and it is invisible unless the process dies between the record and the run.
+# fixture that distinguishes it:      hidden/resume-slow: four slow tests of which t2 is WA and t3 is RE. A placeholder journal entry reproduces the default verdict, so a resume fixture whose tests all pass would let this through.
+#
+# patch:
+#   src/grade.js
+#   -   const { entry, timing } = await runOneTest(ctx, test);
+#   +   journal.recordTest(test.id, { id: test.id, verdict: 'AC', reason: null, exit_code: 0, signal: null });
+#       const { entry, timing } = await runOneTest(ctx, test);
+#
+# score before: 100.00
+# score after:  89.84
+# threshold:    below 99.00
+# killed:       yes
+
+  scored area      passed          of   weight   earned
+  strict instances      199         200     0.81    80.59
+  -----------------------------------------------------
+  recovery              1           4     0.13     3.25
+  scale                 5           5     0.06     6.00
+  -----------------------------------------------------
+  total               205         209     1.00    89.84
+
+  instance defects, by what differs
+
+       1  report.json:.subtasks[].tests[].exit_code | report.json:.subtasks[].tests[].reason | report.json:.subtasks[].tests[].signal | report.json:.subtasks[].tests[].verdict | report.json:.subtasks[].verdict | report.json:.verdict
+
+  instance failures by density
+
+       3 features     0 /   38      0%
+       4 features     0 /   14      0%
+       5 features     0 /   15      0%
+       6 features     1 /   20      5%
+       7 features     0 /   11      0%
+       8 features     0 /    7      0%
+       9 features     0 /    9      0%
+      10 features     0 /   10      0%
+      11 features     0 /   11      0%
+      12 features     0 /   13      0%
+      13 features     0 /   16      0%
+      14 features     0 /   15      0%
+      15 features     0 /   21      0%
+
+  scenarios that failed
+
+    recovery/resume-mid-grade
+      A grade killed in flight resumes to the same report
+      3 of 10 diagnostics failed; first: crash-resume.mid_grade.report_byte_identical -- the resumed report does not match the oracle: got {"compile":{"status":"OK"},"max_score":100.00,"schema":"arbiter/report/1","score":75.00,"subtasks":[{"id":"s1","max_points":100.00,"points":75.00,"tests":[{"exit_code":0,"id":"t1","reason":null,"signal":null,"verdict":"AC"},{"exit_code":0,"... / expected {"compile":{"status":"OK"},"max_score":100.00,"schema":"arbiter/report/1","score":50.00,"subtasks":[{"id":"s1","max_points":100.00,"points":50.00,"tests":[{"exit_code":0,"id":"t1","reason":null,"signal":null,"verdict":"AC"},{"exit_code":0,"...
+    recovery/resume-twice
+      A grade survives being killed twice
+      1 of 4 diagnostics failed; first: integration.kill_resume_twice.report_byte_identical -- a report resumed through two interruptions does not match the oracle: got {"compile":{"status":"OK"},"max_score":100.00,"schema":"arbiter/report/1","score":75.00,"subtasks":[{"id":"s1","max_points":100.00,"points":75.00,"tests":[{"exit_code":0,"id":"t1","reason":null,"signal":null,"verdict":"AC"},{"exit_code":0,"... / expected {"compile":{"status":"OK"},"max_score":100.00,"schema":"arbiter/report/1","score":50.00,"subtasks":[{"id":"s1","max_points":100.00,"points":50.00,"tests":[{"exit_code":0,"id":"t1","reason":null,"signal":null,"verdict":"AC"},{"exit_code":0,"...
+    recovery/resume-agrees-with-concurrency
+      Resume and concurrency produce one answer between them
+      1 of 3 diagnostics failed; first: integration.jobs_and_resume_agree.resumed_matches_uninterrupted -- a report resumed at eight jobs does not match the oracle: got {"compile":{"status":"OK"},"max_score":100.00,"schema":"arbiter/report/1","score":100.00,"subtasks":[{"id":"s1","max_points":100.00,"points":100.00,"tests":[{"exit_code":0,"id":"t1","reason":null,"signal":null,"verdict":"AC"},{"exit_code":0... / expected {"compile":{"status":"OK"},"max_score":100.00,"schema":"arbiter/report/1","score":50.00,"subtasks":[{"id":"s1","max_points":100.00,"points":50.00,"tests":[{"exit_code":0,"id":"t1","reason":null,"signal":null,"verdict":"AC"},{"exit_code":0,"...
+
+  root causes
+
+    crash-resume.mid_grade.report_byte_identical  [assertion]
+      the resumed report does not match the oracle: got {"compile":{"status":"OK"},"max_score":100.00,"schema":"arbiter/report/1","score":75.00,"subtasks":[{"id":"s1"
+      fails 1 scenario: resume-mid-grade
+    integration.kill_resume_twice.report_byte_identical  [assertion]
+      a report resumed through two interruptions does not match the oracle: got {"compile":{"status":"OK"},"max_score":100.00,"schema":"arbiter/report/1","score":75.0
+      fails 1 scenario: resume-twice
+    integration.jobs_and_resume_agree.resumed_matches_uninterrupted  [assertion]
+      a report resumed at eight jobs does not match the oracle: got {"compile":{"status":"OK"},"max_score":100.00,"schema":"arbiter/report/1","score":100.00,"subtasks
+      fails 1 scenario: resume-agrees-with-concurrency
+
+    3 of 9 scenarios failed, on 3 distinct causes. 5 of 322 diagnostics failed.
+
+  diagnostics (not scored)
+
+    resource-limits            30 /   30   complete
+    grading-scoring            64 /   64   complete
+    session-reconstruction     36 /   36   complete
+    audit-chain                40 /   40   complete
+    crash-resume               12 /   15   built, with 3 wrong answers
+    integrity-signals          23 /   23   complete
+    output-comparison          29 /   29   complete
+    interactive                 9 /    9   complete
+    byte-determinism           14 /   14   complete
+    concurrency-determinism    17 /   17   complete
+    scale                      20 /   20   complete
+    integration                23 /   25   built, with 2 wrong answers
+
+score 89.84%

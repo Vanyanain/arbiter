@@ -14,6 +14,31 @@ artifacts. Re-grading the same bundle returns the same bytes, always.
 The engine is the smaller half of this repository. The larger half is the question
 *how do you know?* — and most of the engineering below is about answering it.
 
+```mermaid
+flowchart LR
+    subgraph BUNDLE["A SUBMISSION BUNDLE"]
+        S["submission<br/>the candidate's program"]
+        M["manifest<br/>tests, weights, limits"]
+        L["session log + signature<br/>append-only event stream"]
+    end
+
+    BUNDLE --> ENG{{"arbiter<br/>one JSON request per line, on stdin"}}
+
+    ENG -->|grade| GR["compile, then run every test under<br/>enforced CPU, memory and output limits<br/>across the requested number of workers"]
+    ENG -->|replay| RP["reconstruct the editing session<br/>and derive its integrity signals"]
+    ENG -->|audit| AU["verify the hash chain<br/>h(i) = sha256(h(i-1) ‖ canonical(event i))"]
+
+    GR --> A1["out/report.json<br/>verdicts and points"]
+    GR --> A2["out/trace.json<br/>what ran, and in what order"]
+    RP --> A3["out/session.json<br/>the reconstruction and its signals"]
+    AU --> A4["out/audit.json<br/>intact, or the first event that broke"]
+
+    A1 --> DET["every byte reproducible<br/>on every re-run, on any machine"]
+    A2 --> DET
+    A3 --> DET
+    A4 --> DET
+```
+
 ---
 
 ## Why byte-determinism is the hard constraint
@@ -72,9 +97,16 @@ four artifacts match the oracle byte for byte. No partial credit within an insta
 
 **Mutation testing.** 16 deliberately bugged copies of the reference, each a single
 realistic defect — rounding half-up instead of half-to-even, hashing the raw digest
-instead of its ASCII form, ordering a replay by timestamp instead of sequence. 13
-are caught. The 3 survivors are properties artifact bytes *cannot* express, and
-they are named rather than hidden.
+instead of its ASCII form, ordering a replay by timestamp instead of sequence,
+giving every test a private copy of the whole bundle. **All 16 are caught** by the
+diagnostic layer. Under the stricter instance layer 13 are caught, and the three
+that are not — M12, M15, M16 — fail on properties that artifact bytes *cannot*
+express: journal ordering, log retention, and per-test copying cost. They are named
+rather than hidden, and the scenario layer covers them.
+
+Every mutant's run file is archived under
+[`evaluation/proof-of-work/mutants/`](evaluation/proof-of-work/mutants/), so the
+summary table can be checked against the runs behind it.
 
 **A bidirectional derivability proof** (`evaluation/DERIVABILITY.md`). Two
 directions, both machine-checked:
@@ -119,7 +151,7 @@ The two sets overlap but neither contains the other: the greenfield proof is abo
 
 ## The corrections log
 
-`evaluation/CORRECTIONS.md` is 27 entries recording every requirement that turned
+`evaluation/CORRECTIONS.md` is 28 entries recording every requirement that turned
 out to be unsatisfiable, every threshold that was wrong, and every defect in the
 verifier itself. A sample of the titles:
 
@@ -129,38 +161,39 @@ verifier itself. A sample of the titles:
 - *C20 — Two filters agreed to hide 256 of the 316 diagnostics, and "no checks ran" reads like a pass*
 - *C21 — The strict score is not reproducible to better than ~1 instance, and the cause is the solution*
 - *C27 — The reviewer reproduced a flake I could not, and the cause was a threshold calibrated to one machine*
+- *C28 — The rename in C27 made a working check report as a verifier defect*
 
 This is the part of the repository worth reading first. A benchmark whose author
 cannot name its defects has not been tested; it has been asserted.
 
 ## Repository layout
 
-| | Path | What it is |
-|---|---|---|
-| **The task** | [`task/`](task/) | Greenfield shape — a specification and an empty directory |
-|  | [`task/instruction.md`](task/instruction.md) | The specification — 397 lines, observable behaviour only |
-|  | [`task/public/`](task/public/) | Example bundles, protocol reference, smoke test |
-|  | [`task-v2/`](task-v2/) | Brownfield shape — a working engine with three gaps in it |
-|  | [`task-v2/instruction.md`](task-v2/instruction.md) | The instruction — 81 lines, outcomes only |
-|  | [`task-v2/docs/`](task-v2/docs/) | The precise rules, written as project documentation |
-|  | [`task-v2/docs/examples/`](task-v2/docs/examples/) | Three worked examples, inputs through expected bytes |
-| **The engine** | [`base-app/`](base-app/) | The engine with three subsystems removed — the starting point |
-|  | [`reference/`](reference/) | The complete engine, and the scoring oracle |
-|  | [`app-setup/build.sh`](app-setup/build.sh) | Prepare a solution from a clean checkout, offline |
-|  | [`app-setup/start.sh`](app-setup/start.sh) | Launch a solution in the foreground |
-|  | [`app-setup/reset.sh`](app-setup/reset.sh) | Delete generated state |
-| **The verifier** | [`evaluation/`](evaluation/) | Private — never reachable from an agent workspace |
-|  | [`evaluation/tests/`](evaluation/tests/) | The hidden checks, grouped by scored area |
-|  | [`evaluation/fixtures/`](evaluation/fixtures/) | Hidden bundles the checks run against |
-|  | [`evaluation/mutants/`](evaluation/mutants/) | Deliberately bugged copies of the reference |
-|  | [`evaluation/runner/`](evaluation/runner/) | Harness, scoring, generation, auditing |
-|  | [`evaluation/proof-of-work/`](evaluation/proof-of-work/) | Reference run, mutant results, model evaluations |
-|  | [`evaluation/acceptance-criteria.yml`](evaluation/acceptance-criteria.yml) | Every requirement mapped to the checks that verify it |
-|  | [`evaluation/scoring.yml`](evaluation/scoring.yml) | Area weights, summing to exactly 1.0 |
-|  | [`evaluation/CORRECTIONS.md`](evaluation/CORRECTIONS.md) | Every requirement found unsatisfiable, and how it was fixed |
-|  | [`evaluation/DERIVABILITY.md`](evaluation/DERIVABILITY.md) | The generated derivability proof |
-| **Root** | [`DECISIONS.md`](DECISIONS.md) | The 53 genuinely ambiguous points, and how the reference resolves each |
-|  | [`package.json`](package.json) | Scripts; no third-party dependencies |
+```mermaid
+flowchart LR
+    ROOT(["arbiter/"])
+
+    ROOT --> TASK["THE TASK<br/>two shapes of one problem"]
+    ROOT --> ENG["THE ENGINE<br/>what a solution has to become"]
+    ROOT --> VER["THE VERIFIER<br/>private — proves the score is real"]
+
+    TASK --> G["task/<br/>greenfield: a spec, an empty directory"]
+    TASK --> B["task-v2/<br/>brownfield: a working engine, three gaps"]
+    G --> GP["public/<br/>example bundles, protocol reference"]
+    B --> BD["docs/<br/>the precise rules, as documentation"]
+    BD --> BE["examples/<br/>three worked examples"]
+
+    ENG --> E1["base-app/<br/>three subsystems removed"]
+    ENG --> E2["reference/<br/>the complete engine, and the oracle"]
+    ENG --> E3["app-setup/<br/>build · start · reset, offline"]
+
+    VER --> V1["tests/<br/>322 hidden checks, by area"]
+    VER --> V2["fixtures/<br/>hidden bundles"]
+    VER --> V3["mutants/<br/>16 deliberately bugged copies"]
+    VER --> V4["runner/<br/>harness · scoring · generation"]
+    VER --> V5["proof-of-work/<br/>runs, mutant results, evaluations"]
+    VER --> V6["CORRECTIONS.md<br/>28 recorded defects, and their fixes"]
+    VER --> V7["DERIVABILITY.md<br/>the generated proof"]
+```
 
 ## Commands
 
@@ -193,10 +226,28 @@ Artifacts appear under that bundle's `out/` directory.
 
 ## Results
 
+```mermaid
+flowchart TD
+    SOL(["a solution"]) --> GATE{"does it build,<br/>and answer the protocol?"}
+
+    GATE -->|no| ZERO["0% with a named reason<br/>a failed submission, not a low score"]
+    GATE -->|yes| LAY["three scored layers"]
+
+    LAY --> L1["STRICT INSTANCES · 0.81<br/>200 seeded bundles. An instance passes<br/>only if all four artifacts match the<br/>oracle byte for byte. No partial credit."]
+    LAY --> L2["RECOVERY · 0.13<br/>crash and resume, journal ordering,<br/>log retention"]
+    LAY --> L3["SCALE · 0.06<br/>cost measured against a correct engine<br/>running on the same machine"]
+
+    L1 --> TOT["weighted total<br/>the three weights sum to exactly 1.0"]
+    L2 --> TOT
+    L3 --> TOT
+
+    LAY -.->|runs alongside, unweighted| DIAG["322 DIAGNOSTICS<br/>every check runs and is reported.<br/>This is the diagnosis, not the score."]
+```
+
 | | |
 |---|---|
 | Reference implementation | 100.00% — 200/200 strict instances, 322/322 diagnostics, on an idle machine |
-| Mutants | 13 of 16 killed; the 3 survivors are properties artifact bytes cannot express |
+| Mutants | 16 of 16 killed on the diagnostic layer; 13 of 16 under strict instance scoring, the three survivors being properties artifact bytes cannot express |
 | Derivability | 36 probes — 32 determined by the public corpus, 1 taught by the specification and verified against its text, 0 scored but not taught |
 | Scoring stability | Repeated runs agree to within ~1 instance; the residual is the solution's nondeterminism, not the verifier's (C21) |
 
@@ -218,9 +269,11 @@ solution's code.
 
 Stated here rather than left to be discovered:
 
-- **Only 3 of the 16 per-mutant run files are archived** under
-  `evaluation/proof-of-work/mutants/`. The summary table asserts 16 results; the
-  evidence on disk backs 3 of them.
+- **The strict mutant summary is older than the rest of the archive.**
+  `strict.json` and `strict-summary.txt` were generated before the C27 threshold
+  change, and the full sweep deletes them on every run (they are written by a
+  different script), so they were restored rather than regenerated. The 13-of-16
+  strict figure has not been re-derived on the current tree.
 - **At least one strict instance is load-sensitive.** On an idle machine the
   reference scores 100.00%. Scored again while other work ran on the same
   machine, one instance at 12-feature density failed on its verdict and reason

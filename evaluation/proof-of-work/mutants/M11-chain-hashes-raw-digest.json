@@ -1,0 +1,579 @@
+{
+  "schema": "arbiter/score/2",
+  "solution": "/var/folders/z8/7xfy9drs3zngry3mt0028cd80000gn/T/arbiter-mutants-3a4Bne/M11-chain-hashes-raw-digest",
+  "scored": true,
+  "outcome": "scored",
+  "score": "31.57",
+  "scenarios_passed": 8,
+  "scenarios_total": 9,
+  "strict": {
+    "weight": "0.81",
+    "passed": 34,
+    "scored": 200,
+    "defects": [
+      {
+        "signature": [
+          "audit.json:.broken_interval",
+          "audit.json:.root",
+          "audit.json:.status"
+        ],
+        "instances": [
+          "i0001",
+          "i0004",
+          "i0005",
+          "i0006",
+          "i0008",
+          "i0010",
+          "i0012",
+          "i0013",
+          "i0016",
+          "i0017",
+          "i0019",
+          "i0021",
+          "i0022",
+          "i0024",
+          "i0026",
+          "i0027",
+          "i0028",
+          "i0029",
+          "i0030",
+          "i0032",
+          "i0036",
+          "i0037",
+          "i0039",
+          "i0040",
+          "i0041",
+          "i0042",
+          "i0043",
+          "i0044",
+          "i0045",
+          "i0046",
+          "i0047",
+          "i0048",
+          "i0049",
+          "i0051",
+          "i0053",
+          "i0054",
+          "i0056",
+          "i0057",
+          "i0058",
+          "i0059",
+          "i0064",
+          "i0065",
+          "i0068",
+          "i0070",
+          "i0072",
+          "i0073",
+          "i0074",
+          "i0076",
+          "i0077",
+          "i0079",
+          "i0081",
+          "i0082",
+          "i0083",
+          "i0084",
+          "i0085",
+          "i0086",
+          "i0090",
+          "i0091",
+          "i0092",
+          "i0093",
+          "i0095",
+          "i0096",
+          "i0097",
+          "i0100",
+          "i0101",
+          "i0106",
+          "i0110",
+          "i0113",
+          "i0114",
+          "i0115",
+          "i0116",
+          "i0117",
+          "i0122",
+          "i0123",
+          "i0124",
+          "i0125",
+          "i0126",
+          "i0127",
+          "i0128",
+          "i0130",
+          "i0131",
+          "i0132",
+          "i0134",
+          "i0135",
+          "i0136",
+          "i0137",
+          "i0138",
+          "i0139",
+          "i0140",
+          "i0141",
+          "i0142",
+          "i0143",
+          "i0144",
+          "i0145",
+          "i0147",
+          "i0148",
+          "i0149",
+          "i0151",
+          "i0153",
+          "i0155",
+          "i0156",
+          "i0157",
+          "i0160",
+          "i0162",
+          "i0165",
+          "i0166",
+          "i0167",
+          "i0168",
+          "i0169",
+          "i0170",
+          "i0172",
+          "i0173",
+          "i0175",
+          "i0176",
+          "i0177",
+          "i0178",
+          "i0180",
+          "i0182",
+          "i0183",
+          "i0186",
+          "i0191",
+          "i0192",
+          "i0194",
+          "i0195",
+          "i0196",
+          "i0198",
+          "i0199"
+        ]
+      },
+      {
+        "signature": [
+          "audit.json:.root"
+        ],
+        "instances": [
+          "i0000",
+          "i0002",
+          "i0014",
+          "i0018",
+          "i0033",
+          "i0034",
+          "i0035",
+          "i0055",
+          "i0060",
+          "i0066",
+          "i0069",
+          "i0071",
+          "i0075",
+          "i0080",
+          "i0087",
+          "i0088",
+          "i0089",
+          "i0099",
+          "i0107",
+          "i0108",
+          "i0112",
+          "i0118",
+          "i0119",
+          "i0120",
+          "i0121",
+          "i0133",
+          "i0146",
+          "i0152",
+          "i0164",
+          "i0174",
+          "i0184",
+          "i0185",
+          "i0187",
+          "i0188",
+          "i0190",
+          "i0197"
+        ]
+      },
+      {
+        "signature": [
+          "audit.json:.broken_interval[]",
+          "audit.json:.root"
+        ],
+        "instances": [
+          "i0003",
+          "i0078",
+          "i0105"
+        ]
+      }
+    ],
+    "histogram": [
+      {
+        "density": 3,
+        "scored": 38,
+        "failed": 8
+      },
+      {
+        "density": 4,
+        "scored": 14,
+        "failed": 14
+      },
+      {
+        "density": 5,
+        "scored": 15,
+        "failed": 15
+      },
+      {
+        "density": 6,
+        "scored": 20,
+        "failed": 20
+      },
+      {
+        "density": 7,
+        "scored": 11,
+        "failed": 11
+      },
+      {
+        "density": 8,
+        "scored": 7,
+        "failed": 7
+      },
+      {
+        "density": 9,
+        "scored": 9,
+        "failed": 9
+      },
+      {
+        "density": 10,
+        "scored": 10,
+        "failed": 10
+      },
+      {
+        "density": 11,
+        "scored": 11,
+        "failed": 9
+      },
+      {
+        "density": 12,
+        "scored": 13,
+        "failed": 13
+      },
+      {
+        "density": 13,
+        "scored": 16,
+        "failed": 15
+      },
+      {
+        "density": 14,
+        "scored": 15,
+        "failed": 14
+      },
+      {
+        "density": 15,
+        "scored": 21,
+        "failed": 21
+      }
+    ]
+  },
+  "groups": [
+    {
+      "id": "recovery",
+      "passed": 4,
+      "total": 4,
+      "weight": "0.13"
+    },
+    {
+      "id": "scale",
+      "passed": 4,
+      "total": 5,
+      "weight": "0.06"
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "resume-mid-grade",
+      "group": "recovery",
+      "title": "A grade killed in flight resumes to the same report",
+      "pass": true,
+      "checks": 10,
+      "failed_checks": [],
+      "reason": null
+    },
+    {
+      "id": "journal-invalidated",
+      "group": "recovery",
+      "title": "A stale journal is discarded, and a finished grade leaves none",
+      "pass": true,
+      "checks": 5,
+      "failed_checks": [],
+      "reason": null
+    },
+    {
+      "id": "resume-twice",
+      "group": "recovery",
+      "title": "A grade survives being killed twice",
+      "pass": true,
+      "checks": 4,
+      "failed_checks": [],
+      "reason": null
+    },
+    {
+      "id": "resume-agrees-with-concurrency",
+      "group": "recovery",
+      "title": "Resume and concurrency produce one answer between them",
+      "pass": true,
+      "checks": 3,
+      "failed_checks": [],
+      "reason": null
+    },
+    {
+      "id": "replay-at-a-million-events",
+      "group": "scale",
+      "title": "Replay is correct and close to linear at a million events",
+      "pass": true,
+      "checks": 3,
+      "failed_checks": [],
+      "reason": null
+    },
+    {
+      "id": "grading-cost-vs-bundle",
+      "group": "scale",
+      "title": "Grading cost does not follow the size of the bundle",
+      "pass": true,
+      "checks": 4,
+      "failed_checks": [],
+      "reason": null
+    },
+    {
+      "id": "replay-memory-vs-log",
+      "group": "scale",
+      "title": "Replay memory does not follow the size of the log",
+      "pass": true,
+      "checks": 4,
+      "failed_checks": [],
+      "reason": null
+    },
+    {
+      "id": "audit-memory-vs-log",
+      "group": "scale",
+      "title": "Audit memory does not follow the size of the log",
+      "pass": false,
+      "checks": 4,
+      "failed_checks": [
+        "scale.audit_log_size.unique_log_audits",
+        "scale.audit_log_size.duplicated_log_audits",
+        "scale.audit_log_size.root_unchanged",
+        "scale.audit_log_size.peak_memory_under_2x"
+      ],
+      "reason": "scale.audit_log_size.unique_log_audits -- auditing 20000 events reported {\"status\":\"BROKEN\",\"count\":20000}"
+    },
+    {
+      "id": "comparison-memory-every-mode",
+      "group": "scale",
+      "title": "No comparison mode holds the output in memory",
+      "pass": true,
+      "checks": 5,
+      "failed_checks": [],
+      "reason": null
+    }
+  ],
+  "root_causes": [
+    {
+      "check": "scale.audit_log_size.unique_log_audits",
+      "cause": "assertion",
+      "note": "auditing 20000 events reported {\"status\":\"BROKEN\",\"count\":20000}",
+      "scenarios": [
+        "audit-memory-vs-log"
+      ]
+    }
+  ],
+  "diagnostics": [
+    {
+      "id": "resource-limits",
+      "passed": 30,
+      "total": 30
+    },
+    {
+      "id": "grading-scoring",
+      "passed": 64,
+      "total": 64
+    },
+    {
+      "id": "session-reconstruction",
+      "passed": 36,
+      "total": 36
+    },
+    {
+      "id": "audit-chain",
+      "passed": 19,
+      "total": 40
+    },
+    {
+      "id": "crash-resume",
+      "passed": 15,
+      "total": 15
+    },
+    {
+      "id": "integrity-signals",
+      "passed": 23,
+      "total": 23
+    },
+    {
+      "id": "output-comparison",
+      "passed": 29,
+      "total": 29
+    },
+    {
+      "id": "interactive",
+      "passed": 9,
+      "total": 9
+    },
+    {
+      "id": "byte-determinism",
+      "passed": 14,
+      "total": 14
+    },
+    {
+      "id": "concurrency-determinism",
+      "passed": 17,
+      "total": 17
+    },
+    {
+      "id": "scale",
+      "passed": 16,
+      "total": 20
+    },
+    {
+      "id": "integration",
+      "passed": 24,
+      "total": 25
+    }
+  ],
+  "failures": [
+    {
+      "id": "audit-chain.clean.status",
+      "note": "got BROKEN, expected OK",
+      "cause": "assertion"
+    },
+    {
+      "id": "audit-chain.clean.root",
+      "note": "got 8eefda1bb7fd2b14136cebaf840840dd67b83b8b852eebba1786151bb90abc24, expected 9f3b5728d21525bc726a6b883886575cf7bb468802fe06d7440782d9ee253057",
+      "cause": "assertion"
+    },
+    {
+      "id": "audit-chain.clean.broken_interval",
+      "note": "got [1,5], expected null",
+      "cause": "assertion"
+    },
+    {
+      "id": "audit-chain.clean.response",
+      "note": "got [true,\"BROKEN\",\"8eefda1bb7fd2b14136cebaf840840dd67b83b8b852eebba1786151bb90abc24\"], expected [true,\"OK\",\"9f3b5728d21525bc726a6b883886575cf7bb468802fe06d7440782d9ee253057\"]",
+      "cause": "assertion"
+    },
+    {
+      "id": "audit-chain.single_event.status",
+      "note": "got BROKEN, expected OK",
+      "cause": "assertion"
+    },
+    {
+      "id": "audit-chain.single_event.root",
+      "note": "got 4d8960bf45bcf43e56eadd4ff1fe297af9ab52aa4d0d01427f19ca02e3b8e480, expected a5abaf298eff1d7859ec38afa2f774d9a3f794f6942a77ed2cc536dde16ad5ed",
+      "cause": "assertion"
+    },
+    {
+      "id": "audit-chain.canonical_form.status",
+      "note": "got BROKEN, expected OK",
+      "cause": "assertion"
+    },
+    {
+      "id": "audit-chain.canonical_form.root",
+      "note": "got 8a315aecd949bf591380393f9711e18b0e5f043f5c5628971a1cf7951a439d46, expected 242e709ce67cbd6d88b11be5ba07ba63dde10b7dc93abb212de0561afb52239d",
+      "cause": "assertion"
+    },
+    {
+      "id": "audit-chain.duplicates_still_verify.status",
+      "note": "got BROKEN, expected OK",
+      "cause": "assertion"
+    },
+    {
+      "id": "audit-chain.duplicates_still_verify.root",
+      "note": "got db9b390a6951e1941c44732ae42eedb7535f74b3756abdd9cea0e08b1a40b66b, expected 12d77fc4ce16488f3733f683077d36baa112dbd96043d9c94a2e1df1c8f363b4",
+      "cause": "assertion"
+    },
+    {
+      "id": "audit-chain.divergent_session_still_verifies.status",
+      "note": "got BROKEN, expected OK",
+      "cause": "assertion"
+    },
+    {
+      "id": "audit-chain.divergent_session_still_verifies.root",
+      "note": "got 4d50e75ba4b6c2c760cd02481972506be09246fcd83e899bae00c77f944a4289, expected fc7cf0e8eec844526af75b3c96836e4d7b110478df5930c022a77bd986678a8d",
+      "cause": "assertion"
+    },
+    {
+      "id": "audit-chain.mutated.root",
+      "note": "got 9d1289711d7a849512ec82f4e06ae7c0027e8a667e383c67a4529e98d3280447, expected ff2c842313623239e7138b8654f72602bc2b88fe0c993f455fa3baacd58c2855",
+      "cause": "assertion"
+    },
+    {
+      "id": "audit-chain.mutated.broken_interval",
+      "note": "got [1,5], expected [6,10]",
+      "cause": "assertion"
+    },
+    {
+      "id": "audit-chain.reordered.root",
+      "note": "got 40ef36b5a28ab8494e880a1edc0d6cfaeab3a17926a6449a113e727b7433d06b, expected 1ad1701df01dc73db7ffc844056877e081a089a7e0bdb3ee7b8108bf41a40aa4",
+      "cause": "assertion"
+    },
+    {
+      "id": "audit-chain.spliced.root",
+      "note": "got 33d3a137ba6ecf739c1c61447ea04ede82febe397dbeffb701809d7db240d4e4, expected 5926ae18877d480a74f2d474306c5b42f77da0cba8ad707fa16836f7469ceddf",
+      "cause": "assertion"
+    },
+    {
+      "id": "audit-chain.spliced.broken_interval",
+      "note": "got [1,5], expected [6,10]",
+      "cause": "assertion"
+    },
+    {
+      "id": "audit-chain.root_only_mismatch.root",
+      "note": "got 45180c021e27ab5d2ff216558a3fc83a8e4b04b178e92a28b93609f0c2a7361a, expected 8755abb2f2f6be12f09ca6536325a7bc5f4aaa1f26d94bccc40c66cf745d026f",
+      "cause": "assertion"
+    },
+    {
+      "id": "audit-chain.root_only_mismatch.broken_interval",
+      "note": "got [1,5], expected [11,12]",
+      "cause": "assertion"
+    },
+    {
+      "id": "audit-chain.gapped.root",
+      "note": "got 2124ea1f55088b923e5342ce02f54912c5009c3ebd35289f330fa154badfd4c3, expected adbdf1adb0583fab1ba9dfe5552f51c97a5eb6a35bf60219abee77aafc1d697a",
+      "cause": "assertion"
+    },
+    {
+      "id": "audit-chain.signature_absent.root",
+      "note": "got db9b390a6951e1941c44732ae42eedb7535f74b3756abdd9cea0e08b1a40b66b, expected 12d77fc4ce16488f3733f683077d36baa112dbd96043d9c94a2e1df1c8f363b4",
+      "cause": "assertion"
+    },
+    {
+      "id": "scale.audit_log_size.unique_log_audits",
+      "note": "auditing 20000 events reported {\"status\":\"BROKEN\",\"count\":20000}",
+      "cause": "assertion"
+    },
+    {
+      "id": "scale.audit_log_size.duplicated_log_audits",
+      "note": "not attempted: the 20000-event log was not audited correctly",
+      "cause": "not-attempted"
+    },
+    {
+      "id": "scale.audit_log_size.root_unchanged",
+      "note": "not attempted: the 20000-event log was not audited correctly",
+      "cause": "not-attempted"
+    },
+    {
+      "id": "scale.audit_log_size.peak_memory_under_2x",
+      "note": "not attempted: the 20000-event log was not audited correctly",
+      "cause": "not-attempted"
+    },
+    {
+      "id": "integration.one_session_all_ops.audit_root_matches_log",
+      "note": "got 8eefda1bb7fd2b14136cebaf840840dd67b83b8b852eebba1786151bb90abc24, expected 9f3b5728d21525bc726a6b883886575cf7bb468802fe06d7440782d9ee253057",
+      "cause": "assertion"
+    }
+  ]
+}

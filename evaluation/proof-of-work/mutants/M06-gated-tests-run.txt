@@ -1,0 +1,61 @@
+# M06-gated-tests-run
+# A gated subtask still runs its tests, then is zeroed
+#
+# why a competent engineer writes it: Running everything and applying the dependency rule afterwards is simpler to write than a scheduler that has to decide what to skip before it starts.
+# fixture that distinguishes it:      hidden/gating-blocks: s2 and s3 are SKIPPED, and trace.json must not list their tests. The report is identical either way, so only the trace can see this.
+#
+# patch:
+#   src/grade.js
+#   -         decided.set(subtask.id, { verdict: 'SKIPPED', pointsCents: 0, tests: [] });
+#   +         for (const id of subtask.tests) await executeTest(ctx, manifest.tests.get(id));
+#             decided.set(subtask.id, { verdict: 'SKIPPED', pointsCents: 0, tests: [] });
+#
+# score before: 100.00
+# score after:  86.64
+# threshold:    below 99.50
+# killed:       yes
+
+  scored area      passed          of   weight   earned
+  strict instances      167         200     0.81    67.64
+  -----------------------------------------------------
+  recovery              4           4     0.13    13.00
+  scale                 5           5     0.06     6.00
+  -----------------------------------------------------
+  total               176         209     1.00    86.64
+
+  instance defects, by what differs
+
+      33  trace.json:executed-or-jobs
+
+  instance failures by density
+
+       3 features     0 /   38      0%
+       4 features     0 /   14      0%
+       5 features     0 /   15      0%
+       6 features     0 /   20      0%
+       7 features     0 /   11      0%
+       8 features     0 /    7      0%
+       9 features     1 /    9     11%
+      10 features     1 /   10     10%
+      11 features     4 /   11     36%
+      12 features     2 /   13     15%
+      13 features     4 /   16     25%
+      14 features     6 /   15     40%
+      15 features    15 /   21     71%
+
+  diagnostics (not scored)
+
+    resource-limits            30 /   30   complete
+    grading-scoring            63 /   64   built, with 1 wrong answer
+    session-reconstruction     36 /   36   complete
+    audit-chain                40 /   40   complete
+    crash-resume               15 /   15   complete
+    integrity-signals          23 /   23   complete
+    output-comparison          29 /   29   complete
+    interactive                 9 /    9   complete
+    byte-determinism           14 /   14   complete
+    concurrency-determinism    16 /   17   built, with 1 wrong answer
+    scale                      20 /   20   complete
+    integration                24 /   25   built, with 1 wrong answer
+
+score 86.64%

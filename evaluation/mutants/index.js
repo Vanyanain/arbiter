@@ -473,7 +473,7 @@ const mutants = [
       'points and report.json are identical, so the only thing the clock can be measuring is ' +
       'per-test cost that scales with the bundle.',
     maxScore: 99.8,
-    kills: ['scale.grade_bundle_size.cost_under_1_5x'],
+    kills: ['scale.grade_bundle_size.cost_tracks_a_correct_engine'],
     patches: [{
       file: 'src/grade.js',
       find:

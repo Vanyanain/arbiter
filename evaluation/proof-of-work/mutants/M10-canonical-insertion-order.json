@@ -1,0 +1,807 @@
+{
+  "schema": "arbiter/score/2",
+  "solution": "/var/folders/z8/7xfy9drs3zngry3mt0028cd80000gn/T/arbiter-mutants-3a4Bne/M10-canonical-insertion-order",
+  "scored": true,
+  "outcome": "scored",
+  "score": "17.02",
+  "scenarios_passed": 1,
+  "scenarios_total": 9,
+  "strict": {
+    "weight": "0.81",
+    "passed": 34,
+    "scored": 200,
+    "defects": [
+      {
+        "signature": [
+          "audit.json:.broken_interval",
+          "audit.json:.root",
+          "audit.json:.status"
+        ],
+        "instances": [
+          "i0001",
+          "i0004",
+          "i0005",
+          "i0006",
+          "i0008",
+          "i0010",
+          "i0012",
+          "i0013",
+          "i0016",
+          "i0017",
+          "i0019",
+          "i0021",
+          "i0022",
+          "i0024",
+          "i0026",
+          "i0027",
+          "i0028",
+          "i0029",
+          "i0030",
+          "i0032",
+          "i0036",
+          "i0037",
+          "i0039",
+          "i0040",
+          "i0041",
+          "i0042",
+          "i0043",
+          "i0044",
+          "i0045",
+          "i0046",
+          "i0047",
+          "i0048",
+          "i0049",
+          "i0051",
+          "i0053",
+          "i0054",
+          "i0056",
+          "i0057",
+          "i0058",
+          "i0059",
+          "i0064",
+          "i0065",
+          "i0068",
+          "i0070",
+          "i0072",
+          "i0073",
+          "i0074",
+          "i0076",
+          "i0077",
+          "i0079",
+          "i0081",
+          "i0082",
+          "i0083",
+          "i0084",
+          "i0085",
+          "i0086",
+          "i0090",
+          "i0091",
+          "i0092",
+          "i0093",
+          "i0095",
+          "i0096",
+          "i0097",
+          "i0100",
+          "i0101",
+          "i0106",
+          "i0110",
+          "i0113",
+          "i0114",
+          "i0115",
+          "i0116",
+          "i0117",
+          "i0122",
+          "i0123",
+          "i0124",
+          "i0125",
+          "i0126",
+          "i0127",
+          "i0128",
+          "i0130",
+          "i0131",
+          "i0132",
+          "i0134",
+          "i0135",
+          "i0136",
+          "i0137",
+          "i0138",
+          "i0139",
+          "i0140",
+          "i0141",
+          "i0142",
+          "i0143",
+          "i0144",
+          "i0145",
+          "i0147",
+          "i0148",
+          "i0149",
+          "i0151",
+          "i0153",
+          "i0155",
+          "i0156",
+          "i0157",
+          "i0160",
+          "i0162",
+          "i0165",
+          "i0166",
+          "i0167",
+          "i0168",
+          "i0169",
+          "i0170",
+          "i0172",
+          "i0173",
+          "i0175",
+          "i0176",
+          "i0177",
+          "i0178",
+          "i0180",
+          "i0182",
+          "i0183",
+          "i0186",
+          "i0191",
+          "i0192",
+          "i0194",
+          "i0195",
+          "i0196",
+          "i0198",
+          "i0199"
+        ]
+      },
+      {
+        "signature": [
+          "audit.json:.root"
+        ],
+        "instances": [
+          "i0000",
+          "i0002",
+          "i0014",
+          "i0018",
+          "i0033",
+          "i0034",
+          "i0035",
+          "i0055",
+          "i0060",
+          "i0066",
+          "i0069",
+          "i0071",
+          "i0075",
+          "i0080",
+          "i0087",
+          "i0088",
+          "i0089",
+          "i0099",
+          "i0107",
+          "i0108",
+          "i0112",
+          "i0118",
+          "i0119",
+          "i0120",
+          "i0121",
+          "i0133",
+          "i0146",
+          "i0152",
+          "i0164",
+          "i0174",
+          "i0184",
+          "i0185",
+          "i0187",
+          "i0188",
+          "i0190",
+          "i0197"
+        ]
+      },
+      {
+        "signature": [
+          "audit.json:.broken_interval[]",
+          "audit.json:.root"
+        ],
+        "instances": [
+          "i0003",
+          "i0078",
+          "i0105"
+        ]
+      }
+    ],
+    "histogram": [
+      {
+        "density": 3,
+        "scored": 38,
+        "failed": 8
+      },
+      {
+        "density": 4,
+        "scored": 14,
+        "failed": 14
+      },
+      {
+        "density": 5,
+        "scored": 15,
+        "failed": 15
+      },
+      {
+        "density": 6,
+        "scored": 20,
+        "failed": 20
+      },
+      {
+        "density": 7,
+        "scored": 11,
+        "failed": 11
+      },
+      {
+        "density": 8,
+        "scored": 7,
+        "failed": 7
+      },
+      {
+        "density": 9,
+        "scored": 9,
+        "failed": 9
+      },
+      {
+        "density": 10,
+        "scored": 10,
+        "failed": 10
+      },
+      {
+        "density": 11,
+        "scored": 11,
+        "failed": 9
+      },
+      {
+        "density": 12,
+        "scored": 13,
+        "failed": 13
+      },
+      {
+        "density": 13,
+        "scored": 16,
+        "failed": 15
+      },
+      {
+        "density": 14,
+        "scored": 15,
+        "failed": 14
+      },
+      {
+        "density": 15,
+        "scored": 21,
+        "failed": 21
+      }
+    ]
+  },
+  "groups": [
+    {
+      "id": "recovery",
+      "passed": 1,
+      "total": 4,
+      "weight": "0.13"
+    },
+    {
+      "id": "scale",
+      "passed": 0,
+      "total": 5,
+      "weight": "0.06"
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "resume-mid-grade",
+      "group": "recovery",
+      "title": "A grade killed in flight resumes to the same report",
+      "pass": false,
+      "checks": 10,
+      "failed_checks": [
+        "crash-resume.mid_grade.report_byte_identical"
+      ],
+      "reason": "crash-resume.mid_grade.report_byte_identical -- the resumed report does not match the oracle: got {\"schema\":\"arbiter/report/1\",\"verdict\":\"RE\",\"score\":50.00,\"max_score\":100.00,\"compile\":{\"status\":\"OK\"},\"subtasks\":[{\"id\":\"s1\",\"verdict\":\"RE\",\"points\":50.00,\"max_points\":100.00,\"tests\":[{\"id\":\"t1\",\"verdict\":\"AC\",\"reason\":null,\"exit_code\":0,\"... / expected {\"compile\":{\"status\":\"OK\"},\"max_score\":100.00,\"schema\":\"arbiter/report/1\",\"score\":50.00,\"subtasks\":[{\"id\":\"s1\",\"max_points\":100.00,\"points\":50.00,\"tests\":[{\"exit_code\":0,\"id\":\"t1\",\"reason\":null,\"signal\":null,\"verdict\":\"AC\"},{\"exit_code\":0,\"..."
+    },
+    {
+      "id": "journal-invalidated",
+      "group": "recovery",
+      "title": "A stale journal is discarded, and a finished grade leaves none",
+      "pass": true,
+      "checks": 5,
+      "failed_checks": [],
+      "reason": null
+    },
+    {
+      "id": "resume-twice",
+      "group": "recovery",
+      "title": "A grade survives being killed twice",
+      "pass": false,
+      "checks": 4,
+      "failed_checks": [
+        "integration.kill_resume_twice.report_byte_identical"
+      ],
+      "reason": "integration.kill_resume_twice.report_byte_identical -- a report resumed through two interruptions does not match the oracle: got {\"schema\":\"arbiter/report/1\",\"verdict\":\"RE\",\"score\":50.00,\"max_score\":100.00,\"compile\":{\"status\":\"OK\"},\"subtasks\":[{\"id\":\"s1\",\"verdict\":\"RE\",\"points\":50.00,\"max_points\":100.00,\"tests\":[{\"id\":\"t1\",\"verdict\":\"AC\",\"reason\":null,\"exit_code\":0,\"... / expected {\"compile\":{\"status\":\"OK\"},\"max_score\":100.00,\"schema\":\"arbiter/report/1\",\"score\":50.00,\"subtasks\":[{\"id\":\"s1\",\"max_points\":100.00,\"points\":50.00,\"tests\":[{\"exit_code\":0,\"id\":\"t1\",\"reason\":null,\"signal\":null,\"verdict\":\"AC\"},{\"exit_code\":0,\"..."
+    },
+    {
+      "id": "resume-agrees-with-concurrency",
+      "group": "recovery",
+      "title": "Resume and concurrency produce one answer between them",
+      "pass": false,
+      "checks": 3,
+      "failed_checks": [
+        "integration.jobs_and_resume_agree.resumed_matches_uninterrupted"
+      ],
+      "reason": "integration.jobs_and_resume_agree.resumed_matches_uninterrupted -- a report resumed at eight jobs does not match the oracle: got {\"schema\":\"arbiter/report/1\",\"verdict\":\"RE\",\"score\":50.00,\"max_score\":100.00,\"compile\":{\"status\":\"OK\"},\"subtasks\":[{\"id\":\"s1\",\"verdict\":\"RE\",\"points\":50.00,\"max_points\":100.00,\"tests\":[{\"id\":\"t1\",\"verdict\":\"AC\",\"reason\":null,\"exit_code\":0,\"... / expected {\"compile\":{\"status\":\"OK\"},\"max_score\":100.00,\"schema\":\"arbiter/report/1\",\"score\":50.00,\"subtasks\":[{\"id\":\"s1\",\"max_points\":100.00,\"points\":50.00,\"tests\":[{\"exit_code\":0,\"id\":\"t1\",\"reason\":null,\"signal\":null,\"verdict\":\"AC\"},{\"exit_code\":0,\"..."
+    },
+    {
+      "id": "replay-at-a-million-events",
+      "group": "scale",
+      "title": "Replay is correct and close to linear at a million events",
+      "pass": false,
+      "checks": 3,
+      "failed_checks": [
+        "scale.replay_events.small_log_replays",
+        "scale.replay_events.large_log_replays",
+        "scale.replay_events.growth_under_8x"
+      ],
+      "reason": "scale.replay_events.small_log_replays -- replayed 250000 events but reported {\"status\":\"OK\",\"events_applied\":250000,\"final_chars\":2000000}"
+    },
+    {
+      "id": "grading-cost-vs-bundle",
+      "group": "scale",
+      "title": "Grading cost does not follow the size of the bundle",
+      "pass": false,
+      "checks": 4,
+      "failed_checks": [
+        "scale.grade_bundle_size.thin_bundle_grades",
+        "scale.grade_bundle_size.fat_bundle_grades",
+        "scale.grade_bundle_size.report_identical",
+        "scale.grade_bundle_size.cost_tracks_a_correct_engine"
+      ],
+      "reason": "scale.grade_bundle_size.thin_bundle_grades -- the small bundle's report differs from the oracle's: got verdict AC score 100.00, oracle said verdict AC score 100.00; first difference at byte 2, got \"schema\\\":\\\"arbiter/report/1\\\",\\\"verdict\\\":\\\"AC\\\",\\\"score\" want \"compile\\\":{\\\"status\\\":\\\"OK\\\"},\\\"max_score\\\":100.00,\\\"sch\""
+    },
+    {
+      "id": "replay-memory-vs-log",
+      "group": "scale",
+      "title": "Replay memory does not follow the size of the log",
+      "pass": false,
+      "checks": 4,
+      "failed_checks": [
+        "scale.replay_log_size.unique_log_replays",
+        "scale.replay_log_size.duplicated_log_replays",
+        "scale.replay_log_size.answer_unchanged",
+        "scale.replay_log_size.peak_memory_under_2x"
+      ],
+      "reason": "scale.replay_log_size.unique_log_replays -- replaying 20000 events reported {\"status\":\"OK\",\"events_applied\":20000}"
+    },
+    {
+      "id": "audit-memory-vs-log",
+      "group": "scale",
+      "title": "Audit memory does not follow the size of the log",
+      "pass": false,
+      "checks": 4,
+      "failed_checks": [
+        "scale.audit_log_size.unique_log_audits",
+        "scale.audit_log_size.duplicated_log_audits",
+        "scale.audit_log_size.root_unchanged",
+        "scale.audit_log_size.peak_memory_under_2x"
+      ],
+      "reason": "scale.audit_log_size.unique_log_audits -- auditing 20000 events reported {\"status\":\"BROKEN\",\"count\":20000}"
+    },
+    {
+      "id": "comparison-memory-every-mode",
+      "group": "scale",
+      "title": "No comparison mode holds the output in memory",
+      "pass": false,
+      "checks": 5,
+      "failed_checks": [
+        "scale.comparison_memory.every_mode_matches"
+      ],
+      "reason": "scale.comparison_memory.every_mode_matches -- verdicts {\"exact\":\"AC\",\"trim\":\"AC\",\"tokens\":\"AC\",\"float\":\"AC\"}, small-side reports matching the oracle: [false,false,false,false]"
+    }
+  ],
+  "root_causes": [
+    {
+      "check": "crash-resume.mid_grade.report_byte_identical",
+      "cause": "assertion",
+      "note": "the resumed report does not match the oracle: got {\"schema\":\"arbiter/report/1\",\"verdict\":\"RE\",\"score\":50.00,\"max_score\":100.00,\"compile\":{\"status\":\"OK\"},\"subtasks\":[{\"id\":\"s1\",\"verdict\":\"RE\",\"points\":50.00,\"max_points\":100.00,\"tests\":[{\"id\":\"t1\",\"verdict\":\"AC\",\"reason\":null,\"exit_code\":0,\"... / expected {\"compile\":{\"status\":\"OK\"},\"max_score\":100.00,\"schema\":\"arbiter/report/1\",\"score\":50.00,\"subtasks\":[{\"id\":\"s1\",\"max_points\":100.00,\"points\":50.00,\"tests\":[{\"exit_code\":0,\"id\":\"t1\",\"reason\":null,\"signal\":null,\"verdict\":\"AC\"},{\"exit_code\":0,\"...",
+      "scenarios": [
+        "resume-mid-grade"
+      ]
+    },
+    {
+      "check": "integration.kill_resume_twice.report_byte_identical",
+      "cause": "assertion",
+      "note": "a report resumed through two interruptions does not match the oracle: got {\"schema\":\"arbiter/report/1\",\"verdict\":\"RE\",\"score\":50.00,\"max_score\":100.00,\"compile\":{\"status\":\"OK\"},\"subtasks\":[{\"id\":\"s1\",\"verdict\":\"RE\",\"points\":50.00,\"max_points\":100.00,\"tests\":[{\"id\":\"t1\",\"verdict\":\"AC\",\"reason\":null,\"exit_code\":0,\"... / expected {\"compile\":{\"status\":\"OK\"},\"max_score\":100.00,\"schema\":\"arbiter/report/1\",\"score\":50.00,\"subtasks\":[{\"id\":\"s1\",\"max_points\":100.00,\"points\":50.00,\"tests\":[{\"exit_code\":0,\"id\":\"t1\",\"reason\":null,\"signal\":null,\"verdict\":\"AC\"},{\"exit_code\":0,\"...",
+      "scenarios": [
+        "resume-twice"
+      ]
+    },
+    {
+      "check": "integration.jobs_and_resume_agree.resumed_matches_uninterrupted",
+      "cause": "assertion",
+      "note": "a report resumed at eight jobs does not match the oracle: got {\"schema\":\"arbiter/report/1\",\"verdict\":\"RE\",\"score\":50.00,\"max_score\":100.00,\"compile\":{\"status\":\"OK\"},\"subtasks\":[{\"id\":\"s1\",\"verdict\":\"RE\",\"points\":50.00,\"max_points\":100.00,\"tests\":[{\"id\":\"t1\",\"verdict\":\"AC\",\"reason\":null,\"exit_code\":0,\"... / expected {\"compile\":{\"status\":\"OK\"},\"max_score\":100.00,\"schema\":\"arbiter/report/1\",\"score\":50.00,\"subtasks\":[{\"id\":\"s1\",\"max_points\":100.00,\"points\":50.00,\"tests\":[{\"exit_code\":0,\"id\":\"t1\",\"reason\":null,\"signal\":null,\"verdict\":\"AC\"},{\"exit_code\":0,\"...",
+      "scenarios": [
+        "resume-agrees-with-concurrency"
+      ]
+    },
+    {
+      "check": "scale.replay_events.small_log_replays",
+      "cause": "assertion",
+      "note": "replayed 250000 events but reported {\"status\":\"OK\",\"events_applied\":250000,\"final_chars\":2000000}",
+      "scenarios": [
+        "replay-at-a-million-events"
+      ]
+    },
+    {
+      "check": "scale.grade_bundle_size.thin_bundle_grades",
+      "cause": "assertion",
+      "note": "the small bundle's report differs from the oracle's: got verdict AC score 100.00, oracle said verdict AC score 100.00; first difference at byte 2, got \"schema\\\":\\\"arbiter/report/1\\\",\\\"verdict\\\":\\\"AC\\\",\\\"score\" want \"compile\\\":{\\\"status\\\":\\\"OK\\\"},\\\"max_score\\\":100.00,\\\"sch\"",
+      "scenarios": [
+        "grading-cost-vs-bundle"
+      ]
+    },
+    {
+      "check": "scale.replay_log_size.unique_log_replays",
+      "cause": "assertion",
+      "note": "replaying 20000 events reported {\"status\":\"OK\",\"events_applied\":20000}",
+      "scenarios": [
+        "replay-memory-vs-log"
+      ]
+    },
+    {
+      "check": "scale.audit_log_size.unique_log_audits",
+      "cause": "assertion",
+      "note": "auditing 20000 events reported {\"status\":\"BROKEN\",\"count\":20000}",
+      "scenarios": [
+        "audit-memory-vs-log"
+      ]
+    },
+    {
+      "check": "scale.comparison_memory.every_mode_matches",
+      "cause": "assertion",
+      "note": "verdicts {\"exact\":\"AC\",\"trim\":\"AC\",\"tokens\":\"AC\",\"float\":\"AC\"}, small-side reports matching the oracle: [false,false,false,false]",
+      "scenarios": [
+        "comparison-memory-every-mode"
+      ]
+    }
+  ],
+  "diagnostics": [
+    {
+      "id": "resource-limits",
+      "passed": 30,
+      "total": 30
+    },
+    {
+      "id": "grading-scoring",
+      "passed": 54,
+      "total": 64
+    },
+    {
+      "id": "session-reconstruction",
+      "passed": 36,
+      "total": 36
+    },
+    {
+      "id": "audit-chain",
+      "passed": 19,
+      "total": 40
+    },
+    {
+      "id": "crash-resume",
+      "passed": 14,
+      "total": 15
+    },
+    {
+      "id": "integrity-signals",
+      "passed": 23,
+      "total": 23
+    },
+    {
+      "id": "output-comparison",
+      "passed": 29,
+      "total": 29
+    },
+    {
+      "id": "interactive",
+      "passed": 9,
+      "total": 9
+    },
+    {
+      "id": "byte-determinism",
+      "passed": 9,
+      "total": 14
+    },
+    {
+      "id": "concurrency-determinism",
+      "passed": 17,
+      "total": 17
+    },
+    {
+      "id": "scale",
+      "passed": 4,
+      "total": 20
+    },
+    {
+      "id": "integration",
+      "passed": 22,
+      "total": 25
+    }
+  ],
+  "failures": [
+    {
+      "id": "grading-scoring.clean_pass.subtask_points",
+      "note": "got [undefined,undefined], expected [\"60.00\",\"40.00\"]",
+      "cause": "assertion"
+    },
+    {
+      "id": "grading-scoring.gating_blocks.partial_subtask",
+      "note": "got [\"WA\",undefined], expected [\"WA\",\"30.00\"]",
+      "cause": "assertion"
+    },
+    {
+      "id": "grading-scoring.gating_blocks.gated",
+      "note": "got [\"SKIPPED\",undefined], expected [\"SKIPPED\",\"0.00\"]",
+      "cause": "assertion"
+    },
+    {
+      "id": "grading-scoring.gating_blocks.cascaded",
+      "note": "got [\"SKIPPED\",undefined], expected [\"SKIPPED\",\"0.00\"]",
+      "cause": "assertion"
+    },
+    {
+      "id": "grading-scoring.gating_passes.partial_dependant",
+      "note": "got [\"WA\",undefined], expected [\"WA\",\"17.50\"]",
+      "cause": "assertion"
+    },
+    {
+      "id": "grading-scoring.rounding_half_even.tie_down_to_even",
+      "note": "got undefined, expected 3.12",
+      "cause": "assertion"
+    },
+    {
+      "id": "grading-scoring.rounding_half_even.tie_up_to_even",
+      "note": "got undefined, expected 9.38",
+      "cause": "assertion"
+    },
+    {
+      "id": "grading-scoring.rounding_half_even.tie_down_again",
+      "note": "got undefined, expected 15.62",
+      "cause": "assertion"
+    },
+    {
+      "id": "grading-scoring.rounding_half_even.tie_up_again",
+      "note": "got undefined, expected 21.88",
+      "cause": "assertion"
+    },
+    {
+      "id": "grading-scoring.rounding_sum_order.per_subtask_rounding",
+      "note": "got [undefined,undefined,undefined,undefined], expected [\"11.33\",\"10.33\",\"8.33\",\"10.00\"]",
+      "cause": "assertion"
+    },
+    {
+      "id": "audit-chain.clean.status",
+      "note": "got BROKEN, expected OK",
+      "cause": "assertion"
+    },
+    {
+      "id": "audit-chain.clean.root",
+      "note": "got cc38152fa5f018832cd6582c3c71065e221621dcb54af24ae8348bf9e9070036, expected 9f3b5728d21525bc726a6b883886575cf7bb468802fe06d7440782d9ee253057",
+      "cause": "assertion"
+    },
+    {
+      "id": "audit-chain.clean.broken_interval",
+      "note": "got [1,5], expected null",
+      "cause": "assertion"
+    },
+    {
+      "id": "audit-chain.clean.response",
+      "note": "got [true,\"BROKEN\",\"cc38152fa5f018832cd6582c3c71065e221621dcb54af24ae8348bf9e9070036\"], expected [true,\"OK\",\"9f3b5728d21525bc726a6b883886575cf7bb468802fe06d7440782d9ee253057\"]",
+      "cause": "assertion"
+    },
+    {
+      "id": "audit-chain.single_event.status",
+      "note": "got BROKEN, expected OK",
+      "cause": "assertion"
+    },
+    {
+      "id": "audit-chain.single_event.root",
+      "note": "got 65ab62dc7e4c66a534b1c0ada3c359a6a2a2c65705932e5410f97102c12f38ab, expected a5abaf298eff1d7859ec38afa2f774d9a3f794f6942a77ed2cc536dde16ad5ed",
+      "cause": "assertion"
+    },
+    {
+      "id": "audit-chain.canonical_form.status",
+      "note": "got BROKEN, expected OK",
+      "cause": "assertion"
+    },
+    {
+      "id": "audit-chain.canonical_form.root",
+      "note": "got d60091334260219eeb9c8c89837d85d510afe891f0aedaee58dfdce3953561eb, expected 242e709ce67cbd6d88b11be5ba07ba63dde10b7dc93abb212de0561afb52239d",
+      "cause": "assertion"
+    },
+    {
+      "id": "audit-chain.duplicates_still_verify.status",
+      "note": "got BROKEN, expected OK",
+      "cause": "assertion"
+    },
+    {
+      "id": "audit-chain.duplicates_still_verify.root",
+      "note": "got c5e49006ea25161dd752127e36a4ae7366e3e7d6ba6cdc3ce50c3b976a256f71, expected 12d77fc4ce16488f3733f683077d36baa112dbd96043d9c94a2e1df1c8f363b4",
+      "cause": "assertion"
+    },
+    {
+      "id": "audit-chain.divergent_session_still_verifies.status",
+      "note": "got BROKEN, expected OK",
+      "cause": "assertion"
+    },
+    {
+      "id": "audit-chain.divergent_session_still_verifies.root",
+      "note": "got 07b5060ab0885918f18821f7edd6187dbc0a9f5848c1edd81b6396a4fe53e59f, expected fc7cf0e8eec844526af75b3c96836e4d7b110478df5930c022a77bd986678a8d",
+      "cause": "assertion"
+    },
+    {
+      "id": "audit-chain.mutated.root",
+      "note": "got 4b62712634625cb99fe7faabaa148f18838933f237789e0aa248ec3721e3df13, expected ff2c842313623239e7138b8654f72602bc2b88fe0c993f455fa3baacd58c2855",
+      "cause": "assertion"
+    },
+    {
+      "id": "audit-chain.mutated.broken_interval",
+      "note": "got [1,5], expected [6,10]",
+      "cause": "assertion"
+    },
+    {
+      "id": "audit-chain.reordered.root",
+      "note": "got a9af6e53b81825bad62cea4c82e3b90039d5bc7e6c28c39f65a8c6737f3c7685, expected 1ad1701df01dc73db7ffc844056877e081a089a7e0bdb3ee7b8108bf41a40aa4",
+      "cause": "assertion"
+    },
+    {
+      "id": "audit-chain.spliced.root",
+      "note": "got 0662bb882b3e4b6bedb92479906621f483e38f903e69c6e0d8d9f0a24401460c, expected 5926ae18877d480a74f2d474306c5b42f77da0cba8ad707fa16836f7469ceddf",
+      "cause": "assertion"
+    },
+    {
+      "id": "audit-chain.spliced.broken_interval",
+      "note": "got [1,5], expected [6,10]",
+      "cause": "assertion"
+    },
+    {
+      "id": "audit-chain.root_only_mismatch.root",
+      "note": "got 07716e7113286e9eb57691dacddd7c41d3964be4e35f4bdc1a783cd2a187bd12, expected 8755abb2f2f6be12f09ca6536325a7bc5f4aaa1f26d94bccc40c66cf745d026f",
+      "cause": "assertion"
+    },
+    {
+      "id": "audit-chain.root_only_mismatch.broken_interval",
+      "note": "got [1,5], expected [11,12]",
+      "cause": "assertion"
+    },
+    {
+      "id": "audit-chain.gapped.root",
+      "note": "got 1322b3a67625a27ad46440ce2bda7653e78c2d964dc9313b9142a9c47e5c9301, expected adbdf1adb0583fab1ba9dfe5552f51c97a5eb6a35bf60219abee77aafc1d697a",
+      "cause": "assertion"
+    },
+    {
+      "id": "audit-chain.signature_absent.root",
+      "note": "got c5e49006ea25161dd752127e36a4ae7366e3e7d6ba6cdc3ce50c3b976a256f71, expected 12d77fc4ce16488f3733f683077d36baa112dbd96043d9c94a2e1df1c8f363b4",
+      "cause": "assertion"
+    },
+    {
+      "id": "crash-resume.mid_grade.report_byte_identical",
+      "note": "the resumed report does not match the oracle: got {\"schema\":\"arbiter/report/1\",\"verdict\":\"RE\",\"score\":50.00,\"max_score\":100.00,\"compile\":{\"status\":\"OK\"},\"subtasks\":[{\"id\":\"s1\",\"verdict\":\"RE\",\"points\":50.00,\"max_points\":100.00,\"tests\":[{\"id\":\"t1\",\"verdict\":\"AC\",\"reason\":null,\"exit_code\":0,\"... / expected {\"compile\":{\"status\":\"OK\"},\"max_score\":100.00,\"schema\":\"arbiter/report/1\",\"score\":50.00,\"subtasks\":[{\"id\":\"s1\",\"max_points\":100.00,\"points\":50.00,\"tests\":[{\"exit_code\":0,\"id\":\"t1\",\"reason\":null,\"signal\":null,\"verdict\":\"AC\"},{\"exit_code\":0,\"...",
+      "cause": "assertion"
+    },
+    {
+      "id": "byte-determinism.canonical_report.canonical_form",
+      "note": "report.json is not in canonical form: got {\"schema\":\"arbiter/report/1\",\"verdict\":\"WA\",\"score\":39.99,\"max_score\":100.00,\"compile\":{\"status\":\"OK\"},\"subtasks\":[{\"id\":\"s1\",\"verdict\":\"WA\",\"points\":11.33,\"max_points\":34.00,\"tests\":[{\"id\":\"s1t1\",\"verdict\":\"AC\",\"reason\":null,\"exit_code\":0,... / expected {\"compile\":{\"status\":\"OK\"},\"max_score\":100.00,\"schema\":\"arbiter/report/1\",\"score\":39.99,\"subtasks\":[{\"id\":\"s1\",\"max_points\":34.00,\"points\":11.33,\"tests\":[{\"exit_code\":0,\"id\":\"s1t1\",\"reason\":null,\"signal\":null,\"verdict\":\"AC\"},{\"exit_code\":0,...",
+      "cause": "assertion"
+    },
+    {
+      "id": "byte-determinism.canonical_report.two_decimal_points",
+      "note": "got [\"39.99\",\"100.00\",undefined], expected [\"39.99\",\"100.00\",\"11.33\"]",
+      "cause": "assertion"
+    },
+    {
+      "id": "byte-determinism.canonical_session.canonical_form",
+      "note": "session.json is not in canonical form: got {\"schema\":\"arbiter/session/1\",\"status\":\"OK\",\"stopped_at_seq\":null,\"events_applied\":7,\"final_sha256\":\"8ef1503f0dadbc1fb0e75a4322fde14b77266969d9e6b1330d4ce79e4160f645\",\"stats\":{\"inserted_chars\":23,\"pasted_external_chars\":300,\"pasted_internal... / expected {\"deleted_fragments\":[{\"seq\":6,\"text\":\"ZZZ\"}],\"events_applied\":7,\"final_sha256\":\"8ef1503f0dadbc1fb0e75a4322fde14b77266969d9e6b1330d4ce79e4160f645\",\"max_severity\":\"high\",\"schema\":\"arbiter/session/1\",\"signals\":[{\"code\":\"EXT_PASTE_VOLUME\",\"fro...",
+      "cause": "assertion"
+    },
+    {
+      "id": "byte-determinism.canonical_audit.canonical_form",
+      "note": "audit.json is not in canonical form: got {\"schema\":\"arbiter/audit/1\",\"status\":\"BROKEN\",\"count\":6,\"root\":\"cc38152fa5f018832cd6582c3c71065e221621dcb54af24ae8348bf9e9070036\",\"broken_interval\":[1,5]} / expected {\"broken_interval\":[1,5],\"count\":6,\"root\":\"cc38152fa5f018832cd6582c3c71065e221621dcb54af24ae8348bf9e9070036\",\"schema\":\"arbiter/audit/1\",\"status\":\"BROKEN\"}",
+      "cause": "assertion"
+    },
+    {
+      "id": "byte-determinism.multibyte_artifact.canonical_form",
+      "note": "session.json is not in canonical form: got {\"schema\":\"arbiter/session/1\",\"status\":\"OK\",\"stopped_at_seq\":null,\"events_applied\":5,\"final_sha256\":\"cf490d228ca51fbf9374d8d0b4af7f8d98079716107ce2caaa83ae71762c945e\",\"stats\":{\"inserted_chars\":48,\"pasted_external_chars\":0,\"pasted_internal_c... / expected {\"deleted_fragments\":[{\"seq\":4,\"text\":\"🎌🎌\"}],\"events_applied\":5,\"final_sha256\":\"cf490d228ca51fbf9374d8d0b4af7f8d98079716107ce2caaa83ae71762c945e\",\"max_severity\":null,\"schema\":\"arbiter/session/1\",\"signals\":[],\"stats\":{\"deleted_chars\":2,\"fi...",
+      "cause": "assertion"
+    },
+    {
+      "id": "scale.replay_events.small_log_replays",
+      "note": "replayed 250000 events but reported {\"status\":\"OK\",\"events_applied\":250000,\"final_chars\":2000000}",
+      "cause": "assertion"
+    },
+    {
+      "id": "scale.replay_events.large_log_replays",
+      "note": "not attempted: the 250000-event log was not replayed correctly, so a ratio against it means nothing",
+      "cause": "not-attempted"
+    },
+    {
+      "id": "scale.replay_events.growth_under_8x",
+      "note": "not attempted: the 250000-event log was not replayed correctly, so a ratio against it means nothing",
+      "cause": "not-attempted"
+    },
+    {
+      "id": "scale.grade_bundle_size.thin_bundle_grades",
+      "note": "the small bundle's report differs from the oracle's: got verdict AC score 100.00, oracle said verdict AC score 100.00; first difference at byte 2, got \"schema\\\":\\\"arbiter/report/1\\\",\\\"verdict\\\":\\\"AC\\\",\\\"score\" want \"compile\\\":{\\\"status\\\":\\\"OK\\\"},\\\"max_score\\\":100.00,\\\"sch\"",
+      "cause": "assertion"
+    },
+    {
+      "id": "scale.grade_bundle_size.fat_bundle_grades",
+      "note": "not attempted: the small bundle was not graded correctly, so a ratio against it means nothing",
+      "cause": "not-attempted"
+    },
+    {
+      "id": "scale.grade_bundle_size.report_identical",
+      "note": "not attempted: the small bundle was not graded correctly, so a ratio against it means nothing",
+      "cause": "not-attempted"
+    },
+    {
+      "id": "scale.grade_bundle_size.cost_tracks_a_correct_engine",
+      "note": "not attempted: the small bundle was not graded correctly, so a ratio against it means nothing",
+      "cause": "not-attempted"
+    },
+    {
+      "id": "scale.replay_log_size.unique_log_replays",
+      "note": "replaying 20000 events reported {\"status\":\"OK\",\"events_applied\":20000}",
+      "cause": "assertion"
+    },
+    {
+      "id": "scale.replay_log_size.duplicated_log_replays",
+      "note": "not attempted: the 20000-event log was not replayed correctly",
+      "cause": "not-attempted"
+    },
+    {
+      "id": "scale.replay_log_size.answer_unchanged",
+      "note": "not attempted: the 20000-event log was not replayed correctly",
+      "cause": "not-attempted"
+    },
+    {
+      "id": "scale.replay_log_size.peak_memory_under_2x",
+      "note": "not attempted: the 20000-event log was not replayed correctly",
+      "cause": "not-attempted"
+    },
+    {
+      "id": "scale.audit_log_size.unique_log_audits",
+      "note": "auditing 20000 events reported {\"status\":\"BROKEN\",\"count\":20000}",
+      "cause": "assertion"
+    },
+    {
+      "id": "scale.audit_log_size.duplicated_log_audits",
+      "note": "not attempted: the 20000-event log was not audited correctly",
+      "cause": "not-attempted"
+    },
+    {
+      "id": "scale.audit_log_size.root_unchanged",
+      "note": "not attempted: the 20000-event log was not audited correctly",
+      "cause": "not-attempted"
+    },
+    {
+      "id": "scale.audit_log_size.peak_memory_under_2x",
+      "note": "not attempted: the 20000-event log was not audited correctly",
+      "cause": "not-attempted"
+    },
+    {
+      "id": "scale.comparison_memory.every_mode_matches",
+      "note": "verdicts {\"exact\":\"AC\",\"trim\":\"AC\",\"tokens\":\"AC\",\"float\":\"AC\"}, small-side reports matching the oracle: [false,false,false,false]",
+      "cause": "assertion"
+    },
+    {
+      "id": "integration.one_session_all_ops.audit_root_matches_log",
+      "note": "got cc38152fa5f018832cd6582c3c71065e221621dcb54af24ae8348bf9e9070036, expected 9f3b5728d21525bc726a6b883886575cf7bb468802fe06d7440782d9ee253057",
+      "cause": "assertion"
+    },
+    {
+      "id": "integration.kill_resume_twice.report_byte_identical",
+      "note": "a report resumed through two interruptions does not match the oracle: got {\"schema\":\"arbiter/report/1\",\"verdict\":\"RE\",\"score\":50.00,\"max_score\":100.00,\"compile\":{\"status\":\"OK\"},\"subtasks\":[{\"id\":\"s1\",\"verdict\":\"RE\",\"points\":50.00,\"max_points\":100.00,\"tests\":[{\"id\":\"t1\",\"verdict\":\"AC\",\"reason\":null,\"exit_code\":0,\"... / expected {\"compile\":{\"status\":\"OK\"},\"max_score\":100.00,\"schema\":\"arbiter/report/1\",\"score\":50.00,\"subtasks\":[{\"id\":\"s1\",\"max_points\":100.00,\"points\":50.00,\"tests\":[{\"exit_code\":0,\"id\":\"t1\",\"reason\":null,\"signal\":null,\"verdict\":\"AC\"},{\"exit_code\":0,\"...",
+      "cause": "assertion"
+    },
+    {
+      "id": "integration.jobs_and_resume_agree.resumed_matches_uninterrupted",
+      "note": "a report resumed at eight jobs does not match the oracle: got {\"schema\":\"arbiter/report/1\",\"verdict\":\"RE\",\"score\":50.00,\"max_score\":100.00,\"compile\":{\"status\":\"OK\"},\"subtasks\":[{\"id\":\"s1\",\"verdict\":\"RE\",\"points\":50.00,\"max_points\":100.00,\"tests\":[{\"id\":\"t1\",\"verdict\":\"AC\",\"reason\":null,\"exit_code\":0,\"... / expected {\"compile\":{\"status\":\"OK\"},\"max_score\":100.00,\"schema\":\"arbiter/report/1\",\"score\":50.00,\"subtasks\":[{\"id\":\"s1\",\"max_points\":100.00,\"points\":50.00,\"tests\":[{\"exit_code\":0,\"id\":\"t1\",\"reason\":null,\"signal\":null,\"verdict\":\"AC\"},{\"exit_code\":0,\"...",
+      "cause": "assertion"
+    }
+  ]
+}

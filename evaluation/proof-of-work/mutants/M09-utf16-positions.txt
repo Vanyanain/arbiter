@@ -1,0 +1,84 @@
+# M09-utf16-positions
+# Buffer positions are indexed by UTF-16 unit
+#
+# why a competent engineer writes it: String.prototype.split, indexing and .length all work in UTF-16 units in JavaScript, so this is what you get by writing the obvious code. It is correct for everything in the Basic Multilingual Plane.
+# fixture that distinguishes it:      hidden/session-multibyte: it deletes two astral characters with len 2, which is four UTF-16 units. Every other session fixture is ASCII and cannot tell the two apart.
+#
+# patch:
+#   src/textbuffer.js
+#   -     if (code >= 0xd800 && code <= 0xdbff && i + 1 < text.length) {
+#           const next = text.charCodeAt(i + 1);
+#           if (next >= 0xdc00 && next <= 0xdfff) i++;
+#         }
+#         count++;
+#       }
+#       return count;
+#   +     count++;
+#       }
+#       return count;
+#   src/textbuffer.js
+#   -   if (offset <= 0) return ['', text];
+#   +   if (offset <= 0) return ['', text];
+#       return [text.slice(0, offset), text.slice(offset)];
+#
+# score before: 100.00
+# score after:  84.20
+# threshold:    below 99.00
+# killed:       yes
+
+  scored area      passed          of   weight   earned
+  strict instances      161         200     0.81    65.20
+  -----------------------------------------------------
+  recovery              4           4     0.13    13.00
+  scale                 5           5     0.06     6.00
+  -----------------------------------------------------
+  total               170         209     1.00    84.20
+
+  instance defects, by what differs
+
+      12  session.json:.deleted_fragments[].text | session.json:.events_applied | session.json:.final_sha256 | session.json:.stats.final_chars | session.json:.stats.inserted_chars | session.json:.status | session.json:.stopped_at_seq
+       5  session.json:.deleted_fragments[].text | session.json:.events_applied | session.json:.final_sha256 | session.json:.stats.final_chars | session.json:.stats.inserted_chars | session.json:.stats.pasted_internal_chars | session.json:.status | session.json:.stopped_at_seq
+       4  session.json:.deleted_fragments[].text | session.json:.final_sha256 | session.json:.stats.final_chars | session.json:.stats.inserted_chars
+       3  session.json:.deleted_fragments[].text | session.json:.final_sha256 | session.json:.stats.final_chars | session.json:.stats.inserted_chars | session.json:.stats.pasted_external_chars | session.json:.stats.pasted_internal_chars
+       3  session.json:.deleted_fragments[].text | session.json:.final_sha256 | session.json:.stats.final_chars | session.json:.stats.inserted_chars | session.json:.stats.pasted_external_chars
+       2  session.json:.deleted_fragments[].text | session.json:.final_sha256 | session.json:.signals[].value | session.json:.stats.final_chars | session.json:.stats.inserted_chars | session.json:.stats.pasted_external_chars | session.json:.status
+       2  session.json:.deleted_fragments[].text | session.json:.events_applied | session.json:.final_sha256 | session.json:.stats.final_chars | session.json:.stats.inserted_chars | session.json:.stopped_at_seq
+       2  session.json:.deleted_fragments[].text | session.json:.events_applied | session.json:.final_sha256 | session.json:.stats.final_chars | session.json:.stats.inserted_chars | session.json:.stats.pasted_internal_chars | session.json:.stopped_at_seq
+       2  session.json:.deleted_fragments[].text | session.json:.events_applied | session.json:.final_sha256 | session.json:.signals[].value | session.json:.stats.final_chars | session.json:.stats.inserted_chars | session.json:.stats.pasted_external_chars | session.json:.status | session.json:.stopped_at_seq
+       1  session.json:.deleted_fragments[].text | session.json:.final_sha256 | session.json:.stats.final_chars | session.json:.stats.inserted_chars | session.json:.status
+       1  session.json:.deleted_fragments[].text | session.json:.final_sha256 | session.json:.stats.final_chars | session.json:.stats.inserted_chars | session.json:.stats.pasted_internal_chars
+       1  session.json:.deleted_fragments[].text | session.json:.events_applied | session.json:.final_sha256 | session.json:.signals[].value | session.json:.stats.final_chars | session.json:.stats.inserted_chars | session.json:.stats.pasted_external_chars | session.json:.stats.pasted_internal_chars | session.json:.stopped_at_seq
+    ...and 1 more signatures
+
+  instance failures by density
+
+       3 features     0 /   38      0%
+       4 features     0 /   14      0%
+       5 features     1 /   15      7%
+       6 features     2 /   20     10%
+       7 features     2 /   11     18%
+       8 features     1 /    7     14%
+       9 features     1 /    9     11%
+      10 features     2 /   10     20%
+      11 features     4 /   11     36%
+      12 features     4 /   13     31%
+      13 features     7 /   16     44%
+      14 features     7 /   15     47%
+      15 features     8 /   21     38%
+
+  diagnostics (not scored)
+
+    resource-limits            30 /   30   complete
+    grading-scoring            64 /   64   complete
+    session-reconstruction     32 /   36   built, with 4 wrong answers
+    audit-chain                40 /   40   complete
+    crash-resume               15 /   15   complete
+    integrity-signals          23 /   23   complete
+    output-comparison          29 /   29   complete
+    interactive                 9 /    9   complete
+    byte-determinism           13 /   14   built, with 1 wrong answer
+    concurrency-determinism    17 /   17   complete
+    scale                      20 /   20   complete
+    integration                25 /   25   complete
+
+score 84.20%

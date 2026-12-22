@@ -1,0 +1,306 @@
+{
+  "schema": "arbiter/score/2",
+  "solution": "/var/folders/z8/7xfy9drs3zngry3mt0028cd80000gn/T/arbiter-mutants-3a4Bne/M05-round-sum-once",
+  "scored": true,
+  "outcome": "scored",
+  "score": "82.18",
+  "scenarios_passed": 9,
+  "scenarios_total": 9,
+  "strict": {
+    "weight": "0.81",
+    "passed": 156,
+    "scored": 200,
+    "defects": [
+      {
+        "signature": [
+          "report.json:.score"
+        ],
+        "instances": [
+          "i0000",
+          "i0002",
+          "i0004",
+          "i0005",
+          "i0023",
+          "i0034",
+          "i0042",
+          "i0043",
+          "i0054",
+          "i0059",
+          "i0077",
+          "i0079",
+          "i0083",
+          "i0089",
+          "i0092",
+          "i0095",
+          "i0106",
+          "i0113",
+          "i0116",
+          "i0117",
+          "i0120",
+          "i0121",
+          "i0124",
+          "i0125",
+          "i0126",
+          "i0130",
+          "i0132",
+          "i0134",
+          "i0137",
+          "i0140",
+          "i0146",
+          "i0151",
+          "i0152",
+          "i0153",
+          "i0155",
+          "i0165",
+          "i0168",
+          "i0169",
+          "i0174",
+          "i0185",
+          "i0190",
+          "i0195",
+          "i0196",
+          "i0197"
+        ]
+      }
+    ],
+    "histogram": [
+      {
+        "density": 3,
+        "scored": 38,
+        "failed": 0
+      },
+      {
+        "density": 4,
+        "scored": 14,
+        "failed": 2
+      },
+      {
+        "density": 5,
+        "scored": 15,
+        "failed": 0
+      },
+      {
+        "density": 6,
+        "scored": 20,
+        "failed": 5
+      },
+      {
+        "density": 7,
+        "scored": 11,
+        "failed": 1
+      },
+      {
+        "density": 8,
+        "scored": 7,
+        "failed": 1
+      },
+      {
+        "density": 9,
+        "scored": 9,
+        "failed": 3
+      },
+      {
+        "density": 10,
+        "scored": 10,
+        "failed": 3
+      },
+      {
+        "density": 11,
+        "scored": 11,
+        "failed": 3
+      },
+      {
+        "density": 12,
+        "scored": 13,
+        "failed": 3
+      },
+      {
+        "density": 13,
+        "scored": 16,
+        "failed": 8
+      },
+      {
+        "density": 14,
+        "scored": 15,
+        "failed": 8
+      },
+      {
+        "density": 15,
+        "scored": 21,
+        "failed": 7
+      }
+    ]
+  },
+  "groups": [
+    {
+      "id": "recovery",
+      "passed": 4,
+      "total": 4,
+      "weight": "0.13"
+    },
+    {
+      "id": "scale",
+      "passed": 5,
+      "total": 5,
+      "weight": "0.06"
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "resume-mid-grade",
+      "group": "recovery",
+      "title": "A grade killed in flight resumes to the same report",
+      "pass": true,
+      "checks": 10,
+      "failed_checks": [],
+      "reason": null
+    },
+    {
+      "id": "journal-invalidated",
+      "group": "recovery",
+      "title": "A stale journal is discarded, and a finished grade leaves none",
+      "pass": true,
+      "checks": 5,
+      "failed_checks": [],
+      "reason": null
+    },
+    {
+      "id": "resume-twice",
+      "group": "recovery",
+      "title": "A grade survives being killed twice",
+      "pass": true,
+      "checks": 4,
+      "failed_checks": [],
+      "reason": null
+    },
+    {
+      "id": "resume-agrees-with-concurrency",
+      "group": "recovery",
+      "title": "Resume and concurrency produce one answer between them",
+      "pass": true,
+      "checks": 3,
+      "failed_checks": [],
+      "reason": null
+    },
+    {
+      "id": "replay-at-a-million-events",
+      "group": "scale",
+      "title": "Replay is correct and close to linear at a million events",
+      "pass": true,
+      "checks": 3,
+      "failed_checks": [],
+      "reason": null
+    },
+    {
+      "id": "grading-cost-vs-bundle",
+      "group": "scale",
+      "title": "Grading cost does not follow the size of the bundle",
+      "pass": true,
+      "checks": 4,
+      "failed_checks": [],
+      "reason": null
+    },
+    {
+      "id": "replay-memory-vs-log",
+      "group": "scale",
+      "title": "Replay memory does not follow the size of the log",
+      "pass": true,
+      "checks": 4,
+      "failed_checks": [],
+      "reason": null
+    },
+    {
+      "id": "audit-memory-vs-log",
+      "group": "scale",
+      "title": "Audit memory does not follow the size of the log",
+      "pass": true,
+      "checks": 4,
+      "failed_checks": [],
+      "reason": null
+    },
+    {
+      "id": "comparison-memory-every-mode",
+      "group": "scale",
+      "title": "No comparison mode holds the output in memory",
+      "pass": true,
+      "checks": 5,
+      "failed_checks": [],
+      "reason": null
+    }
+  ],
+  "root_causes": [],
+  "diagnostics": [
+    {
+      "id": "resource-limits",
+      "passed": 30,
+      "total": 30
+    },
+    {
+      "id": "grading-scoring",
+      "passed": 63,
+      "total": 64
+    },
+    {
+      "id": "session-reconstruction",
+      "passed": 36,
+      "total": 36
+    },
+    {
+      "id": "audit-chain",
+      "passed": 40,
+      "total": 40
+    },
+    {
+      "id": "crash-resume",
+      "passed": 15,
+      "total": 15
+    },
+    {
+      "id": "integrity-signals",
+      "passed": 23,
+      "total": 23
+    },
+    {
+      "id": "output-comparison",
+      "passed": 29,
+      "total": 29
+    },
+    {
+      "id": "interactive",
+      "passed": 9,
+      "total": 9
+    },
+    {
+      "id": "byte-determinism",
+      "passed": 13,
+      "total": 14
+    },
+    {
+      "id": "concurrency-determinism",
+      "passed": 17,
+      "total": 17
+    },
+    {
+      "id": "scale",
+      "passed": 20,
+      "total": 20
+    },
+    {
+      "id": "integration",
+      "passed": 25,
+      "total": 25
+    }
+  ],
+  "failures": [
+    {
+      "id": "grading-scoring.rounding_sum_order.score",
+      "note": "got 40.00, expected 39.99",
+      "cause": "assertion"
+    },
+    {
+      "id": "byte-determinism.canonical_report.two_decimal_points",
+      "note": "got [\"40.00\",\"100.00\",\"11.33\"], expected [\"39.99\",\"100.00\",\"11.33\"]",
+      "cause": "assertion"
+    }
+  ]
+}

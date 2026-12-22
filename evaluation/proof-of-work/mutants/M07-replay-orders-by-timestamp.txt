@@ -1,0 +1,71 @@
+# M07-replay-orders-by-timestamp
+# Session replay applies events in timestamp order
+#
+# why a competent engineer writes it: A timestamp is the obvious thing to order an event log by, and in a log recorded without incident it agrees with the sequence number everywhere.
+# fixture that distinguishes it:      hidden/session-clock-skew: its timestamps move backwards and repeat, so ordering by t applies an insert at position 46 to an empty buffer. The clean and out-of-order fixtures have monotonic timestamps and cannot see this at all.
+#
+# patch:
+#   src/session.js
+#   -   for (const ev of chain) {
+#   +   for (const ev of [...chain].sort((a, b) => a.t - b.t)) {
+#
+# score before: 100.00
+# score after:  85.83
+# threshold:    below 99.00
+# killed:       yes
+
+  scored area      passed          of   weight   earned
+  strict instances      165         200     0.81    66.83
+  -----------------------------------------------------
+  recovery              4           4     0.13    13.00
+  scale                 5           5     0.06     6.00
+  -----------------------------------------------------
+  total               174         209     1.00    85.83
+
+  instance defects, by what differs
+
+       6  audit.json:.status | session.json:.deleted_fragments[].length | session.json:.events_applied | session.json:.final_sha256 | session.json:.stats.deleted_chars | session.json:.stats.final_chars | session.json:.stats.inserted_chars | session.json:.stats.run_count | session.json:.status | session.json:.stopped_at_seq
+       5  audit.json:.status | session.json:.events_applied | session.json:.final_sha256 | session.json:.stats.final_chars | session.json:.stats.inserted_chars | session.json:.stats.run_count | session.json:.status | session.json:.stopped_at_seq
+       5  audit.json:.status | session.json:.deleted_fragments[].length | session.json:.events_applied | session.json:.final_sha256 | session.json:.stats.deleted_chars | session.json:.stats.final_chars | session.json:.stats.inserted_chars | session.json:.stats.pasted_internal_chars | session.json:.stats.run_count | session.json:.status | session.json:.stopped_at_seq
+       4  audit.json:.status | session.json:.deleted_fragments[].length | session.json:.events_applied | session.json:.final_sha256 | session.json:.stats.deleted_chars | session.json:.stats.final_chars | session.json:.stats.inserted_chars | session.json:.stats.pasted_external_chars | session.json:.stats.pasted_internal_chars | session.json:.stats.run_count | session.json:.status | session.json:.stopped_at_seq
+       4  audit.json:.status | session.json:.deleted_fragments[].length | session.json:.events_applied | session.json:.final_sha256 | session.json:.max_severity | session.json:.signals[].length | session.json:.stats.deleted_chars | session.json:.stats.final_chars | session.json:.stats.inserted_chars | session.json:.stats.pasted_external_chars | session.json:.stats.run_count | session.json:.status | session.json:.stopped_at_seq
+       3  session.json:.events_applied | session.json:.final_sha256 | session.json:.max_severity | session.json:.signals[].length | session.json:.stopped_at_seq
+       2  audit.json:.status | session.json:.deleted_fragments[].length | session.json:.events_applied | session.json:.final_sha256 | session.json:.max_severity | session.json:.signals[].length | session.json:.stats.deleted_chars | session.json:.stats.final_chars | session.json:.stats.inserted_chars | session.json:.stats.pasted_external_chars | session.json:.stats.pasted_internal_chars | session.json:.stats.run_count | session.json:.status | session.json:.stopped_at_seq
+       2  audit.json:.status | session.json:.deleted_fragments[].length | session.json:.events_applied | session.json:.final_sha256 | session.json:.stats.deleted_chars | session.json:.stats.final_chars | session.json:.stats.inserted_chars | session.json:.stats.pasted_external_chars | session.json:.stats.run_count | session.json:.status | session.json:.stopped_at_seq
+       1  audit.json:.broken_interval | audit.json:.status | session.json:.deleted_fragments[].length | session.json:.events_applied | session.json:.final_sha256 | session.json:.max_severity | session.json:.signals[].length | session.json:.stats.deleted_chars | session.json:.stats.final_chars | session.json:.stats.inserted_chars | session.json:.stats.pasted_external_chars | session.json:.stats.run_count | session.json:.status | session.json:.stopped_at_seq
+       1  session.json:.final_sha256 | session.json:.max_severity | session.json:.signals[].from_seq | session.json:.signals[].length | session.json:.signals[].to_seq
+       1  session.json:.final_sha256 | session.json:.max_severity | session.json:.signals[].length
+       1  audit.json:.broken_interval | audit.json:.status | session.json:.deleted_fragments[].length | session.json:.events_applied | session.json:.final_sha256 | session.json:.stats.deleted_chars | session.json:.stats.final_chars | session.json:.stats.inserted_chars | session.json:.stats.pasted_internal_chars | session.json:.stats.run_count | session.json:.status | session.json:.stopped_at_seq
+
+  instance failures by density
+
+       3 features     0 /   38      0%
+       4 features     1 /   14      7%
+       5 features     1 /   15      7%
+       6 features     2 /   20     10%
+       7 features     1 /   11      9%
+       8 features     1 /    7     14%
+       9 features     1 /    9     11%
+      10 features     1 /   10     10%
+      11 features     4 /   11     36%
+      12 features     4 /   13     31%
+      13 features     3 /   16     19%
+      14 features     8 /   15     53%
+      15 features     8 /   21     38%
+
+  diagnostics (not scored)
+
+    resource-limits            30 /   30   complete
+    grading-scoring            64 /   64   complete
+    session-reconstruction     32 /   36   built, with 4 wrong answers
+    audit-chain                40 /   40   complete
+    crash-resume               15 /   15   complete
+    integrity-signals          23 /   23   complete
+    output-comparison          29 /   29   complete
+    interactive                 9 /    9   complete
+    byte-determinism           14 /   14   complete
+    concurrency-determinism    17 /   17   complete
+    scale                      20 /   20   complete
+    integration                25 /   25   complete
+
+score 85.83%

@@ -1,0 +1,60 @@
+# M14-executed-in-completion-order
+# trace.executed lists tests in the order they finished
+#
+# why a competent engineer writes it: Appending each test id as it completes is the obvious way to build the list, and it comes out sorted whenever the manifest happens to list its tests in sorted order.
+# fixture that distinguishes it:      hidden/trace-order: its tests are listed t10, t9, t2, t1, so completion order and byte order differ. Added in this phase precisely because no other fixture could see it -- every other manifest lists ids that are already in sorted order.
+#
+# patch:
+#   src/grade.js
+#   -     executed: sortByBytes(executed),
+#   +     executed: executed.slice(),
+#
+# score before: 100.00
+# score after:  58.28
+# threshold:    below 99.90
+# killed:       yes
+
+  scored area      passed          of   weight   earned
+  strict instances       97         200     0.81    39.28
+  -----------------------------------------------------
+  recovery              4           4     0.13    13.00
+  scale                 5           5     0.06     6.00
+  -----------------------------------------------------
+  total               106         209     1.00    58.28
+
+  instance defects, by what differs
+
+     103  trace.json:executed-or-jobs
+
+  instance failures by density
+
+       3 features     0 /   38      0%
+       4 features     3 /   14     21%
+       5 features     3 /   15     20%
+       6 features     8 /   20     40%
+       7 features     5 /   11     45%
+       8 features     5 /    7     71%
+       9 features     8 /    9     89%
+      10 features     7 /   10     70%
+      11 features     7 /   11     64%
+      12 features    11 /   13     85%
+      13 features    15 /   16     94%
+      14 features    13 /   15     87%
+      15 features    18 /   21     86%
+
+  diagnostics (not scored)
+
+    resource-limits            30 /   30   complete
+    grading-scoring            64 /   64   complete
+    session-reconstruction     36 /   36   complete
+    audit-chain                40 /   40   complete
+    crash-resume               15 /   15   complete
+    integrity-signals          23 /   23   complete
+    output-comparison          29 /   29   complete
+    interactive                 9 /    9   complete
+    byte-determinism           14 /   14   complete
+    concurrency-determinism    16 /   17   built, with 1 wrong answer
+    scale                      20 /   20   complete
+    integration                24 /   25   built, with 1 wrong answer
+
+score 58.28%

@@ -92,7 +92,13 @@ function main() {
     if (mutant.patches.length === 0) throw new Error(mutant.id + ' declares no patches');
   }
 
-  fs.rmSync(ARCHIVE, { recursive: true, force: true });
+  // Only a FULL sweep may clear the archive. Under --only this used to wipe
+  // every other mutant's run file, so re-checking one mutant destroyed the
+  // evidence for the other fifteen -- and left a summary table asserting
+  // sixteen results with one file behind it.
+  if (options.only === null) {
+    fs.rmSync(ARCHIVE, { recursive: true, force: true });
+  }
   fs.mkdirSync(ARCHIVE, { recursive: true });
   const work = fs.mkdtempSync(path.join(os.tmpdir(), 'arbiter-mutants-'));
 

@@ -1,0 +1,59 @@
+# M16-whole-bundle-per-test
+# Each test gets a private copy of the entire bundle
+#
+# why a competent engineer writes it: Section 4.4 wants a submission that writes outside its own directory to be caught, and the safest-looking way to get there is to give every test a complete private bundle and diff it afterwards. It is correct, it is simple, and its cost is the number of tests times the size of the bundle.
+# fixture that distinguishes it:      scale/grade_bundle_size: a hundred and twenty tests carrying two megabytes of input each, against the same hundred and twenty tests carrying sixty-four bytes each. The verdicts, the points and report.json are identical, so the only thing the clock can be measuring is per-test cost that scales with the bundle.
+#
+# patch:
+#   src/grade.js
+#   -   copyTree(path.join(bundle, 'submission'), path.join(root, 'submission'), new Set());
+#       fs.mkdirSync(path.join(root, 'tests'), { recursive: true });
+#       fs.copyFileSync(
+#         path.join(bundle, 'tests', test.id + '.in'),
+#         path.join(root, 'tests', test.id + '.in'),
+#       );
+#   +   copyTree(bundle, root, new Set(['out']));
+#
+# score before: 100.00
+# score after:  98.80
+# threshold:    below 99.80
+# killed:       yes
+
+  scored area      passed          of   weight   earned
+  strict instances      200         200     0.81    81.00
+  -----------------------------------------------------
+  recovery              4           4     0.13    13.00
+  scale                 4           5     0.06     4.80
+  -----------------------------------------------------
+  total               208         209     1.00    98.80
+
+  scenarios that failed
+
+    scale/grading-cost-vs-bundle
+      Grading cost does not follow the size of the bundle
+      1 of 4 diagnostics failed; first: scale.grade_bundle_size.cost_tracks_a_correct_engine -- grading 120 tests cost 6.8x as much with 240 MB of test data as with 0 MB (7.76 s then 52.85 s), where a correct engine on this machine grew 1.5x -- 4.5x as much growth, and anything from 2.5x is cost that scales with the bundle
+
+  root causes
+
+    scale.grade_bundle_size.cost_tracks_a_correct_engine  [assertion]
+      grading 120 tests cost 6.8x as much with 240 MB of test data as with 0 MB (7.76 s then 52.85 s), where a correct engine on this machine grew 1.5x -- 4.5x as muc
+      fails 1 scenario: grading-cost-vs-bundle
+
+    1 of 9 scenarios failed, on 1 distinct cause. 1 of 322 diagnostics failed.
+
+  diagnostics (not scored)
+
+    resource-limits            30 /   30   complete
+    grading-scoring            64 /   64   complete
+    session-reconstruction     36 /   36   complete
+    audit-chain                40 /   40   complete
+    crash-resume               15 /   15   complete
+    integrity-signals          23 /   23   complete
+    output-comparison          29 /   29   complete
+    interactive                 9 /    9   complete
+    byte-determinism           14 /   14   complete
+    concurrency-determinism    17 /   17   complete
+    scale                      19 /   20   built, with 1 wrong answer
+    integration                25 /   25   complete
+
+score 98.80%

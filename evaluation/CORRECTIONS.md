@@ -912,3 +912,66 @@ second time a timing-based check has produced a number that did not travel
 (C17 was the first, from load rather than hardware), and the lesson is the same
 one twice: a measurement that is not taken relative to a correct implementation
 on the same machine at the same time is not portable.
+
+---
+
+## C28. The rename in C27 made a working check report as a verifier defect
+
+C27 renamed `scale.grade_bundle_size.cost_under_1_5x` to
+`cost_tracks_a_correct_engine`, because the old name had become a false
+description of what the check tests. The check was renamed. The mutant that
+declares it as its killer was not.
+
+`evaluation/mutants/index.js` still carried
+`kills: ['scale.grade_bundle_size.cost_under_1_5x']` for M16. A mutant is killed
+only when its declared killer flips, and that id no longer named anything, so it
+could never flip. The next full sweep reported:
+
+    M16-whole-bundle-per-test   100.00   98.80   < 99.80   1   NO
+    SURVIVED: declared killer did not flip
+    a surviving mutant is a verifier defect: the fixture or check that should
+    have caught it is missing.
+
+The fixture was not missing and the check was not missing. Comparing the run
+file against the baseline shows exactly one newly failing check:
+`scale.grade_bundle_size.cost_tracks_a_correct_engine`. The replacement check
+caught M16 correctly on its first outing. Only the bookkeeping pointed at a
+name that had been retired.
+
+This is the worst shape a defect of mine has taken so far. It did not hide a
+failure; it manufactured one, at the single place where a false alarm is most
+expensive -- the sweep's own report that the verifier has a hole in it. Had it
+gone unexamined, the obvious response would have been to go looking for a
+missing fixture that was never missing, or to weaken a threshold that was
+working.
+
+Three things changed.
+
+The id is corrected.
+
+`--only` no longer destroys the archive. `check-mutants.js` opened with an
+unconditional `rmSync(ARCHIVE)`, so re-checking one mutant deleted the other
+fifteen's run files. That is how the archive came to hold 3 of 16 -- a sweep
+died after M03 and took everything with it -- and it is why the reviewer saw a
+summary table asserting sixteen results with three files behind it. The wipe
+now happens only on a full sweep.
+
+The lint gap is closed. `npm run lint` validated every check id in
+`acceptance-criteria.yml` and never looked at the mutants' `kills` ids, so a
+rename could silently orphan a killer. It now reports:
+
+    mutants
+      declared                     16
+      killers that do not exist    0  ok
+
+Verified by reinstating the bad id and confirming lint fails with the exact
+diagnostic before restoring the fix. A check that cannot be made to fail has
+not been tested.
+
+After the fix, M16 is killed: 100.00 to 98.80 against a 99.80 threshold, one
+check flipped. All 16 mutants are caught on the diagnostic layer.
+
+One number is worth recording. M16 scores 98.80% -- the figure the reviewer
+reported for our *reference* implementation. The same check, for the same
+reason: on their hardware a correct engine measured like the pathological one.
+C27 fixed the threshold; this entry fixes the bookkeeping around it.

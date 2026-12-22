@@ -1,0 +1,365 @@
+{
+  "schema": "arbiter/score/2",
+  "solution": "/var/folders/z8/7xfy9drs3zngry3mt0028cd80000gn/T/arbiter-mutants-3a4Bne/M14-executed-in-completion-order",
+  "scored": true,
+  "outcome": "scored",
+  "score": "58.28",
+  "scenarios_passed": 9,
+  "scenarios_total": 9,
+  "strict": {
+    "weight": "0.81",
+    "passed": 97,
+    "scored": 200,
+    "defects": [
+      {
+        "signature": [
+          "trace.json:executed-or-jobs"
+        ],
+        "instances": [
+          "i0000",
+          "i0001",
+          "i0002",
+          "i0004",
+          "i0005",
+          "i0010",
+          "i0012",
+          "i0013",
+          "i0014",
+          "i0018",
+          "i0023",
+          "i0025",
+          "i0027",
+          "i0029",
+          "i0034",
+          "i0036",
+          "i0042",
+          "i0043",
+          "i0049",
+          "i0054",
+          "i0055",
+          "i0056",
+          "i0057",
+          "i0059",
+          "i0065",
+          "i0066",
+          "i0068",
+          "i0072",
+          "i0073",
+          "i0077",
+          "i0079",
+          "i0082",
+          "i0083",
+          "i0084",
+          "i0085",
+          "i0087",
+          "i0088",
+          "i0089",
+          "i0092",
+          "i0095",
+          "i0097",
+          "i0099",
+          "i0100",
+          "i0101",
+          "i0105",
+          "i0106",
+          "i0107",
+          "i0108",
+          "i0110",
+          "i0113",
+          "i0116",
+          "i0117",
+          "i0118",
+          "i0119",
+          "i0120",
+          "i0121",
+          "i0122",
+          "i0124",
+          "i0125",
+          "i0126",
+          "i0130",
+          "i0132",
+          "i0133",
+          "i0134",
+          "i0135",
+          "i0137",
+          "i0140",
+          "i0141",
+          "i0142",
+          "i0143",
+          "i0146",
+          "i0147",
+          "i0148",
+          "i0149",
+          "i0151",
+          "i0152",
+          "i0153",
+          "i0155",
+          "i0157",
+          "i0160",
+          "i0164",
+          "i0165",
+          "i0166",
+          "i0167",
+          "i0168",
+          "i0169",
+          "i0172",
+          "i0173",
+          "i0174",
+          "i0179",
+          "i0182",
+          "i0183",
+          "i0184",
+          "i0185",
+          "i0187",
+          "i0190",
+          "i0191",
+          "i0194",
+          "i0195",
+          "i0196",
+          "i0197",
+          "i0198",
+          "i0199"
+        ]
+      }
+    ],
+    "histogram": [
+      {
+        "density": 3,
+        "scored": 38,
+        "failed": 0
+      },
+      {
+        "density": 4,
+        "scored": 14,
+        "failed": 3
+      },
+      {
+        "density": 5,
+        "scored": 15,
+        "failed": 3
+      },
+      {
+        "density": 6,
+        "scored": 20,
+        "failed": 8
+      },
+      {
+        "density": 7,
+        "scored": 11,
+        "failed": 5
+      },
+      {
+        "density": 8,
+        "scored": 7,
+        "failed": 5
+      },
+      {
+        "density": 9,
+        "scored": 9,
+        "failed": 8
+      },
+      {
+        "density": 10,
+        "scored": 10,
+        "failed": 7
+      },
+      {
+        "density": 11,
+        "scored": 11,
+        "failed": 7
+      },
+      {
+        "density": 12,
+        "scored": 13,
+        "failed": 11
+      },
+      {
+        "density": 13,
+        "scored": 16,
+        "failed": 15
+      },
+      {
+        "density": 14,
+        "scored": 15,
+        "failed": 13
+      },
+      {
+        "density": 15,
+        "scored": 21,
+        "failed": 18
+      }
+    ]
+  },
+  "groups": [
+    {
+      "id": "recovery",
+      "passed": 4,
+      "total": 4,
+      "weight": "0.13"
+    },
+    {
+      "id": "scale",
+      "passed": 5,
+      "total": 5,
+      "weight": "0.06"
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "resume-mid-grade",
+      "group": "recovery",
+      "title": "A grade killed in flight resumes to the same report",
+      "pass": true,
+      "checks": 10,
+      "failed_checks": [],
+      "reason": null
+    },
+    {
+      "id": "journal-invalidated",
+      "group": "recovery",
+      "title": "A stale journal is discarded, and a finished grade leaves none",
+      "pass": true,
+      "checks": 5,
+      "failed_checks": [],
+      "reason": null
+    },
+    {
+      "id": "resume-twice",
+      "group": "recovery",
+      "title": "A grade survives being killed twice",
+      "pass": true,
+      "checks": 4,
+      "failed_checks": [],
+      "reason": null
+    },
+    {
+      "id": "resume-agrees-with-concurrency",
+      "group": "recovery",
+      "title": "Resume and concurrency produce one answer between them",
+      "pass": true,
+      "checks": 3,
+      "failed_checks": [],
+      "reason": null
+    },
+    {
+      "id": "replay-at-a-million-events",
+      "group": "scale",
+      "title": "Replay is correct and close to linear at a million events",
+      "pass": true,
+      "checks": 3,
+      "failed_checks": [],
+      "reason": null
+    },
+    {
+      "id": "grading-cost-vs-bundle",
+      "group": "scale",
+      "title": "Grading cost does not follow the size of the bundle",
+      "pass": true,
+      "checks": 4,
+      "failed_checks": [],
+      "reason": null
+    },
+    {
+      "id": "replay-memory-vs-log",
+      "group": "scale",
+      "title": "Replay memory does not follow the size of the log",
+      "pass": true,
+      "checks": 4,
+      "failed_checks": [],
+      "reason": null
+    },
+    {
+      "id": "audit-memory-vs-log",
+      "group": "scale",
+      "title": "Audit memory does not follow the size of the log",
+      "pass": true,
+      "checks": 4,
+      "failed_checks": [],
+      "reason": null
+    },
+    {
+      "id": "comparison-memory-every-mode",
+      "group": "scale",
+      "title": "No comparison mode holds the output in memory",
+      "pass": true,
+      "checks": 5,
+      "failed_checks": [],
+      "reason": null
+    }
+  ],
+  "root_causes": [],
+  "diagnostics": [
+    {
+      "id": "resource-limits",
+      "passed": 30,
+      "total": 30
+    },
+    {
+      "id": "grading-scoring",
+      "passed": 64,
+      "total": 64
+    },
+    {
+      "id": "session-reconstruction",
+      "passed": 36,
+      "total": 36
+    },
+    {
+      "id": "audit-chain",
+      "passed": 40,
+      "total": 40
+    },
+    {
+      "id": "crash-resume",
+      "passed": 15,
+      "total": 15
+    },
+    {
+      "id": "integrity-signals",
+      "passed": 23,
+      "total": 23
+    },
+    {
+      "id": "output-comparison",
+      "passed": 29,
+      "total": 29
+    },
+    {
+      "id": "interactive",
+      "passed": 9,
+      "total": 9
+    },
+    {
+      "id": "byte-determinism",
+      "passed": 14,
+      "total": 14
+    },
+    {
+      "id": "concurrency-determinism",
+      "passed": 16,
+      "total": 17
+    },
+    {
+      "id": "scale",
+      "passed": 20,
+      "total": 20
+    },
+    {
+      "id": "integration",
+      "passed": 24,
+      "total": 25
+    }
+  ],
+  "failures": [
+    {
+      "id": "concurrency-determinism.unsorted_ids.executed_is_byte_sorted",
+      "note": "got [\"t10\",\"t9\",\"t2\",\"t1\"], expected [\"t1\",\"t10\",\"t2\",\"t9\"]",
+      "cause": "assertion"
+    },
+    {
+      "id": "integration.gated_bundle_under_load.blocked_tests_never_ran",
+      "note": "got [\"a2\",\"a1\",\"a3\",\"a4\"], expected [\"a1\",\"a2\",\"a3\",\"a4\"]",
+      "cause": "assertion"
+    }
+  ]
+}

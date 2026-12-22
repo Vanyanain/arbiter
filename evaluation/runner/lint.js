@@ -198,6 +198,29 @@ function main() {
   notes.push(['coverage', 'requirements with no checks', empty.length + (empty.length === 0 ? '  ok' : '  FAIL')]);
   notes.push(['coverage', 'cross-component mappings', crossed.length + (crossed.length === 0 ? '  ok' : '  FAIL')]);
 
+  // --- the mutants --------------------------------------------------------
+  // A mutant's declared killer must name a check that EXISTS. Rename a check
+  // and the mutant is left pointing at nothing; its killer can never fire, so
+  // the mutant reads as surviving -- which the sweep reports as a verifier
+  // defect, at the one place a verifier defect would be most alarming. That is
+  // exactly what C27 caused: cost_under_1_5x was renamed and M16 began
+  // reporting as a survivor while the check that replaced it was catching it
+  // correctly all along.
+  const { mutants } = require('../mutants');
+  let danglingKillers = 0;
+  for (const mutant of mutants) {
+    for (const id of mutant.kills || []) {
+      if (!live.has(id)) {
+        danglingKillers += 1;
+        problems.push('mutant ' + mutant.id + ' declares killer ' + id
+          + ', which is not a check that exists');
+      }
+    }
+  }
+  notes.push(['mutants', 'declared', String(mutants.length)]);
+  notes.push(['mutants', 'killers that do not exist',
+    danglingKillers + (danglingKillers === 0 ? '  ok' : '  FAIL')]);
+
   // --- the derivability proof ----------------------------------------------
   // Direction (b): every rule a held-out bundle exercises must be demonstrated
   // in the corpus. The sweep that establishes this is expensive, so the lint
