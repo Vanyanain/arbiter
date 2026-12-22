@@ -1,4 +1,6 @@
 
 # authoring notes, not part of the deliverable
-docs/
-outbox/
+# anchored with a leading slash: an unanchored "docs/" matches at any depth and
+# silently swallowed task-v2/docs/, the shipped documentation tree
+/docs/
+/outbox/

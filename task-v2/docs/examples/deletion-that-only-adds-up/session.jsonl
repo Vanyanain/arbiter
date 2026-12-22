@@ -1,0 +1,5 @@
+{"id":"e1","seq":1,"t":1757980001000,"type":"insert","pos":0,"text":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+{"id":"e2","seq":2,"t":1757980002000,"type":"run"}
+{"id":"e3","seq":3,"t":1757980003000,"type":"delete","pos":0,"len":50}
+{"id":"e4","seq":4,"t":1757980004000,"type":"delete","pos":0,"len":50}
+{"id":"e5","seq":5,"t":1757980005000,"type":"snapshot","sha256":"aa20c23e3201834050679e1d88941b9a6fed0557c9a705cb2c315e2e63fd486d"}
