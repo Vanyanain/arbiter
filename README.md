@@ -1,26 +1,152 @@
-# Arbiter — RL Gym task
+# Arbiter
 
-A repository-level software engineering task for evaluating autonomous coding agents.
+A deterministic, crash-safe grading and integrity engine — and the evaluation
+harness built to prove both that the engine is correct and that the harness
+itself is not lying about it.
 
-The agent is asked to build **Arbiter**: a headless assessment grading and integrity
-engine. Given a *submission bundle* — a candidate's program, the recorded editing session
-that produced it, and a test manifest — Arbiter compiles and runs the program under
-enforced resource limits, reconstructs the editing session from its append-only event log,
-verifies a tamper-evident hash chain over that log, and writes four byte-deterministic
-artifacts.
+Arbiter takes a **submission bundle**: a candidate's program, the recorded editing
+session that produced it, and a manifest describing the tests. It compiles and runs
+the program under enforced CPU, memory and output limits, reconstructs the editing
+session from an append-only event log, verifies a tamper-evident hash chain over
+that log, derives integrity signals from it, and writes four byte-deterministic
+artifacts. Re-grading the same bundle returns the same bytes, always.
 
-The full specification the agent receives is [`task/instruction.md`](task/instruction.md).
+The engine is the smaller half of this repository. The larger half is the question
+*how do you know?* — and most of the engineering below is about answering it.
 
 ---
+
+## Why byte-determinism is the hard constraint
+
+Every interesting requirement falls out of one rule: **the artifacts must match a
+reference oracle byte for byte.** That forces decisions a looser spec lets you
+avoid.
+
+- **Canonical JSON** — sorted keys, a fixed escape set, money as two-decimal
+  numbers. Two engines that "both output correct JSON" still disagree on bytes.
+- **Round-half-to-even in integer cents** — floating-point scoring is not
+  reproducible across machines, so points are computed in cents and tie-broken
+  to even.
+- **A hash chain over the session log** — `h[0] = sha256("arbiter-v1")`, then
+  `h[i] = sha256(ascii(h[i-1]) ‖ utf8(canonical(event[i])))`. Tampering with any
+  event invalidates every hash after it.
+- **Parallelism that cannot be observed** — a request asking for eight workers
+  must grade eight tests at once and still produce exactly the bytes a
+  single-worker request produced. Concurrency is required to be invisible in the
+  output and visible only in the wall clock.
+- **Limits that bound cost, not just behaviour** — killing a runaway test must not
+  alter any other test's verdict, points or ordering, and must leave nothing of
+  the submission running. Cost must not grow with bundle size or with how much a
+  submission writes.
+
+`DECISIONS.md` records the 53 places the specification is genuinely ambiguous,
+how the reference resolves each, and why.
+
+## Two task shapes
+
+The repository carries the engine in two forms, because the first one turned out
+to measure the wrong thing.
+
+**`task/` — greenfield.** A 397-line specification and an empty directory. This
+shape measures transcription: a fully-specified task mostly asks whether an agent
+can follow a long document carefully.
+
+**`task-v2/` — brownfield.** A working engine with three subsystems surgically
+removed (resource limits, session-integrity signals, parallel grading — roughly 480
+lines net out of 3,086), an 81-line instruction stating *outcomes only*, and
+the precise rules moved into `task-v2/docs/`, where they sit beside the code as
+documentation rather than as a brief. This shape asks whether you can read an
+unfamiliar codebase and extend it without breaking it.
+
+The brownfield shape is the more honest instrument, and the reasoning behind which
+subsystems to remove — and why "remove the hardest part" was the wrong heuristic —
+is in `evaluation/CORRECTIONS.md` (C22, C25, C26).
+
+## The verifier, and why it is the harder half
+
+A verifier that scores an incomplete solution low is worthless unless you can show
+the low score is the *solution's* fault. Five instruments do that:
+
+**Strict byte-exact scoring.** 200 seeded instances; an instance passes only if all
+four artifacts match the oracle byte for byte. No partial credit within an instance.
+
+**Mutation testing.** 16 deliberately bugged copies of the reference, each a single
+realistic defect — rounding half-up instead of half-to-even, hashing the raw digest
+instead of its ASCII form, ordering a replay by timestamp instead of sequence. 13
+are caught. The 3 survivors are properties artifact bytes *cannot* express, and
+they are named rather than hidden.
+
+**A bidirectional derivability proof** (`evaluation/DERIVABILITY.md`). Two
+directions, both machine-checked:
+*(a)* every rule that decides artifact content is **determined** by the public
+corpus — for each rule, a probe implements the nearest plausible wrong reading, and
+the corpus must contain an example where probe and oracle differ, or an agent
+reading the corpus would be guessing;
+*(b)* **zero rules are scored but not taught** — nothing the hidden suite tests is
+absent from the public material. A rule taught only by prose must have its sentence
+located in a shipping document, and the document is named.
+The document set is *selected per task shape, never unioned* — letting the
+greenfield specification "teach" a brownfield rule would be exactly the failure
+this proof exists to catch.
+
+**Oracle anchoring.** Thresholds are measured against a correct engine running on
+the same machine in the same run, not against absolute constants. A ratio
+calibrated on one machine is a latent failure on someone else's — see C27, where
+precisely that happened.
+
+**Workspace isolation.** Each shape has a generator that builds the agent's
+workspace and then *proves* the private material is unreachable from it, refusing
+to proceed if any assertion fails.
+
+`npm run generate` (greenfield) ships `task/` and `app-setup/` and asserts 5
+properties: no path named `evaluation` or `reference`, no symlinks out of the
+tree, the workspace is not inside the repository, no ancestor of it reaches a
+checkout of this project, and no shipped file carries a path back into the
+repository.
+
+`npm run generate:v2` (brownfield) ships `instruction.md`, `docs/`, `src/` and
+`app-setup/`, and asserts 11 of its own: the top level is exactly those four
+entries, no VCS or build directory ships, no symlinks, every shipped file is
+readable, no shipped source names any piece of the removed implementation, nothing
+names the grader or the corpus, every import is a standard-library module or a file
+in the tree, no setup script reaches for a package manager or the network, the
+build succeeds and the engine answers a ping from a cold offline checkout, and the
+reference reproduces every shipped worked example byte for byte.
+
+The two sets overlap but neither contains the other: the greenfield proof is about
+*containment* (what the workspace can reach), the brownfield proof about *contents*
+(what the workspace reveals and whether it runs).
+
+## The corrections log
+
+`evaluation/CORRECTIONS.md` is 27 entries recording every requirement that turned
+out to be unsatisfiable, every threshold that was wrong, and every defect in the
+verifier itself. A sample of the titles:
+
+- *C10 — I invented a requirement, and a model was right to fail it*
+- *C17 — Two leaked engines made nine hours of measurement load-contaminated*
+- *C19 — The spec-taught classification was reported before it was implemented*
+- *C20 — Two filters agreed to hide 256 of the 316 diagnostics, and "no checks ran" reads like a pass*
+- *C21 — The strict score is not reproducible to better than ~1 instance, and the cause is the solution*
+- *C27 — The reviewer reproduced a flake I could not, and the cause was a threshold calibrated to one machine*
+
+This is the part of the repository worth reading first. A benchmark whose author
+cannot name its defects has not been tested; it has been asserted.
 
 ## Repository layout
 
 ```
-task/                    material the agent receives, and nothing else
-  instruction.md         the specification: observable behaviour only
+task/                    greenfield shape: the material an agent receives
+  instruction.md         397-line specification
   public/                example bundles, protocol reference, smoke test
 
-reference/               reference implementation; scores 100%
+task-v2/                 brownfield shape
+  instruction.md         81-line instruction, outcomes only
+  docs/                  the precise rules, as project documentation
+    examples/            three worked examples, inputs through expected bytes
+
+base-app/                the working engine with three subsystems removed
+reference/               the complete engine; scores 100%
 
 evaluation/              PRIVATE — never reachable from an agent workspace
   tests/                 the hidden checks, grouped by scored area
@@ -30,90 +156,86 @@ evaluation/              PRIVATE — never reachable from an agent workspace
   acceptance-criteria.yml  every requirement mapped to the checks that verify it
   scoring.yml            area weights, summing to exactly 1.0
   CORRECTIONS.md         requirements found unsatisfiable, and how each was fixed
+  DERIVABILITY.md        the generated derivability proof
   proof-of-work/         reference run, mutant results, model evaluations
 
-app-setup/
-  build.sh               prepare a solution from a clean checkout, offline
-  start.sh               launch a solution in the foreground
-  reset.sh               delete generated state
+app-setup/               build, start and reset a solution from a clean checkout
 ```
 
 ## Commands
 
 | Command | Does |
 |---|---|
-| `npm run check:reference` | Score the reference solution; must report 100% |
+| `npm run check:reference` | Score the reference; must report 100% |
 | `npm run check:mutants` | Apply each mutant and confirm the suite catches it |
+| `npm run check:derivability` | Regenerate the derivability proof |
 | `npm run lint` | Verify weights sum to 1.0 and every check is mapped |
-| `npm run generate -- --out <dir>` | Build an agent workspace and prove its isolation |
+| `npm run generate -- --out <dir>` | Build the greenfield workspace and prove its isolation (5 assertions) |
+| `npm run generate:v2 -- --out <dir>` | Build the brownfield workspace and prove its isolation (11 assertions) |
 | `npm run score -- --solution <dir>` | Score a solution against the hidden suite |
-| `npm run score:model -- --label <l> --model <m> --reasoning <r> --solution <dir>` | Score and archive an evaluation run |
-| `npm run compare:models` | Summarise archived model runs |
 | `npm run check:memory` | Confirm no task knowledge is present before an evaluation run |
 
-Requires Node ≥ 18 and `python3` on `PATH`. No third-party dependencies.
+Node ≥ 18 and `python3` on `PATH`. No third-party dependencies, no network.
 
-## Running one fixture by hand
+To drive the engine by hand:
 
 ```bash
 ARBITER_SOLUTION_DIR=reference bash app-setup/start.sh
 ```
 
-Then send newline-delimited JSON on stdin:
+then send newline-delimited JSON on stdin:
 
 ```json
 {"op":"grade","bundle":"task/public/fixtures/pass","jobs":1}
 ```
 
-The artifacts appear under that bundle's `out/` directory.
+Artifacts appear under that bundle's `out/` directory.
 
-## How scoring works
-
-Checks are grouped into weighted areas defined in `evaluation/scoring.yml`, whose weights
-sum to exactly 1.0. A solution's score is the weighted fraction of checks it passes.
-
-Two conditions end a run at zero with a named reason rather than a spread of failures:
-a build that does not succeed, and a solution that never answers the protocol. Neither
-produces a percentage — a solution that cannot be launched is a failed submission, not a
-low score.
-
-Every check asserts only externally observable state: the bytes of the artifacts written,
-the verdicts emitted, process exit statuses, and what remains on disk. Nothing imports a
-solution's code.
-
-## Evidence of soundness
-
-- The reference implementation passes every scored check.
-- Each mutant is a single realistic bug, and every one is caught. Thresholds were
-  validated against deliberately naive implementations before they counted.
-- Repeated scoring runs produce byte-identical output.
-- `evaluation/CORRECTIONS.md` records every requirement that turned out to be
-  unsatisfiable by any implementation, and how it was corrected — so a low score reflects
-  genuine incompleteness rather than a verifier artefact.
-
-## Privacy
-
-`evaluation/` and `reference/` must never be mounted into an agent workspace.
-`npm run generate` builds a workspace containing only `task/` and `app-setup/`, then
-asserts that neither private directory is reachable from it — including through any
-ancestor directory — and refuses to proceed if it is. Archived evaluation runs carry a
-transcript audit recording every path the session touched outside its workspace.
-
-## Current status
+## Results
 
 | | |
 |---|---|
-| Reference solution | 100.00% — 200/200 strict instances, 316/316 diagnostics |
-| Mutants | 13 of 16 killed under strict scoring; the three survivors are properties artifact bytes cannot express and are covered on the scenario layer |
-| Claude Opus 5, medium, single pass | **68.41–69.22%** — see [`evaluation/proof-of-work/models`](evaluation/proof-of-work/models) |
-| Derivability | 32 rules determined by the public corpus, 1 taught by the specification and verified against its text, 0 scored but not taught |
+| Reference implementation | 100.00% — 200/200 strict instances, 322/322 diagnostics, on an idle machine |
+| Mutants | 13 of 16 killed; the 3 survivors are properties artifact bytes cannot express |
+| Derivability | 36 probes — 32 determined by the public corpus, 1 taught by the specification and verified against its text, 0 scored but not taught |
+| Scoring stability | Repeated runs agree to within ~1 instance; the residual is the solution's nondeterminism, not the verifier's (C21) |
 
-Scoring is strict: an instance passes only if all four artifacts match the oracle byte for
-byte. 200 seeded instances carry 0.81 of the score, with crash-recovery at 0.13 and scale at
-0.06 retained on the scenario layer because artifact bytes cannot express journal ordering,
-log retention or per-test copying cost. The rationale and its residual costs are stated in
-[`evaluation/scoring.yml`](evaluation/scoring.yml).
+Weights live in `evaluation/scoring.yml` and sum to exactly 1.0. Strict instances
+carry 0.81, with crash-recovery at 0.13 and scale at 0.06 kept on a scenario layer
+because journal ordering, log retention and per-test copying cost are not
+expressible in artifact bytes.
 
-Every correction made to the task or the verifier during development — including requirements
-removed because a model read them correctly and the specification was wrong — is recorded in
-[`evaluation/CORRECTIONS.md`](evaluation/CORRECTIONS.md).
+Two conditions end a run at zero with a named reason rather than a spread of
+failures: a build that does not succeed, and a solution that never answers the
+protocol. Neither produces a percentage — a solution that cannot be launched is a
+failed submission, not a low score.
+
+Every check asserts only externally observable state: artifact bytes, emitted
+verdicts, process exit statuses, and what remains on disk. Nothing imports a
+solution's code.
+
+## Known gaps
+
+Stated here rather than left to be discovered:
+
+- **Only 3 of the 16 per-mutant run files are archived** under
+  `evaluation/proof-of-work/mutants/`. The summary table asserts 16 results; the
+  evidence on disk backs 3 of them.
+- **At least one strict instance is load-sensitive.** On an idle machine the
+  reference scores 100.00%. Scored again while other work ran on the same
+  machine, one instance at 12-feature density failed on its verdict and reason
+  fields — the resource-limit verdicts, whose measurement depends on wall-clock
+  behaviour. The run is reproducible to 100% only when nothing competes with it,
+  which is a property of the harness, not of the engine under test.
+- **The scale layer was calibrated on one machine.** C27 fixed the specific
+  threshold by anchoring it to the oracle, but no check has been validated across
+  heterogeneous hardware, and that is where the last two timing defects came from.
+- **One frontier model was evaluated, not a panel.** Calibrating difficulty against
+  a single model family risks skewing the task set toward that family's particular
+  weaknesses. A second family was planned and never run.
+- **The strict score is reproducible only to ~1 instance** (C21). The cause is
+  traced to the solution rather than the oracle, but it is not eliminated.
+
+## Licence
+
+MIT — see `LICENSE`.

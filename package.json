@@ -12,6 +12,7 @@
   "devDependencies": {},
   "scripts": {
     "generate": "node evaluation/runner/generate.js",
+    "generate:v2": "node evaluation/runner/generate-v2.js",
     "score": "node evaluation/runner/score.js",
     "check:mutants": "node evaluation/runner/check-mutants.js",
     "check:reference": "ARBITER_SOLUTION_DIR=reference node evaluation/runner/score.js --solution reference --require 100",
