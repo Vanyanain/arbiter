@@ -135,39 +135,32 @@ cannot name its defects has not been tested; it has been asserted.
 
 ## Repository layout
 
-```text
-arbiter/
-│
-│   ── THE TASK · two shapes of the same problem
-│
-├── task/                        greenfield: a specification and an empty directory
-│   ├── instruction.md           the specification — 397 lines
-│   └── public/                  example bundles, protocol reference, smoke test
-│
-├── task-v2/                     brownfield: a working engine with three gaps in it
-│   ├── instruction.md           outcomes only — 81 lines
-│   └── docs/                    the precise rules, as project documentation
-│       └── examples/            three worked examples, inputs to expected bytes
-│
-│   ── THE ENGINE · what a solution has to become
-│
-├── base-app/                    the engine with three subsystems removed
-├── reference/                   the complete engine, and the scoring oracle
-├── app-setup/                   build, start and reset a solution, offline
-│
-│   ── THE VERIFIER · private; proves the score is real
-│
-└── evaluation/                  never reachable from an agent workspace
-    ├── tests/                   the hidden checks, grouped by scored area
-    ├── fixtures/                hidden bundles the checks run against
-    ├── mutants/                 deliberately bugged copies of the reference
-    ├── runner/                  harness, scoring, generation, auditing
-    ├── proof-of-work/           reference run, mutant results, model evaluations
-    ├── acceptance-criteria.yml  every requirement mapped to its checks
-    ├── scoring.yml              area weights, summing to exactly 1.0
-    ├── CORRECTIONS.md           every unsatisfiable requirement, and its fix
-    └── DERIVABILITY.md          the generated derivability proof
-```
+| | Path | What it is |
+|---|---|---|
+| **The task** | [`task/`](task/) | Greenfield shape — a specification and an empty directory |
+|  | [`task/instruction.md`](task/instruction.md) | The specification — 397 lines, observable behaviour only |
+|  | [`task/public/`](task/public/) | Example bundles, protocol reference, smoke test |
+|  | [`task-v2/`](task-v2/) | Brownfield shape — a working engine with three gaps in it |
+|  | [`task-v2/instruction.md`](task-v2/instruction.md) | The instruction — 81 lines, outcomes only |
+|  | [`task-v2/docs/`](task-v2/docs/) | The precise rules, written as project documentation |
+|  | [`task-v2/docs/examples/`](task-v2/docs/examples/) | Three worked examples, inputs through expected bytes |
+| **The engine** | [`base-app/`](base-app/) | The engine with three subsystems removed — the starting point |
+|  | [`reference/`](reference/) | The complete engine, and the scoring oracle |
+|  | [`app-setup/build.sh`](app-setup/build.sh) | Prepare a solution from a clean checkout, offline |
+|  | [`app-setup/start.sh`](app-setup/start.sh) | Launch a solution in the foreground |
+|  | [`app-setup/reset.sh`](app-setup/reset.sh) | Delete generated state |
+| **The verifier** | [`evaluation/`](evaluation/) | Private — never reachable from an agent workspace |
+|  | [`evaluation/tests/`](evaluation/tests/) | The hidden checks, grouped by scored area |
+|  | [`evaluation/fixtures/`](evaluation/fixtures/) | Hidden bundles the checks run against |
+|  | [`evaluation/mutants/`](evaluation/mutants/) | Deliberately bugged copies of the reference |
+|  | [`evaluation/runner/`](evaluation/runner/) | Harness, scoring, generation, auditing |
+|  | [`evaluation/proof-of-work/`](evaluation/proof-of-work/) | Reference run, mutant results, model evaluations |
+|  | [`evaluation/acceptance-criteria.yml`](evaluation/acceptance-criteria.yml) | Every requirement mapped to the checks that verify it |
+|  | [`evaluation/scoring.yml`](evaluation/scoring.yml) | Area weights, summing to exactly 1.0 |
+|  | [`evaluation/CORRECTIONS.md`](evaluation/CORRECTIONS.md) | Every requirement found unsatisfiable, and how it was fixed |
+|  | [`evaluation/DERIVABILITY.md`](evaluation/DERIVABILITY.md) | The generated derivability proof |
+| **Root** | [`DECISIONS.md`](DECISIONS.md) | The 53 genuinely ambiguous points, and how the reference resolves each |
+|  | [`package.json`](package.json) | Scripts; no third-party dependencies |
 
 ## Commands
 
