@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "description": "RL Gym task: Arbiter, a deterministic, crash-safe assessment grading and integrity engine. Harness, reference solution, and private verifier.",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "type": "commonjs",
   "engines": {
     "node": ">=18"
