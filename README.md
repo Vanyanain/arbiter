@@ -135,31 +135,38 @@ cannot name its defects has not been tested; it has been asserted.
 
 ## Repository layout
 
-```
-task/                    greenfield shape: the material an agent receives
-  instruction.md         397-line specification
-  public/                example bundles, protocol reference, smoke test
-
-task-v2/                 brownfield shape
-  instruction.md         81-line instruction, outcomes only
-  docs/                  the precise rules, as project documentation
-    examples/            three worked examples, inputs through expected bytes
-
-base-app/                the working engine with three subsystems removed
-reference/               the complete engine; scores 100%
-
-evaluation/              PRIVATE — never reachable from an agent workspace
-  tests/                 the hidden checks, grouped by scored area
-  fixtures/              hidden bundles the checks run against
-  mutants/               deliberately bugged copies of the reference
-  runner/                harness, scoring, generation, auditing
-  acceptance-criteria.yml  every requirement mapped to the checks that verify it
-  scoring.yml            area weights, summing to exactly 1.0
-  CORRECTIONS.md         requirements found unsatisfiable, and how each was fixed
-  DERIVABILITY.md        the generated derivability proof
-  proof-of-work/         reference run, mutant results, model evaluations
-
-app-setup/               build, start and reset a solution from a clean checkout
+```text
+arbiter/
+│
+│   ── THE TASK · two shapes of the same problem
+│
+├── task/                        greenfield: a specification and an empty directory
+│   ├── instruction.md           the specification — 397 lines
+│   └── public/                  example bundles, protocol reference, smoke test
+│
+├── task-v2/                     brownfield: a working engine with three gaps in it
+│   ├── instruction.md           outcomes only — 81 lines
+│   └── docs/                    the precise rules, as project documentation
+│       └── examples/            three worked examples, inputs to expected bytes
+│
+│   ── THE ENGINE · what a solution has to become
+│
+├── base-app/                    the engine with three subsystems removed
+├── reference/                   the complete engine, and the scoring oracle
+├── app-setup/                   build, start and reset a solution, offline
+│
+│   ── THE VERIFIER · private; proves the score is real
+│
+└── evaluation/                  never reachable from an agent workspace
+    ├── tests/                   the hidden checks, grouped by scored area
+    ├── fixtures/                hidden bundles the checks run against
+    ├── mutants/                 deliberately bugged copies of the reference
+    ├── runner/                  harness, scoring, generation, auditing
+    ├── proof-of-work/           reference run, mutant results, model evaluations
+    ├── acceptance-criteria.yml  every requirement mapped to its checks
+    ├── scoring.yml              area weights, summing to exactly 1.0
+    ├── CORRECTIONS.md           every unsatisfiable requirement, and its fix
+    └── DERIVABILITY.md          the generated derivability proof
 ```
 
 ## Commands
