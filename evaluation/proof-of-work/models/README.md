@@ -27,9 +27,9 @@ on the machine and leaves nothing in the transcript to audit, and one run alread
 wrote one.
 
 ```bash
-# one named workspace per model; both must print the same digest
+# a named workspace per run; two builds must print the same digest
 npm run generate -- --out ../ws-opus-5-medium
-npm run generate -- --out ../ws-gpt-5.6-sol-medium
+npm run generate -- --out ../ws-determinism-check
 
 # after the model has worked in that workspace
 npm run score:model -- \
@@ -101,7 +101,6 @@ edited after it was built is caught the same way.
 | Model | Reasoning | Attempt | Strict instances | Score |
 |---|---|---|---|---|
 | Claude Opus 5 | medium | 1 (single pass) | 122–124 / 200 | **68.41–69.22%** |
-| GPT-5.6-sol | medium | — | — | not yet run |
 
 ### Claude Opus 5, 2026-10-04 — `opus-5-medium-strict`
 
